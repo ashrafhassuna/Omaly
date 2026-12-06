@@ -4,6 +4,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4338ca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="العهد والعاملين">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-180.png">
     <title>[نسخة تجريبية] نظام إدارة العهد والعاملين | Worker Custody Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -433,6 +440,26 @@
         .alert-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid var(--danger); }
         .alert-success { background: rgba(var(--secondary-rgb), 0.12); color: var(--secondary-text); border: 1px solid var(--secondary); }
         .alert-warning { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid var(--warning); }
+
+        /* عرض الموبايل: بطاقات قراءة فقط */
+        .mq-wrap { max-width: 640px; margin: 0 auto; padding: 4px 2px 24px; }
+        .mq-note { font-size: 0.85rem; color: var(--text-secondary); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
+        .mq-section-title { font-size: 0.95rem; color: var(--text-secondary); margin: 18px 2px 8px; font-weight: 700; }
+        .mq-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .mq-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: right; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); cursor: pointer; font-family: inherit; color: var(--text); }
+        .mq-card:active { opacity: 0.9; }
+        .mq-card-value { font-size: 1.9rem; font-weight: 700; color: var(--primary-text); line-height: 1.2; }
+        .mq-card-label { font-size: 1rem; font-weight: 600; }
+        .mq-card-sub { font-size: 0.82rem; color: var(--text-secondary); }
+        .mq-back { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--primary-text); border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 0.95rem; cursor: pointer; margin-bottom: 10px; }
+        .mq-list-title { font-size: 1.1rem; margin: 6px 2px 10px; }
+        .mq-list { display: flex; flex-direction: column; gap: 8px; }
+        .mq-row { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+        .mq-row-main { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+        .mq-row-name { font-weight: 600; font-size: 1rem; }
+        .mq-row-meta { font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
+        .mq-row-sub { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+        .mq-empty { color: var(--text-secondary); text-align: center; padding: 24px 10px; }
 
         /* Footer */
         .footer {
@@ -1128,6 +1155,7 @@
                 // Navigation
                 dashboard: 'لوحة التحكم', workers: 'العمال', supervisors: 'الإداريين', housing: 'السكن', factories: 'المصانع', purchases: 'المشتريات', warehouses: 'المخازن والعهد',
                 reports: 'التقارير', audit: 'سجل التدقيق', settings: 'إعدادات النظام',
+                mobileQuick: 'عرض سريع', mobileList: 'التفاصيل',
                 // Purchases
                 purchases: 'المشتريات', add_purchase: '➕ إضافة مشتريات جديدة', supplier: 'المورد',
                 issuance: 'صرف العهد',
@@ -1212,6 +1240,7 @@
                 // Navigation
                 dashboard: 'Dashboard', workers: 'Workers', supervisors: 'Supervisors', housing: 'Housing', factories: 'Factories', purchases: 'Purchases', warehouses: 'Warehouses & Custody',
                 reports: 'Reports', audit: 'Audit Log', settings: 'System Settings',
+                mobileQuick: 'Quick view', mobileList: 'Details',
                 // Purchases
                 purchases: 'Purchases', add_purchase: '➕ Add New Purchase', supplier: 'Supplier',
                 issuance: 'Issuance Log',
@@ -2233,8 +2262,126 @@
             purchases: renderPurchasesView,
             issuance: renderIssuanceView,
             audit: renderAuditView,
-            settings: renderSettingsView
+            settings: renderSettingsView,
+            mobileQuick: renderMobileQuick,
+            mobileList: renderMobileList
         };
+
+        // ==========================================
+        // 6.9 عرض الموبايل: قراءة فقط، بلا أي إدخال أو كتابة
+        // ==========================================
+        function isPhoneView() {
+            try { return window.matchMedia('(max-width: 640px)').matches; }
+            catch (e) { return window.innerWidth <= 640; }
+        }
+        function mqOpen(kind, id) {
+            navigate('mobileList', { list: kind, id: id });
+        }
+        function mqStatusLabel(s) {
+            return s === 'Active' ? 'نشط (على رأس العمل)' : (s === 'Left' ? 'مستقيل / مغادر' : 'منهي خدمته');
+        }
+        // أرصدة المخازن: نفس دوال الحساب المستخدمة في بقية التطبيق
+        function mqStockLines() {
+            const warehouses = DB.get('Warehouses');
+            const items = DB.get('CustodyItems');
+            const txs = DB.get('Transactions');
+            const pairs = new Set();
+            txs.forEach(tx => {
+                if (tx.warehouseId && tx.itemId) pairs.add(Number(tx.warehouseId) + ':' + Number(tx.itemId));
+            });
+            const lines = [];
+            pairs.forEach(k => {
+                const parts = k.split(':');
+                const wid = Number(parts[0]), iid = Number(parts[1]);
+                const qty = getAvailableStock(wid, iid);
+                if (qty > 0) {
+                    const it = items.find(i => Number(i.id) === iid) || { name: 'صنف #' + iid, minStock: 0, unit: '' };
+                    const wh = warehouses.find(x => Number(x.id) === wid) || { name: 'مخزن #' + wid };
+                    const min = Number(it.minStock) || 0;
+                    lines.push({ warehouse: wh.name, item: it.name, qty: qty, unit: it.unit || '', min: min, low: qty <= min });
+                }
+            });
+            return lines;
+        }
+        function mqCard(kind, id, value, label, sub) {
+            const idArg = (id === null || id === undefined) ? 'null' : id;
+            return `<button type="button" class="mq-card" onclick="mqOpen('${kind}', ${idArg})">
+                    <span class="mq-card-value">${value}</span>
+                    <span class="mq-card-label">${label}</span>
+                    ${sub ? `<span class="mq-card-sub">${sub}</span>` : ''}
+                </button>`;
+        }
+        function mqRow(name, meta, sub) {
+            return `<div class="mq-row">
+                    <div class="mq-row-main"><span class="mq-row-name">${name}</span>${meta ? `<span class="mq-row-meta">${meta}</span>` : ''}</div>
+                    ${sub ? `<div class="mq-row-sub">${sub}</div>` : ''}
+                </div>`;
+        }
+        function renderMobileQuick() {
+            const workers = DB.get('Workers');
+            const factories = DB.get('Factories');
+            const activeCount = workers.filter(w => w.status === 'Active').length;
+            const holding = workers.filter(w => getWorkerTotalUnsettled(w.id) > 0);
+            const resignedHolding = holding.filter(w => w.status === 'Left' || w.status === 'Terminated');
+            const lines = mqStockLines();
+            const lowCount = lines.filter(l => l.low).length;
+            return `
+            <div class="mq-wrap">
+                <p class="mq-note">هذه الشاشة للعرض فقط على الموبايل. صرف العهد والإدخال يتم من الكمبيوتر.</p>
+                <div class="mq-section-title">العمال</div>
+                <div class="mq-grid">
+                    ${mqCard('all', null, workers.length, 'إجمالي العمال المسجلين', 'اضغط لعرض القائمة')}
+                    ${mqCard('active', null, activeCount, 'العمال النشطون', 'على رأس العمل')}
+                    ${mqCard('holding', null, holding.length, 'عمال عليهم عهدة', 'لم تُسوَّ بعد')}
+                    ${mqCard('resignedHolding', null, resignedHolding.length, 'مستقيلون وما زالوا يحملون عهدة', 'تحتاج متابعة')}
+                </div>
+                <div class="mq-section-title">العمال حسب المصنع</div>
+                <div class="mq-grid">
+                    ${factories.map(f => mqCard('factory', f.id, workers.filter(w => Number(w.factoryId) === Number(f.id)).length, f.name, 'عمال هذا المصنع')).join('') || '<div class="mq-empty">لا توجد مصانع مسجلة</div>'}
+                </div>
+                <div class="mq-section-title">المخزون</div>
+                <div class="mq-grid">
+                    ${mqCard('stock', null, lines.length, 'أصناف لها رصيد في المخازن', 'اضغط لعرض التفاصيل')}
+                    ${mqCard('low', null, lowCount, 'أصناف تحت الحد الأدنى', 'تحتاج توريد')}
+                </div>
+            </div>`;
+        }
+        function renderMobileList() {
+            const kind = currentFilterState.list;
+            const id = currentFilterState.id;
+            const workers = DB.get('Workers');
+            let title = 'التفاصيل', rows = '';
+            if (kind === 'factory') {
+                const f = DB.get('Factories').find(x => Number(x.id) === Number(id));
+                title = f ? f.name : 'مصنع';
+                rows = workers.filter(w => Number(w.factoryId) === Number(id))
+                    .map(w => mqRow(w.name, mqStatusLabel(w.status), w.jobTitle || '')).join('');
+            } else if (kind === 'all') {
+                title = 'إجمالي العمال المسجلين';
+                rows = workers.map(w => mqRow(w.name, mqStatusLabel(w.status), w.jobTitle || '')).join('');
+            } else if (kind === 'active') {
+                title = 'العمال النشطون';
+                rows = workers.filter(w => w.status === 'Active')
+                    .map(w => mqRow(w.name, mqStatusLabel(w.status), w.jobTitle || '')).join('');
+            } else if (kind === 'holding') {
+                title = 'عمال عليهم عهدة';
+                rows = workers.filter(w => getWorkerTotalUnsettled(w.id) > 0)
+                    .map(w => mqRow(w.name, getWorkerTotalUnsettled(w.id) + ' قطعة', getWorkerCustodySummaryString(w.id))).join('');
+            } else if (kind === 'resignedHolding') {
+                title = 'مستقيلون وما زالوا يحملون عهدة';
+                rows = workers.filter(w => (w.status === 'Left' || w.status === 'Terminated') && getWorkerTotalUnsettled(w.id) > 0)
+                    .map(w => mqRow(w.name, getWorkerTotalUnsettled(w.id) + ' قطعة', getWorkerCustodySummaryString(w.id))).join('');
+            } else if (kind === 'stock' || kind === 'low') {
+                const lines = mqStockLines().filter(l => kind === 'stock' ? true : l.low);
+                title = kind === 'stock' ? 'أصناف لها رصيد' : 'أصناف تحت الحد الأدنى';
+                rows = lines.map(l => mqRow(l.item, l.qty + (l.unit ? ' ' + l.unit : ''), l.warehouse + (kind === 'low' ? ' — الحد الأدنى ' + l.min : ''))).join('');
+            }
+            return `<div class="mq-wrap">
+                <button type="button" class="mq-back" onclick="navigate('mobileQuick')">‹ رجوع</button>
+                <h3 class="mq-list-title">${title}</h3>
+                <div class="mq-list">${rows || '<div class="mq-empty">لا توجد بيانات للعرض</div>'}</div>
+            </div>`;
+        }
 
         function updateSidebarLabels() {
             const menu = document.getElementById('nav-menu');
@@ -2321,10 +2468,12 @@
 
         function navigate(viewName, params = {}) {
             currentFilterState = params;
+            const navView = viewName;
+            if (viewName === 'dashboard' && isPhoneView()) viewName = 'mobileQuick';
             toggleMobileSidebar(false);
             updateSidebarLabels();
             document.querySelectorAll('.nav-menu .nav-item').forEach(el => el.classList.remove('active'));
-            const activeNav = document.querySelector(`.nav-menu [data-view="${viewName}"]`);
+            const activeNav = document.querySelector(`.nav-menu [data-view="${navView}"]`);
             if (activeNav) activeNav.classList.add('active');
             
             document.getElementById('page-title').textContent = t(viewName);
@@ -7015,9 +7164,21 @@
         // ==========================================
         function openModal(htmlContent, isLarge = false) {
             const mContent = document.getElementById('modal-content');
+            if (isPhoneView()) { showPhoneEntryNote(); return; }
             mContent.innerHTML = htmlContent;
             if (isLarge) mContent.classList.add('modal-lg');
             else mContent.classList.remove('modal-lg');
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+        // على الموبايل: لا نماذج إدخال، فقط ملاحظة صريحة
+        function showPhoneEntryNote() {
+            const mContent = document.getElementById('modal-content');
+            mContent.classList.remove('modal-lg');
+            mContent.innerHTML = `<div style="padding:26px 22px; text-align:center;">
+                <div style="font-size:1.05rem; font-weight:700; margin-bottom:10px;">الإدخال والتعديل من الكمبيوتر</div>
+                <div style="color:var(--text-secondary); line-height:1.8;">هذه الشاشة للعرض فقط على الموبايل. صرف العهد وتسجيل البيانات يتم من جهاز الكمبيوتر.</div>
+                <button type="button" class="btn btn-primary" style="margin-top:18px; padding:10px 22px;" onclick="closeModal()">حسناً</button>
+            </div>`;
             document.getElementById('modal-overlay').classList.add('active');
         }
         function closeModal() {
@@ -9476,6 +9637,24 @@ function openAddStockModal(preWhId = null, preItemId = null) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', devBoot);
       else devBoot();
     })();
+
+        // ==========================================
+        // 6.9.1 الموبايل: لا كتابة على البيانات من الهاتف
+        // الحماية على مستوى دوال الكتابة نفسها، وليس على مستوى الأزرار فقط
+        // ==========================================
+        function phoneWriteBlocked() {
+            if (!isPhoneView()) return false;
+            showPhoneEntryNote();
+            return true;
+        }
+        ['deleteFactory','deleteWarehouse','deleteCustodyItem','confirmImportExecution','saveSupervisorData','deleteSupervisor','saveBuildingData','deleteBuilding','saveApartmentData','deleteApartment','saveApartmentEdit','saveWorkerHousingAssignment','unassignWorkerFromHousing','executeAuditRollback','executeAuditRestore','savePurchaseEntry','cancelPurchaseEntry','saveIssuanceEntry','cancelIssuanceEntry','saveUserProfile','saveTransactionEdit','saveWorkerData','saveFactoryData','saveWarehouseData','saveCustodyItemData','submitModalScrap','submitStockIn','submitModalIssue','submitModalReturn','confirmWorkerExit','saveCompanySettings'].forEach(function (fnName) {
+            var orig = window[fnName];
+            if (typeof orig !== 'function') return;
+            window[fnName] = function () {
+                if (phoneWriteBlocked()) return false;
+                return orig.apply(this, arguments);
+            };
+        });
     </script>
 </body>
 </html>
