@@ -107,6 +107,7 @@
         }
         
         .nav-menu { list-style: none; padding: 12px 0; flex: 1; }
+        .sidebar-footer { padding: 15px 20px; border-top: 1px solid var(--border); }
         .nav-item {
             padding: 13px 20px;
             cursor: pointer;
@@ -438,11 +439,14 @@
         .footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
         .footer a:hover { text-decoration: underline; }
 
-        /* عنوان الشاشة الحالية: عنوان عادي داخل المحتوى بدل الشريط الأعلى */
+        /* عنوان الشاشة الحالية داخل الشريط الأعلى، بمحاذاة عمود المحتوى أدناه */
+        .top-bar { padding: 14px 24px; }
         #page-title {
-            font-size: 1.45rem;
-            color: var(--primary);
-            margin: 0 0 16px;
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+            line-height: 1.4;
         }
 
         /* قائمة جانبية قابلة للإخفاء: مخفية، تنفتح عند المرور على الحافة، وقابلة للتثبيت */
@@ -479,20 +483,36 @@
         html.sb-collapsed.sb-peek .sidebar { transform: translateX(0); }
         html.sb-collapsed .main-content { margin-right: 0; }
         html[dir="ltr"].sb-collapsed .main-content { margin-right: 0; margin-left: 0; }
-        .sidebar-pin-btn {
-            flex: 0 0 auto;
+
+        /* أزرار الرأس: تثبيت القائمة وإخفاؤها */
+        .sidebar-header { display: flex; align-items: flex-start; gap: 10px; }
+        .sidebar-brand { flex: 1; min-width: 0; }
+        .sidebar-header-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+        .sidebar-icon-btn {
+            width: 30px; height: 30px;
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0;
             background: transparent;
-            border: 1px solid var(--border);
+            border: 1px solid transparent;
             border-radius: 8px;
-            padding: 4px 8px;
-            font-size: 0.8rem;
-            white-space: nowrap;
-            line-height: 1;
-            cursor: pointer;
             color: var(--text-secondary);
+            cursor: pointer;
             font-family: inherit;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-        .sidebar-pin-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .sidebar-icon-btn:hover {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--primary);
+        }
+        .sidebar-icon-btn[aria-pressed="true"] {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.08);
+            border-color: rgba(37, 99, 235, 0.25);
+        }
+        .sidebar-icon-btn[aria-pressed="true"] .pin-body { fill: currentColor; }
+        .chev-ltr { display: none; }
+        [dir="ltr"] .chev-rtl { display: none; }
+        [dir="ltr"] .chev-ltr { display: inline; }
 
         /* Mobile & Responsive Styling */
         .mobile-menu-btn {
@@ -517,7 +537,7 @@
 
         @media (max-width: 768px) {
             .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
-            .sidebar-pin-btn { display: none; }
+            .sidebar-icon-btn { display: none; }
             html.sb-collapsed .sidebar-hover-zone { display: none; }
             .top-bar-actions { width: 100%; justify-content: flex-end; }
             .sidebar {
@@ -597,7 +617,7 @@
         .print-header { display: none; }
         .print-signatures-footer { display: none; }
         @media print {
-            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, #page-title, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
+            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
                 display: none !important;
             }
             body { background: #fff !important; color: #000 !important; font-size: 11pt; display: block; direction: rtl; }
@@ -746,10 +766,26 @@
 <body>
 
     <!-- ====== شريط النسخة التجريبية (لا يُطبع) ====== -->
-    <div id="dev-banner" class="no-print" style="position:fixed; left:0; right:0; bottom:0; z-index:9999; background:#7a3d00; color:#fff; font-family:inherit; font-size:0.85rem; line-height:1.6; padding:8px 14px; text-align:center; direction:rtl; box-shadow:0 -2px 8px rgba(0,0,0,0.25);">
+    <div id="dev-banner" class="no-print" style="position:fixed; bottom:0; z-index:90; background:#7a3d00; color:#fff; font-family:inherit; font-size:0.85rem; line-height:1.6; padding:8px 14px; text-align:center; direction:rtl; box-shadow:0 -2px 8px rgba(0,0,0,0.25);">
       🧪 <strong>نسخة تجريبية للمراجعة</strong> — كل البيانات هنا وهمية ومحفوظة على هذا الجهاز فقط. لا يوجد اتصال بـ Firebase، ولا يمكن قراءة أو كتابة أي بيانات حقيقية.
       <button type="button" onclick="document.getElementById('dev-banner').style.display='none'" style="margin-inline-start:10px; background:transparent; border:1px solid #fff; color:#fff; border-radius:6px; padding:2px 8px; cursor:pointer; font-family:inherit;">إخفاء</button>
     </div>
+
+    <style>
+      /* شريط النسخة التجريبية داخل عمود المحتوى فقط، ولا يغطي أي زر في القائمة الجانبية */
+      #dev-banner { left: 0; right: 250px; }
+      html.sb-collapsed #dev-banner { right: 0; }
+      html.sb-collapsed.sb-peek #dev-banner { right: 250px; }
+      [dir="ltr"] #dev-banner { left: 250px; right: 0; }
+      html[dir="ltr"].sb-collapsed #dev-banner { left: 0; }
+      html[dir="ltr"].sb-collapsed.sb-peek #dev-banner { left: 250px; right: 0; }
+      /* المسافة السفلية الفعلية تُحسب من ارتفاع الشريط نفسه في سكربت النسخة التجريبية */
+      .main-content { padding-bottom: 64px; }
+      @media (max-width: 768px) {
+        /* على الموبايل القائمة تُرسم فوق الصفحة، فيأخذ الشريط العرض الكامل ويبقى خلف القائمة */
+        #dev-banner { left: 0; right: 0; }
+      }
+    </style>
 
     <!-- Authentication Overlay (Login / Register Screen) -->
     <div id="auth-screen" class="auth-overlay" style="display:none;">
@@ -845,12 +881,26 @@
 
     <!-- Simplified Sidebar -->
     <aside class="sidebar" id="app-sidebar">
-        <div class="sidebar-header" style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="flex:1;">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
                 <h2 id="app-title">نظام إدارة العهد والعاملين</h2>
                 <div id="company-name-sub" class="company-sub">شركة النظم المتكاملة</div>
             </div>
-            <button class="mobile-menu-btn" onclick="toggleMobileSidebar(false)" style="margin-right:auto;">✕</button>
+            <div class="sidebar-header-actions">
+                <button type="button" class="sidebar-icon-btn" id="sidebar-pin-btn" onclick="toggleSidebarPinned()" aria-pressed="true" title="القائمة مثبتة مفتوحة — اضغط لإلغاء التثبيت">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="pin-body" d="M9 3.5h6l-.9 5.2 3.4 3.4H6.5l3.4-3.4L9 3.5z"/>
+                        <line x1="12" y1="12.2" x2="12" y2="21"/>
+                    </svg>
+                </button>
+                <button type="button" class="sidebar-icon-btn" id="sidebar-collapse-btn" onclick="collapseSidebarNow()" title="إخفاء القائمة الجانبية">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="chev-rtl" d="M9 6l6 6-6 6"/>
+                        <path class="chev-ltr" d="M15 6l-6 6 6 6"/>
+                    </svg>
+                </button>
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar(false)" title="إغلاق">✕</button>
+            </div>
         </div>
         <ul class="nav-menu" id="nav-menu">
             <li class="nav-item active" data-view="dashboard"><span class="nav-icon">📊</span> <span>لوحة التحكم</span></li>
@@ -865,9 +915,8 @@
             <li class="nav-item" data-view="audit"><span class="nav-icon">📜</span> <span>سجل التدقيق</span></li>
             <li class="nav-item" data-view="settings"><span class="nav-icon">⚙️</span> <span>إعدادات النظام</span></li>
         </ul>
-        <div style="padding:15px 20px; border-top:1px solid var(--border); display:flex; gap:8px; align-items:center;">
-            <button class="btn btn-sm btn-danger" style="flex:1; justify-content:center;" onclick="handleLogout()">🚪 تسجيل الخروج</button>
-            <button class="sidebar-pin-btn" id="sidebar-pin-btn" onclick="toggleSidebarPinned()" title="إخفاء القائمة الجانبية">إخفاء</button>
+        <div class="sidebar-footer">
+            <button class="btn btn-sm btn-danger" style="width:100%; justify-content:center;" onclick="handleLogout()">🚪 تسجيل الخروج</button>
         </div>
     </aside>
 
@@ -876,6 +925,7 @@
         <div class="top-bar">
             <div class="top-bar-left">
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة">☰</button>
+                <h1 id="page-title">لوحة التحكم</h1>
             </div>
             <div class="top-bar-actions">
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
@@ -883,8 +933,6 @@
             </div>
         </div>
 
-        <!-- عنوان الشاشة الحالية: عنوان عادي داخل المحتوى بدل الشريط الأعلى -->
-        <h1 id="page-title">لوحة التحكم</h1>
         <span id="current-user-display" style="display:none;">Acc. Ashraf Hassuna</span>
 
         <!-- Print & PDF Header: Name & Details on One Side, Logo on Opposite Side -->
@@ -1910,14 +1958,21 @@
             const root = document.documentElement;
             root.classList.toggle('sb-collapsed', !pinned);
             if (pinned) root.classList.remove('sb-peek');
-            const btn = document.getElementById('sidebar-pin-btn');
-            if (btn) {
-                btn.textContent = pinned ? 'إخفاء' : 'تثبيت';
-                btn.title = pinned ? 'إخفاء القائمة الجانبية (تفتح بالمرور على حافة الشاشة)' : 'تثبيت القائمة الجانبية مفتوحة';
+            const pinBtn = document.getElementById('sidebar-pin-btn');
+            if (pinBtn) {
+                pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+                pinBtn.title = pinned
+                    ? 'القائمة مثبتة مفتوحة — اضغط لإلغاء التثبيت'
+                    : 'القائمة غير مثبتة — اضغط لتثبيتها مفتوحة';
             }
         }
         function toggleSidebarPinned() {
             try { localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned() ? '0' : '1'); } catch (e) {}
+            applySidebarState();
+        }
+        function collapseSidebarNow() {
+            try { localStorage.setItem(SIDEBAR_PIN_KEY, '0'); } catch (e) {}
+            document.documentElement.classList.remove('sb-peek');
             applySidebarState();
         }
         function initSidebarHover() {
@@ -9026,6 +9081,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         alert('تسجيل الخروج غير متاح في النسخة التجريبية: لا توجد جلسة حقيقية هنا.');
       };
 
+      // يحجز أسفل عمود المحتوى مساحة تساوي ارتفاع شريط النسخة التجريبية + هامش،
+      // فلا يغطي الشريط آخر صف في أي شاشة أو وضع
+      function syncDevBannerSpace() {
+        var banner = document.getElementById('dev-banner');
+        var main = document.querySelector('.main-content');
+        if (!banner || !main) return;
+        if (banner.style.display === 'none') { main.style.paddingBottom = ''; return; }
+        main.style.paddingBottom = (banner.offsetHeight + 24) + 'px';
+      }
+
       function devBoot() {
         try {
           if (typeof DB !== 'undefined') DB.init();
@@ -9035,6 +9100,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
           var authScreen = document.getElementById('auth-screen');
           if (authScreen) authScreen.style.display = 'none';
           if (typeof navigate === 'function') navigate('dashboard');
+          syncDevBannerSpace();
+          window.addEventListener('resize', syncDevBannerSpace);
           console.log('🧪 DEV boot complete. blocked=' + JSON.stringify(window.__DEV_BLOCKED));
         } catch (e) {
           console.error('[DEV] boot failed', e);
