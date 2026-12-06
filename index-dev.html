@@ -7,13 +7,18 @@
     <title>[نسخة تجريبية] نظام إدارة العهد والعاملين | Worker Custody Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;       /* Royal Blue */
-            --primary-hover: #1d4ed8;
-            --secondary: #10b981;     /* Emerald Green */
-            --secondary-hover: #059669;
+            --primary: #4338ca;
+            --primary-hover: #3a30ae;
+            --secondary: #0f766e;
+            --secondary-hover: #0d655f;
+            --primary-rgb: 67,56,202;
+            --secondary-rgb: 15,118,110;
+            --pt-l: #4338ca; --pt-d: #aaa5e7; --st-l: #0e7068; --st-d: #7db5b1;
+            --primary-text: var(--pt-l);
+            --secondary-text: var(--st-l);
             --bg: #f8fafc;
             --surface: #ffffff;
             --text: #0f172a;
@@ -26,6 +31,8 @@
         }
 
         [data-theme="dark"] {
+            --primary-text: var(--pt-d);
+            --secondary-text: var(--st-d);
             --bg: #0f172a;
             --surface: #1e293b;
             --text: #f8fafc;
@@ -37,7 +44,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body {
-            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
             background: var(--bg);
             color: var(--text);
             display: flex;
@@ -61,7 +68,7 @@
             padding: 30px;
             text-align: center;
         }
-        .auth-card h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 6px; }
+        .auth-card h2 { color: var(--primary-text); font-size: 1.6rem; margin-bottom: 6px; }
         .auth-card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px; }
         .auth-tabs {
             display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px;
@@ -72,7 +79,7 @@
             border-bottom: 3px solid transparent; transition: all 0.2s;
         }
         .auth-tab-btn.active {
-            color: var(--primary); border-bottom-color: var(--primary);
+            color: var(--primary-text); border-bottom-color: var(--primary);
         }
 
         /* Sidebar - Clean 6 items */
@@ -96,7 +103,7 @@
             text-align: center;
         }
         .sidebar-header h2 {
-            color: var(--primary);
+            color: var(--primary-text);
             font-size: 1.25rem;
             font-weight: bold;
         }
@@ -122,8 +129,8 @@
         [dir="ltr"] .nav-item { border-right: none; border-left: 4px solid transparent; }
 
         .nav-item:hover, .nav-item.active {
-            background: rgba(37, 99, 235, 0.08);
-            color: var(--primary);
+            background: rgba(var(--primary-rgb), 0.08);
+            color: var(--primary-text);
             border-right-color: var(--primary);
             font-weight: bold;
         }
@@ -162,7 +169,7 @@
         }
         .top-bar-left h1 {
             font-size: 1.45rem;
-            color: var(--primary);
+            color: var(--primary-text);
         }
 
         .top-bar-actions {
@@ -246,7 +253,7 @@
         [dir="ltr"] .company-info-side { text-align: left; }
         .company-info-side h2 {
             font-size: 1.85rem;
-            color: var(--primary);
+            color: var(--primary-text);
             font-weight: bold;
             margin-bottom: 8px;
         }
@@ -293,14 +300,14 @@
         .card:hover {
             transform: translateY(-3px);
             border-color: var(--primary);
-            box-shadow: 0 8px 15px -3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 8px 15px -3px rgba(var(--primary-rgb), 0.15);
         }
         .card:active { transform: translateY(0); }
-        .card-value { font-size: 2.2rem; font-weight: bold; color: var(--primary); }
+        .card-value { font-size: 2.2rem; font-weight: bold; color: var(--primary-text); }
         .card-label { color: var(--text-secondary); margin-top: 6px; font-size: 0.95rem; font-weight: 500; }
         .card-hint {
             font-size: 0.75rem;
-            color: var(--primary);
+            color: var(--primary-text);
             margin-top: 8px;
             opacity: 0.85;
             display: inline-block;
@@ -327,7 +334,7 @@
         .grid-card:hover {
             border-color: var(--primary);
             transform: translateY(-3px);
-            box-shadow: 0 10px 20px -3px rgba(37, 99, 235, 0.16);
+            box-shadow: 0 10px 20px -3px rgba(var(--primary-rgb), 0.16);
         }
         .grid-card-header {
             display: flex;
@@ -338,7 +345,7 @@
         .grid-card-title {
             font-size: 1.1rem;
             font-weight: bold;
-            color: var(--primary);
+            color: var(--primary-text);
         }
         .grid-stats-box {
             background: var(--bg);
@@ -376,7 +383,7 @@
         [dir="ltr"] table { text-align: left; }
         th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
         th { background: var(--bg); color: var(--text-secondary); font-weight: bold; white-space: nowrap; }
-        tr:hover { background: rgba(37, 99, 235, 0.04); }
+        tr:hover { background: rgba(var(--primary-rgb), 0.04); }
 
         /* Modals */
         .modal-overlay {
@@ -398,7 +405,7 @@
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
             padding-bottom: 12px; border-bottom: 1px solid var(--border);
         }
-        .modal-header h3 { color: var(--primary); font-size: 1.35rem; font-weight: bold; }
+        .modal-header h3 { color: var(--primary-text); font-size: 1.35rem; font-weight: bold; }
         .modal-close {
             cursor: pointer; font-size: 1.6rem; color: var(--text-secondary); border: none; background: transparent;
         }
@@ -417,14 +424,14 @@
 
         /* Badges & Alerts */
         .badge { padding: 4px 9px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
-        .badge-success { background: rgba(16, 185, 129, 0.18); color: var(--secondary); }
+        .badge-success { background: rgba(var(--secondary-rgb), 0.18); color: var(--secondary-text); }
         .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
         .badge-warning { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
-        .badge-primary { background: rgba(37, 99, 235, 0.18); color: var(--primary); }
+        .badge-primary { background: rgba(var(--primary-rgb), 0.18); color: var(--primary-text); }
 
         .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; font-weight: bold; }
         .alert-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid var(--danger); }
-        .alert-success { background: rgba(16, 185, 129, 0.12); color: var(--secondary); border: 1px solid var(--secondary); }
+        .alert-success { background: rgba(var(--secondary-rgb), 0.12); color: var(--secondary-text); border: 1px solid var(--secondary); }
         .alert-warning { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid var(--warning); }
 
         /* Footer */
@@ -436,7 +443,7 @@
             font-size: 1.05rem;
             border-top: 1px solid var(--border);
         }
-        .footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
+        .footer a { color: var(--primary-text); text-decoration: none; font-weight: bold; }
         .footer a:hover { text-decoration: underline; }
 
         /* عنوان الشاشة الحالية داخل الشريط الأعلى، بمحاذاة عمود المحتوى أدناه */
@@ -501,13 +508,13 @@
             transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .sidebar-icon-btn:hover {
-            background: rgba(37, 99, 235, 0.08);
-            color: var(--primary);
+            background: rgba(var(--primary-rgb), 0.08);
+            color: var(--primary-text);
         }
         .sidebar-icon-btn[aria-pressed="true"] {
-            color: var(--primary);
-            background: rgba(37, 99, 235, 0.08);
-            border-color: rgba(37, 99, 235, 0.25);
+            color: var(--primary-text);
+            background: rgba(var(--primary-rgb), 0.08);
+            border-color: rgba(var(--primary-rgb), 0.25);
         }
         .sidebar-icon-btn[aria-pressed="true"] .pin-body { fill: currentColor; }
         .chev-ltr { display: none; }
@@ -701,7 +708,7 @@
             cursor:pointer; white-space:nowrap; transition: background 0.18s ease, color 0.18s ease;
         }
         .settings-tab svg { width:17px; height:17px; }
-        .settings-tab:hover { background: rgba(37,99,235,0.08); color: var(--primary); }
+        .settings-tab:hover { background: rgba(var(--primary-rgb), 0.08); color: var(--primary-text); }
         .settings-tab.active { background: var(--primary); color:#fff; box-shadow: 0 2px 6px rgba(15,23,42,0.18); }
         @media (max-width: 560px) {
             .settings-tabs { flex-wrap:wrap; overflow:visible; }
@@ -709,7 +716,7 @@
         }
 
         /* كروت ألوان النظام */
-        .palette-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+        .palette-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
         .palette-card {
             position:relative; display:flex; flex-direction:column; gap:9px;
             padding:12px; border:1.5px solid var(--border); border-radius:12px;
@@ -717,18 +724,22 @@
         }
         .palette-card input { position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
         .palette-swatch { display:flex; width:100%; height:26px; border-radius:7px; overflow:hidden; border:1px solid var(--border); }
-        .palette-swatch i { flex:1 1 50%; display:block; }
-        .palette-name { font-size:0.88rem; font-weight:600; color: var(--text); line-height:1.35; }
+        .palette-swatch i { flex:1 1 0; display:block; }
+        .palette-swatch i:nth-child(1) { background: var(--c1l); }
+        .palette-swatch i:nth-child(2) { background: var(--c2l); }
+        [data-theme="dark"] .palette-swatch i:nth-child(1) { background: var(--c1d); }
+        [data-theme="dark"] .palette-swatch i:nth-child(2) { background: var(--c2d); }
+        .palette-name { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.88rem; font-weight:600; color: var(--text); line-height:1.35; }
         .palette-check {
-            position:absolute; top:9px; inset-inline-end:9px;
-            width:20px; height:20px; border-radius:50%;
+            flex:0 0 auto;
+            width:18px; height:18px; border-radius:50%;
             display:flex; align-items:center; justify-content:center;
             background: var(--primary); color:#fff; opacity:0; transform: scale(0.6);
             transition: opacity 0.18s ease, transform 0.18s ease;
         }
-        .palette-check svg { width:12px; height:12px; }
+        .palette-check svg { width:11px; height:11px; }
         .palette-card:hover { border-color: var(--primary); }
-        .palette-card.is-selected, .palette-card:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .palette-card.is-selected, .palette-card:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12); }
         .palette-card.is-selected .palette-check, .palette-card:has(input:checked) .palette-check { opacity:1; transform: scale(1); }
 
         /* معاينة الخط وحجم الخط */
@@ -864,14 +875,14 @@
                         <input type="checkbox" id="login-remember" checked>
                         <span>تذكرني وحفظ تسجيل الدخول</span>
                     </label>
-                    <button type="button" class="btn" style="font-size:0.85rem; background:transparent; border:none; color:var(--primary); text-decoration:underline; cursor:pointer; padding:0;" onclick="showForgotPasswordForm()">🔑 نسيت كلمة المرور؟</button>
+                    <button type="button" class="btn" style="font-size:0.85rem; background:transparent; border:none; color:var(--primary-text); text-decoration:underline; cursor:pointer; padding:0;" onclick="showForgotPasswordForm()">🔑 نسيت كلمة المرور؟</button>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;">🚀 تسجيل الدخول</button>
             </form>
 
             <!-- Forgot Password Form -->
             <div id="form-forgot" style="display:none;">
-                <h3 style="color:var(--primary); margin-bottom:15px; font-size:1.1rem;">🔑 استعادة كلمة المرور</h3>
+                <h3 style="color:var(--primary-text); margin-bottom:15px; font-size:1.1rem;">🔑 استعادة كلمة المرور</h3>
                 <div>
                     <div class="form-group" style="text-align:right;">
                         <label>البريد الإلكتروني المسجل في النظام *</label>
@@ -880,7 +891,7 @@
                     <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-weight:bold;" onclick="sendForgotPasswordCode()">📧 إرسال رابط استعادة كلمة المرور</button>
                 </div>
                 <div style="margin-top:14px; text-align:center;">
-                    <button type="button" class="btn" style="font-size:0.9rem; background:transparent; border:none; color:var(--primary); text-decoration:underline;" onclick="showLoginForm()">← رجوع لتسجيل الدخول</button>
+                    <button type="button" class="btn" style="font-size:0.9rem; background:transparent; border:none; color:var(--primary-text); text-decoration:underline;" onclick="showLoginForm()">← رجوع لتسجيل الدخول</button>
                 </div>
             </div>
 
@@ -1114,9 +1125,9 @@
                 save_company: 'حفظ إعدادات وشعار الشركة', backup_section: 'النسخ الاحتياطي لقاعدة بيانات هذا الحساب',
                 backup_desc: 'يمكنك تنزيل نسخة من بياناتك أو استعادتها بأمان', export_json: 'تصدير نسخة JSON', restore_json: 'استعادة نسخة',
                 display_colors: 'ألوان النظام', display_font: 'نوع الخط', display_font_size: 'حجم الخط',
-                color_blue_green: 'أزرق ملكي + أخضر', color_purple_pink: 'بنفسجي + وردي', color_orange_teal: 'برتقالي + تركواز',
+                pal_indigo: 'نيلي + تركواز (موصى به)', pal_blue: 'أزرق ملكي + أخضر زمردي', pal_teal: 'تركواز + عنبري', pal_purple: 'بنفسجي + وردي', pal_orange: 'برتقالي محروق + تركواز', pal_forest: 'أخضر غابي + أزرق سماوي',
                 disp_preview_cap: 'معاينة مباشرة', disp_preview_text: 'نموذج معاينة: إدارة العهد والعاملين — العمال والمصانع ١٢٣٤٥',
-                font_cairo: 'كايرو — خط عربي حديث', font_system: 'سيغوي / تاهوما — خط الويندوز', font_naskh: 'نسخ تقليدي — للطباعة والمستندات',
+                font_plex: 'آي بي إم بلكس — واضح للجداول والأرقام (موصى به)', font_cairo: 'كايرو — عريض وحديث', font_tajawal: 'تجوّل — مضغوط للجداول الكثيفة', font_system: 'خط النظام — سيغوي / تاهوما، بدون تحميل',
                 save_display: 'حفظ إعدادات الشاشة',
                 // Audit log
                 audit_title: 'سجل التدقيق الشامل لكافة العمليات والتعديلات', print_audit: '🖨️ طباعة السجل',
@@ -1198,9 +1209,9 @@
                 save_company: 'Save Company Settings & Logo', backup_section: 'Database Backup for This Account',
                 backup_desc: 'You can download a copy of your data or restore it safely', export_json: 'Export JSON Backup', restore_json: 'Restore Backup',
                 display_colors: 'System Colors', display_font: 'Font Type', display_font_size: 'Font Size',
-                color_blue_green: 'Royal Blue + Green', color_purple_pink: 'Purple + Pink', color_orange_teal: 'Orange + Teal',
+                pal_indigo: 'Indigo + Teal (recommended)', pal_blue: 'Royal Blue + Emerald', pal_teal: 'Teal + Amber', pal_purple: 'Purple + Rose', pal_orange: 'Burnt Orange + Teal', pal_forest: 'Forest Green + Sky Blue',
                 disp_preview_cap: 'Live preview', disp_preview_text: 'Preview sample: Worker Custody Management — 12345',
-                font_cairo: 'Cairo — modern Arabic', font_system: 'Segoe UI / Tahoma — system', font_naskh: 'Naskh — for print and documents',
+                font_plex: 'IBM Plex Sans Arabic — clear tables and numbers (recommended)', font_cairo: 'Cairo — bold and modern', font_tajawal: 'Tajawal — compact for dense tables', font_system: 'System font — Segoe UI / Tahoma, no download',
                 save_display: 'Save Display Settings',
                 // Audit log
                 audit_title: 'Complete Audit Log for All Operations & Changes', print_audit: '🖨️ Print Audit Log',
@@ -1616,7 +1627,7 @@
             modalContent.innerHTML = `
                 <div style="padding:10px 5px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:18px;">
-                        <h3 style="margin:0; color:var(--primary); font-size:1.2rem; display:flex; align-items:center; gap:8px;">🔑 تغيير كلمة المرور</h3>
+                        <h3 style="margin:0; color:var(--primary-text); font-size:1.2rem; display:flex; align-items:center; gap:8px;">🔑 تغيير كلمة المرور</h3>
                         <button class="btn btn-sm" onclick="closeModal()" style="font-size:1.2rem; line-height:1;">✕</button>
                     </div>
                     <div id="change-pass-error-msg"></div>
@@ -2123,7 +2134,7 @@
                     <div class="company-logo-side">
                         ${company.logo ? 
                             `<img src="${company.logo}" class="company-logo-img" alt="شعار الشركة">` : 
-                            `<div style="font-size: 4.2rem; color: var(--primary);">🏢</div>`
+                            `<div style="color: var(--primary-text); display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>`
                         }
                     </div>
                 </div>
@@ -2137,7 +2148,7 @@
                     </div>
 
                     <div class="card" onclick="navigate('workers', { workerFilter: 'Active' })" title="انقر لعرض العمال النشطين فقط">
-                        <div class="card-value" style="color:var(--secondary);">${workers.filter(w=>w.status==='Active').length}</div>
+                        <div class="card-value" style="color:var(--secondary-text);">${workers.filter(w=>w.status==='Active').length}</div>
                         <div class="card-label">العمال النشطون (على رأس العمل)</div>
                         <span class="card-hint">🔗 تصفية النشطين</span>
                     </div>
@@ -2161,13 +2172,13 @@
                     </div>
 
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض المخازن والمخزون الجديد">
-                        <div class="card-value" style="color:var(--secondary);">${totalNew}</div>
+                        <div class="card-value" style="color:var(--secondary-text);">${totalNew}</div>
                         <div class="card-label">${t('new_stock')}</div>
                         <span class="card-hint">🔗 عرض المخازن</span>
                     </div>
 
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض العهد المرتجعة الصالحة">
-                        <div class="card-value" style="color:var(--primary);">${totalUsed}</div>
+                        <div class="card-value" style="color:var(--primary-text);">${totalUsed}</div>
                         <div class="card-label">${t('returned_used')}</div>
                         <span class="card-hint">🔗 عرض المخازن</span>
                     </div>
@@ -2209,13 +2220,13 @@
                     </div>
 
                     <div class="card" onclick="navigate('supervisors')" title="انقر لعرض قائمة الإداريين والمشرفين">
-                        <div class="card-value" style="color:var(--primary);">${DB.get('Supervisors').length}</div>
+                        <div class="card-value" style="color:var(--primary-text);">${DB.get('Supervisors').length}</div>
                         <div class="card-label">👔 إجمالي الإداريين</div>
                         <span class="card-hint">🔗 كروت الإداريين ومصانعهم</span>
                     </div>
 
                     <div class="card" onclick="navigate('housing')" title="انقر لعرض عمارات وشقق السكن">
-                        <div class="card-value" style="color:var(--secondary);">${DB.get('Housing').length}</div>
+                        <div class="card-value" style="color:var(--secondary-text);">${DB.get('Housing').length}</div>
                         <div class="card-label">🏠 عمارات السكن المسجلة</div>
                         <span class="card-hint">🔗 استعراض العمارات والشقق</span>
                     </div>
@@ -2247,12 +2258,12 @@
                     return `
                         <tr>
                             <td><strong>${f.code}</strong></td>
-                            <td><strong style="color:var(--primary); cursor:pointer;" onclick="navigate('factories', { selectedFactoryId: ${f.id} })">${f.name}</strong></td>
+                            <td><strong style="color:var(--primary-text); cursor:pointer;" onclick="navigate('factories', { selectedFactoryId: ${f.id} })">${f.name}</strong></td>
                             <td>${f.address || '-'}</td>
                             <td>${f.responsible || '-'}</td>
                             <td>${f.phone || '-'}</td>
                             <td><span class="badge ${f.status==='Active'?'badge-success':'badge-danger'}">${f.status}</span></td>
-                            <td><strong style="color:var(--primary);">${facWorkers.length}</strong> (${t('active')}: ${activeWorkers})</td>
+                            <td><strong style="color:var(--primary-text);">${facWorkers.length}</strong> (${t('active')}: ${activeWorkers})</td>
                             <td>
                                 <div style="display:flex; gap:6px;">
                                     <button class="btn btn-sm btn-primary" onclick="navigate('factories', { selectedFactoryId: ${f.id} })">${t('open_factory')}</button>
@@ -2298,11 +2309,11 @@
                                 </div>
                                 <div class="grid-stats-box">
                                     <div>
-                                        <div class="grid-stat-num" style="color:var(--primary);">${facWorkers.length}</div>
+                                        <div class="grid-stat-num" style="color:var(--primary-text);">${facWorkers.length}</div>
                                         <div class="grid-stat-lbl">إجمالي العمال</div>
                                     </div>
                                     <div>
-                                        <div class="grid-stat-num" style="color:var(--secondary);">${activeWorkers.length}</div>
+                                        <div class="grid-stat-num" style="color:var(--secondary-text);">${activeWorkers.length}</div>
                                         <div class="grid-stat-lbl">نشط</div>
                                     </div>
                                     <div>
@@ -2337,7 +2348,7 @@
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <h2 style="color:var(--primary); margin-bottom:4px;">🏭 ${t('factories_list')}</h2>
+                        <h2 style="color:var(--primary-text); margin-bottom:4px;">🏭 ${t('factories_list')}</h2>
                         <p style="color:var(--text-secondary); font-size:0.9rem;">${t('factory_desc')}</p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -2400,7 +2411,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         <button class="btn" onclick="navigate('factories')" style="font-weight:bold;">⬅️ رجوع لكافة المصانع</button>
-                        <h2 style="color:var(--primary); margin:0;">🏭 مصنع: ${fac.name} <span class="badge badge-primary">${fac.code}</span></h2>
+                        <h2 style="color:var(--primary-text); margin:0;">🏭 مصنع: ${fac.name} <span class="badge badge-primary">${fac.code}</span></h2>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button class="btn btn-primary" onclick="openWorkerAddModalForFac(${fac.id})">➕ إضافة عامل لهذا المصنع</button>
@@ -2414,12 +2425,12 @@
                     <div>👤 المسؤول: <strong>${fac.responsible || 'غير محدد'}</strong></div>
                     <div>📞 الهاتف: <strong>${fac.phone || 'غير محدد'}</strong></div>
                     <div>الحالة: <span class="badge ${fac.status==='Active'?'badge-success':'badge-danger'}">${fac.status}</span></div>
-                    <div style="margin-right:auto;">إجمالي العمال في هذا المصنع: <strong style="color:var(--primary); font-size:1.2rem;">${facWorkers.length} عامل</strong></div>
+                    <div style="margin-right:auto;">إجمالي العمال في هذا المصنع: <strong style="color:var(--primary-text); font-size:1.2rem;">${facWorkers.length} عامل</strong></div>
                 </div>
 
                 <div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
-                        <h3 style="color:var(--primary); font-size:1.25rem;">👷 قائمة عمال مصنع (${fac.name})</h3>
+                        <h3 style="color:var(--primary-text); font-size:1.25rem;">👷 قائمة عمال مصنع (${fac.name})</h3>
                         <input type="text" placeholder="بحث بين عمال هذا المصنع..." onkeyup="filterFacWorkersTable(this.value)" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:240px;">
                     </div>
                     <div class="table-responsive">
@@ -2497,11 +2508,11 @@
                     return `
                         <tr>
                             <td><strong>${w.code}</strong></td>
-                            <td><strong style="color:var(--primary); cursor:pointer;" onclick="navigate('warehouses', { selectedWarehouseId: ${w.id} })">${w.name}</strong></td>
+                            <td><strong style="color:var(--primary-text); cursor:pointer;" onclick="navigate('warehouses', { selectedWarehouseId: ${w.id} })">${w.name}</strong></td>
                             <td>${w.location || '-'}</td>
                             <td>${w.responsible || '-'}</td>
                             <td><span class="badge ${w.status==='Active'?'badge-success':'badge-danger'}">${w.status}</span></td>
-                            <td><strong style="color:var(--secondary);">${availStock}</strong> قطعة</td>
+                            <td><strong style="color:var(--secondary-text);">${availStock}</strong> قطعة</td>
                             <td>
                                 <div style="display:flex; gap:6px;">
                                     <button class="btn btn-sm btn-primary" onclick="navigate('warehouses', { selectedWarehouseId: ${w.id} })">${t('open_warehouse')}</button>
@@ -2555,15 +2566,15 @@
 
                                 <div class="grid-stats-box">
                                     <div>
-                                        <div class="grid-stat-num" style="color:var(--secondary);">${availStock}</div>
+                                        <div class="grid-stat-num" style="color:var(--secondary-text);">${availStock}</div>
                                         <div class="grid-stat-lbl">متاح للصرف</div>
                                     </div>
                                     <div>
-                                        <div class="grid-stat-num" style="color:var(--primary);">${activeItemsCount}/${items.length}</div>
+                                        <div class="grid-stat-num" style="color:var(--primary-text);">${activeItemsCount}/${items.length}</div>
                                         <div class="grid-stat-lbl">أصناف متوفرة</div>
                                     </div>
                                     <div>
-                                        <div class="grid-stat-num" style="color:var(--primary); font-size:1.1rem;">${newStock}</div>
+                                        <div class="grid-stat-num" style="color:var(--primary-text); font-size:1.1rem;">${newStock}</div>
                                         <div class="grid-stat-lbl">جديد</div>
                                     </div>
                                     <div>
@@ -2595,7 +2606,7 @@
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <h2 style="color:var(--primary); margin-bottom:4px;">🏢 قائمة المخازن والمستودعات</h2>
+                        <h2 style="color:var(--primary-text); margin-bottom:4px;">🏢 قائمة المخازن والمستودعات</h2>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                         <button class="view-toggle-btn ${viewMode==='cards'?'active':''}" onclick="renderWarehousesViewMode('cards')">${t('view_mode_cards')}</button>
@@ -2644,7 +2655,7 @@
                         </td>
                         <td><span class="badge badge-success">${newS}</span></td>
                         <td><span class="badge badge-primary">${retS}</span></td>
-                        <td><strong style="color:var(--primary); font-size:1.15rem;">${avail}</strong></td>
+                        <td><strong style="color:var(--primary-text); font-size:1.15rem;">${avail}</strong></td>
                         <td><span class="badge badge-danger">${damS}</span></td>
                         <td><span class="badge badge-danger">${losS}</span></td>
                         <td>${i.minStock || 0}</td>
@@ -2696,7 +2707,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         <button class="btn" onclick="navigate('warehouses')" style="font-weight:bold;">⬅️ رجوع لكافة المخازن</button>
-                        <h2 style="color:var(--primary); margin:0;">🏢 مخزن: ${wh.name} <span class="badge badge-primary">${wh.code}</span></h2>
+                        <h2 style="color:var(--primary-text); margin:0;">🏢 مخزن: ${wh.name} <span class="badge badge-primary">${wh.code}</span></h2>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button class="btn btn-primary" onclick="openCustodyItemAddModal(${wh.id})">➕ إضافة منتج جديد</button>
@@ -2710,12 +2721,12 @@
                     <div>📍 الموقع: <strong>${wh.location || 'غير محدد'}</strong></div>
                     <div>👤 الشخص المسؤول: <strong>${wh.responsible || 'غير محدد'}</strong></div>
                     <div>الحالة: <span class="badge ${wh.status==='Active'?'badge-success':'badge-danger'}">${wh.status}</span></div>
-                    <div style="margin-right:auto;">إجمالي القطع المتاحة للصرف: <strong style="color:var(--secondary); font-size:1.15rem;">${totalAvail} قطعة</strong></div>
+                    <div style="margin-right:auto;">إجمالي القطع المتاحة للصرف: <strong style="color:var(--secondary-text); font-size:1.15rem;">${totalAvail} قطعة</strong></div>
                 </div>
 
                 <div style="margin-bottom:30px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h3 style="color:var(--primary); font-size:1.25rem;">📦 المنتجات والكميات المتوفرة داخل مخزن (${wh.name})</h3>
+                        <h3 style="color:var(--primary-text); font-size:1.25rem;">📦 المنتجات والكميات المتوفرة داخل مخزن (${wh.name})</h3>
                         <input type="text" id="wh-items-search" placeholder="بحث في منتجات هذا المخزن..." onkeyup="filterWarehouseItemsTable(this.value)" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:240px;">
                     </div>
                     <div class="table-responsive">
@@ -2741,7 +2752,7 @@
 
                 <div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h3 style="color:var(--primary); font-size:1.25rem;">📜 سجل حركة الكميات الخاص بمخزن (${wh.name})</h3>
+                        <h3 style="color:var(--primary-text); font-size:1.25rem;">📜 سجل حركة الكميات الخاص بمخزن (${wh.name})</h3>
                         <span class="badge badge-primary">إجمالي الحركات: ${txs.length}</span>
                     </div>
                     <div class="table-responsive">
@@ -2846,7 +2857,7 @@
                         <td>${w.nationalId || '-'}</td>
                         <td><strong>${w.jobTitle || '-'}</strong></td>
                         <td>${facName}</td>
-                        <td><span style="font-size:0.85rem; color:var(--primary);">${housingText}</span></td>
+                        <td><span style="font-size:0.85rem; color:var(--primary-text);">${housingText}</span></td>
                         <td><div style="font-size:0.85rem; max-width:180px;">${custodySummary}</div></td>
                         <td>${w.startDate || '-'}</td>
                         <td><span class="badge ${statusBadge}">${statusLabel}</span></td>
@@ -3691,10 +3702,10 @@
             // ─── ملخص الاستيراد ──────────────────────────────
             const summaryHtml = !hasErrors ? `
                 <div style="background:rgba(34,197,94,0.1);border:1px solid var(--secondary);border-radius:8px;padding:14px;margin-bottom:14px;">
-                    <div style="font-size:1rem;font-weight:bold;color:var(--secondary);margin-bottom:8px;">✅ جميع البيانات صحيحة — جاهزة للاستيراد</div>
+                    <div style="font-size:1rem;font-weight:bold;color:var(--secondary-text);margin-bottom:8px;">✅ جميع البيانات صحيحة — جاهزة للاستيراد</div>
                     <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:0.9rem;">
                         <span>📋 إجمالي الصفوف: <strong>${totalRows}</strong></span>
-                        <span style="color:var(--secondary);">✅ صحيحة: <strong>${validRows.length}</strong></span>
+                        <span style="color:var(--secondary-text);">✅ صحيحة: <strong>${validRows.length}</strong></span>
                         <span style="color:var(--danger);">❌ أخطاء: <strong>0</strong></span>
                         <span>➕ عمال جدد سيتم إضافتهم: <strong>${validRows.length}</strong></span>
                     </div>
@@ -3704,7 +3715,7 @@
                     <div style="font-size:1rem;font-weight:bold;color:var(--danger);margin-bottom:8px;">⚠️ يوجد أخطاء — عدّل البيانات في الجدول ثم اضغط إعادة التحقق</div>
                     <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:0.9rem;">
                         <span>📋 إجمالي: <strong>${totalRows}</strong></span>
-                        <span style="color:var(--secondary);">✅ صحيح: <strong>${validRows.length}</strong></span>
+                        <span style="color:var(--secondary-text);">✅ صحيح: <strong>${validRows.length}</strong></span>
                         <span style="color:var(--danger);">❌ أخطاء: <strong>${invalidRows.length}</strong></span>
                     </div>
                 </div>
@@ -3962,7 +3973,7 @@
                         <td><strong>${s.code}</strong></td>
                         <td><strong>${s.name}</strong></td>
                         <td><span class="badge badge-primary" style="font-size:0.9rem;">${s.jobTitle || 'إداري'}</span></td>
-                        <td><a href="tel:${s.mobile}" style="color:var(--primary); font-weight:bold;">${s.mobile}</a></td>
+                        <td><a href="tel:${s.mobile}" style="color:var(--primary-text); font-weight:bold;">${s.mobile}</a></td>
                         <td>${s.personalMobile || '-'}</td>
                         <td><div style="max-width:220px; display:flex; flex-wrap:wrap;">${facBadges}</div></td>
                         <td>
@@ -4219,14 +4230,14 @@
                         <span class="badge ${totalHeld>0?'badge-warning':'badge-success'}" style="font-size:1.05rem;">${totalHeld} قطعة</span>
                     </div>
                 </div>
-                <h4 style="color:var(--primary); margin-bottom:8px;">1. العهد الإدارية الحالية المسلمة للمشرف:</h4>
+                <h4 style="color:var(--primary-text); margin-bottom:8px;">1. العهد الإدارية الحالية المسلمة للمشرف:</h4>
                 <div class="table-responsive" style="margin-bottom:20px;">
                     <table>
                         <thead><tr><th>اسم الصنف</th><th>الكمية</th><th>حالة العهدة</th></tr></thead>
                         <tbody>${custodyRows || '<tr><td colspan="3" style="text-align:center">الإداري خالص تماماً ولا توجد عهد طرفه حالياً</td></tr>'}</tbody>
                     </table>
                 </div>
-                <h4 style="color:var(--primary); margin-bottom:8px;">2. السجل التاريخي لحركات الصرف والرد للإداري:</h4>
+                <h4 style="color:var(--primary-text); margin-bottom:8px;">2. السجل التاريخي لحركات الصرف والرد للإداري:</h4>
                 <div class="table-responsive">
                     <table>
                         <thead><tr><th>التاريخ</th><th>الصنف</th><th>نوع الحركة</th><th>الكمية</th><th>الحالة</th></tr></thead>
@@ -4295,7 +4306,7 @@
                     <div class="card" style="border:1px solid var(--border); display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
-                                <h4 style="margin:0; color:var(--primary); font-size:1.1rem;">🚪 شقة رقم: ${apt.number} ${apt.floor ? `(الدور ${apt.floor})` : ''}</h4>
+                                <h4 style="margin:0; color:var(--primary-text); font-size:1.1rem;">🚪 شقة رقم: ${apt.number} ${apt.floor ? `(الدور ${apt.floor})` : ''}</h4>
                                 <span class="badge ${aptWorkers.length>0?'badge-success':'badge-secondary'}">${aptWorkers.length} عمال</span>
                             </div>
                             <div style="margin-bottom:12px;">
@@ -4326,7 +4337,7 @@
                         <div class="stat-title">🚪 إجمالي الشقق السكنية</div>
                         <div class="stat-value">${totalApts}</div>
                     </div>
-                    <div class="card stat-card" style="border-left:4px solid #10b981;">
+                    <div class="card stat-card" style="border-left:4px solid var(--secondary);">
                         <div class="stat-title">👥 العمال المقيمون بالسكن</div>
                         <div class="stat-value">${totalHousedWorkers}</div>
                     </div>
@@ -4350,7 +4361,7 @@
                 <div class="card" style="margin-bottom:20px; border:1px solid var(--border); background:var(--surface);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                         <div>
-                            <h3 style="margin:0 0 5px 0; color:var(--primary);">🏢 عمارة رقم: ${currentBuilding.number || '-'} (${currentBuilding.name})</h3>
+                            <h3 style="margin:0 0 5px 0; color:var(--primary-text);">🏢 عمارة رقم: ${currentBuilding.number || '-'} (${currentBuilding.name})</h3>
                             <div style="color:var(--text-secondary); font-size:0.9rem;">
                                 📍 الموقع: ${currentBuilding.address || 'غير محدد'} |
                                 🚪 عدد الشقق: <strong>${apts.length}</strong> |
@@ -4369,7 +4380,7 @@
                 </div>
 
                 <!-- Apartments Grid -->
-                <h4 style="margin-bottom:12px; color:var(--primary);">شقق عمارة ${currentBuilding.number || ''} (${currentBuilding.name}):</h4>
+                <h4 style="margin-bottom:12px; color:var(--primary-text);">شقق عمارة ${currentBuilding.number || ''} (${currentBuilding.name}):</h4>
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:15px;">
                     ${aptCards || '<div class="card" style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-secondary);">لا توجد شقق مسجلة بهذه العمارة حتى الآن. اضغط "إضافة شقة للعمارة" للبدء.</div>'}
                 </div>
@@ -5511,7 +5522,7 @@
                         <td><strong>${p.supplier || '-'}</strong></td>
                         <td>${whName}</td>
                         <td><strong>${itmName}</strong></td>
-                        <td><strong style="color:var(--primary); font-size:1.1rem;">${p.quantity}</strong></td>
+                        <td><strong style="color:var(--primary-text); font-size:1.1rem;">${p.quantity}</strong></td>
                         <td><span class="badge ${p.condition==='NEW'?'badge-success':'badge-primary'}">${condLabel}</span></td>
                         <td>${p.operator || '-'}</td>
                         <td style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${p.notes||''}">${p.notes || '-'}</td>
@@ -5531,7 +5542,7 @@
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <h2 style="color:var(--primary); margin-bottom:4px;">🛒 سجل المشتريات وتوريد المخازن</h2>
+                        <h2 style="color:var(--primary-text); margin-bottom:4px;">🛒 سجل المشتريات وتوريد المخازن</h2>
                         <p style="color:var(--text-secondary); font-size:0.9rem;">من هنا يتم تسجيل جميع عمليات توريد الأصناف إلى المخازن، مع إمكانية الإلغاء وإعادة الرصيد تلقائياً.</p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -5896,7 +5907,7 @@
                         <td>${factory ? factory.name : '-'}</td>
                         <td>${wh ? wh.name : '-'}</td>
                         <td><strong>${item ? item.name : '-'}</strong></td>
-                        <td><strong style="color:var(--primary);font-size:1.1rem;">${tx.quantity}</strong></td>
+                        <td><strong style="color:var(--primary-text);font-size:1.1rem;">${tx.quantity}</strong></td>
                         <td><span class="badge ${tx.condition === 'NEW' ? 'badge-success' : 'badge-primary'}">${condLabel}</span></td>
                         <td>${tx.operator || '-'}</td>
                         <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${tx.notes||''}">${tx.notes || '-'}</td>
@@ -5912,7 +5923,7 @@
             return `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
                     <div>
-                        <h2 style="color:var(--primary);margin-bottom:4px;">📤 سجل صرف العهد للعمال</h2>
+                        <h2 style="color:var(--primary-text);margin-bottom:4px;">📤 سجل صرف العهد للعمال</h2>
                         <p style="color:var(--text-secondary);font-size:0.9rem;">من هنا يتم تسجيل جميع عمليات صرف العهدة للعمال، مع إمكانية الإلغاء وإعادة الرصيد تلقائياً.</p>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -6436,7 +6447,7 @@
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <h3 style="color:var(--primary); margin-bottom:4px;">📜 سجل التدقيق وإلغاء وتصحيح الحركات (مع عودة الإلغاء)</h3>
+                        <h3 style="color:var(--primary-text); margin-bottom:4px;">📜 سجل التدقيق وإلغاء وتصحيح الحركات (مع عودة الإلغاء)</h3>
                         <p style="color:var(--text-secondary); font-size:0.9rem;">يمكنك التراجع عن أي حركة (بما فيها الاستيراد والتصدير)، وكذلك <strong>إلغاء الإلغاء وعودة الحركة</strong> في أي وقت بأمان تام.</p>
                     </div>
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -6574,23 +6585,35 @@
                         <div class="form-group" style="background:var(--bg); padding:16px; border-radius:var(--radius); border:1px solid var(--border); margin-bottom:16px;">
                             <label style="font-weight:bold; margin-bottom:12px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.68-.75 1.68-1.68 0-.44-.17-.84-.44-1.14-.27-.3-.43-.69-.43-1.13a1.68 1.68 0 0 1 1.68-1.68h1.99A5.52 5.52 0 0 0 22 10.9C22 6.02 17.5 2 12 2Z"/><circle cx="7.6" cy="10.6" r=".7" fill="currentColor"/><circle cx="10" cy="6.9" r=".7" fill="currentColor"/><circle cx="15" cy="7.1" r=".7" fill="currentColor"/></svg></span>${t('display_colors')}</label>
                             <div class="palette-grid">
-                                <label class="palette-card">
+                                <label class="palette-card" style="--c1l:#4338ca;--c1d:#aaa5e7;--c2l:#0e7068;--c2d:#7db5b1;">
+                                    <input type="radio" name="disp-palette" value="indigo" ${disp.palette==='indigo'?'checked':''}>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(67,56,202,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_indigo')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
+                                </label>
+                                <label class="palette-card" style="--c1l:#225bd8;--c1d:#89abf4;--c2l:#047354;--c2d:#7cb9a8;">
                                     <input type="radio" name="disp-palette" value="blue" ${disp.palette==='blue'?'checked':''}>
-                                    <span class="palette-swatch"><i style="background:#2563eb;"></i><i style="background:#10b981;"></i></span>
-                                    <span class="palette-name">${t('color_blue_green')}</span>
-                                    <span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(37,99,235,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_blue')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
                                 </label>
-                                <label class="palette-card">
+                                <label class="palette-card" style="--c1l:#0e7068;--c1d:#7db5b1;--c2l:#a24b08;--c2d:#d59f75;">
+                                    <input type="radio" name="disp-palette" value="teal" ${disp.palette==='teal'?'checked':''}>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(15,118,110,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_teal')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
+                                </label>
+                                <label class="palette-card" style="--c1l:#7838e6;--c1d:#bc9bf6;--c2l:#bc185c;--c2d:#e195b4;">
                                     <input type="radio" name="disp-palette" value="purple" ${disp.palette==='purple'?'checked':''}>
-                                    <span class="palette-swatch"><i style="background:#7c3aed;"></i><i style="background:#ec4899;"></i></span>
-                                    <span class="palette-name">${t('color_purple_pink')}</span>
-                                    <span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(124,58,237,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_purple')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
                                 </label>
-                                <label class="palette-card">
+                                <label class="palette-card" style="--c1l:#b13b0b;--c1d:#df9a7e;--c2l:#0d6d87;--c2d:#7db4c3;">
                                     <input type="radio" name="disp-palette" value="orange" ${disp.palette==='orange'?'checked':''}>
-                                    <span class="palette-swatch"><i style="background:#ea580c;"></i><i style="background:#0891b2;"></i></span>
-                                    <span class="palette-name">${t('color_orange_teal')}</span>
-                                    <span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(194,65,12,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_orange')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
+                                </label>
+                                <label class="palette-card" style="--c1l:#137438;--c1d:#7cb892;--c2l:#0369a1;--c2d:#7cb1ce;">
+                                    <input type="radio" name="disp-palette" value="forest" ${disp.palette==='forest'?'checked':''}>
+                                    <span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(21,128,61,0.22);"></i></span>
+                                    <span class="palette-name"><span>${t('pal_forest')}</span><span class="palette-check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></span>
                                 </label>
                             </div>
                         </div>
@@ -6598,16 +6621,17 @@
                         <div class="form-group" style="background:var(--bg); padding:16px; border-radius:var(--radius); border:1px solid var(--border); margin-bottom:16px;">
                             <label style="font-weight:bold; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>${t('display_font')}</label>
                             <select id="disp-font" onchange="updateDispPreview()" style="padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); width:100%; font-size:1rem;">
+                                <option value="plex" ${disp.font==='plex'?'selected':''}>${t('font_plex')}</option>
                                 <option value="cairo" ${disp.font==='cairo'?'selected':''}>${t('font_cairo')}</option>
+                                <option value="tajawal" ${disp.font==='tajawal'?'selected':''}>${t('font_tajawal')}</option>
                                 <option value="system" ${disp.font==='system'?'selected':''}>${t('font_system')}</option>
-                                <option value="naskh" ${disp.font==='naskh'?'selected':''}>${t('font_naskh')}</option>
                             </select>
                         </div>
 
                         <div class="form-group" style="background:var(--bg); padding:16px; border-radius:var(--radius); border:1px solid var(--border); margin-bottom:16px;">
                             <label style="font-weight:bold; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                 <span style="display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>${t('display_font_size')}</span>
-                                <span id="disp-font-size-val" style="color:var(--primary);">${disp.fontSize || 100}%</span>
+                                <span id="disp-font-size-val" style="color:var(--primary-text);">${disp.fontSize || 100}%</span>
                             </label>
                             <input type="range" id="disp-font-size" min="80" max="130" step="5" value="${disp.fontSize || 100}" oninput="document.getElementById('disp-font-size-val').textContent=this.value+'%';updateDispPreview();" style="width:100%;">
                             <div class="disp-preview">
@@ -6633,7 +6657,7 @@
                             <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
                                 <div style="color:var(--success); display:flex;"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg></div>
                                 <div>
-                                    <h4 style="color:var(--primary); margin:0; font-size:1.15rem;">تصدير تقرير الإكسيل الشامل للنظام (Master Excel Workbook)</h4>
+                                    <h4 style="color:var(--primary-text); margin:0; font-size:1.15rem;">تصدير تقرير الإكسيل الشامل للنظام (Master Excel Workbook)</h4>
                                     <div style="font-size:0.85rem; color:var(--text-secondary);">استخراج كافة بيانات النظام مجمعة ومبوبة في شيتات متعددة</div>
                                 </div>
                             </div>
@@ -6667,7 +6691,7 @@
                 <div id="account-alert-msg"></div>
                 <!-- بيانات الحساب -->
                 <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
-                    <h4 style="color:var(--primary); margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> بيانات حسابي</h4>
+                    <h4 style="color:var(--primary-text); margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> بيانات حسابي</h4>
                     <div class="form-row">
                         <div class="form-group">
                             <label>اسم المستخدم</label>
@@ -6693,7 +6717,7 @@
 
                 <!-- تغيير كلمة المرور -->
                 <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
-                    <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</h4>
+                    <h4 style="color:var(--primary-text); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</h4>
                     <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
                     <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px; margin-bottom:12px;" onclick="openChangePasswordModal()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</button>
                     <div class="alert" style="background:var(--surface); border:1px solid var(--border); color:var(--text-secondary); font-size:0.85rem; line-height:1.7;">
@@ -6703,7 +6727,7 @@
 
                 <!-- رفع المزامنة إلى السحابة (انتقل من الشريط الأعلى) -->
                 <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
-                    <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.5A3.75 3.75 0 0 0 6.5 19z"/></svg></span> رفع المزامنة</h4>
+                    <h4 style="color:var(--primary-text); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.5A3.75 3.75 0 0 0 6.5 19z"/></svg></span> رفع المزامنة</h4>
                     <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">يرفع ويؤكد كل البيانات المسجلة من هذا الجهاز إلى السحابة والموبايل.</p>
                     <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="resyncLocalToFirebase()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.5A3.75 3.75 0 0 0 6.5 19z"/></svg></span> رفع المزامنة</button>
                 </div>`;
@@ -7387,7 +7411,7 @@ const jobTitle = document.getElementById('w-jobtitle').value.trim();
                     </div>
                 </div>
 
-                <div id="m-scrap-avail-display" style="margin-bottom:15px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; font-weight:bold; color:var(--primary);">
+                <div id="m-scrap-avail-display" style="margin-bottom:15px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; font-weight:bold; color:var(--primary-text);">
                     <!-- Stock balance info injected dynamically -->
                 </div>
 
@@ -7667,7 +7691,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                             <button type="button" class="btn btn-danger btn-sm iss-remove-btn" onclick="removeModalIssueRow(${rowId})" title="حذف الصنف" style="height:40px; padding:0 12px; font-weight:bold;">🗑️</button>
                         </div>
                     </div>
-                    <div id="iss-stock-display-${rowId}" class="iss-stock-display" style="margin-top:8px; font-size:0.88rem; font-weight:bold; color:var(--primary);"></div>
+                    <div id="iss-stock-display-${rowId}" class="iss-stock-display" style="margin-top:8px; font-size:0.88rem; font-weight:bold; color:var(--primary-text);"></div>
                 </div>
             `;
         }
@@ -7786,7 +7810,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <!-- Multi-Item Container -->
                 <div class="form-group" style="background:var(--bg); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:15px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-                        <label style="font-weight:bold; font-size:1.05rem; margin:0; color:var(--primary);">📦 أصناف إذن الصرف:</label>
+                        <label style="font-weight:bold; font-size:1.05rem; margin:0; color:var(--primary-text);">📦 أصناف إذن الصرف:</label>
                         <button type="button" class="btn btn-sm btn-primary" onclick="addModalIssueRow()" style="gap:4px; font-weight:bold;">➕ إضافة صنف آخر للإذن</button>
                     </div>
                     
@@ -8092,7 +8116,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 } else if (remaining === 0) {
                     summaryEl.innerHTML = `<span style="color:var(--success); font-weight:bold;">✅ تسوية وإرجاع كامل للعهدة (${total} قطعة)</span>`;
                 } else {
-                    summaryEl.innerHTML = `<span style="color:var(--primary); font-weight:bold;">🔄 تسوية جزئية: مرجع (${returnedSum}) • <span class="badge badge-warning" style="font-size:0.85rem;">متبقي بذمة العامل (${remaining} قطعة)</span></span>`;
+                    summaryEl.innerHTML = `<span style="color:var(--primary-text); font-weight:bold;">🔄 تسوية جزئية: مرجع (${returnedSum}) • <span class="badge badge-warning" style="font-size:0.85rem;">متبقي بذمة العامل (${remaining} قطعة)</span></span>`;
                 }
             }
         }
@@ -8213,14 +8237,14 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     html += `
                         <div class="card m-ret-card" data-item-id="${itemId}" style="text-align:right; padding:14px; border:1px solid var(--border); margin-bottom:8px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <strong style="font-size:1.05rem; color:var(--primary);">📦 ${item.name}</strong>
+                                <strong style="font-size:1.05rem; color:var(--primary-text);">📦 ${item.name}</strong>
                                 <span class="badge badge-warning" style="font-size:0.9rem; padding:4px 8px;">العهدة المسجلة: ${c.total} قطعة</span>
                             </div>
                             <input type="hidden" class="m-ret-item-id" value="${itemId}">
                             <input type="hidden" class="m-ret-orig-total" value="${c.total}">
                             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
                                 <div>
-                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--secondary);">صالح للرد للمخزن:</label>
+                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--secondary-text);">صالح للرد للمخزن:</label>
                                     <input type="number" class="m-ret-used" value="${c.total}" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
                                 </div>
                                 <div>
@@ -8399,7 +8423,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     </div>
                 </div>
 
-                <h4 style="color:var(--primary); margin-bottom:8px;">1. العهد المسلمة الحالية:</h4>
+                <h4 style="color:var(--primary-text); margin-bottom:8px;">1. العهد المسلمة الحالية:</h4>
                 <div class="table-responsive" style="margin-bottom:20px;">
                     <table>
                         <thead><tr><th>اسم الصنف</th><th>الكمية</th><th>حالة العهدة</th></tr></thead>
@@ -8407,7 +8431,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     </table>
                 </div>
 
-                <h4 style="color:var(--primary); margin-bottom:8px;">2. السجل التاريخي لحركات الصرف والرد للعامل:</h4>
+                <h4 style="color:var(--primary-text); margin-bottom:8px;">2. السجل التاريخي لحركات الصرف والرد للعامل:</h4>
                 <div class="table-responsive">
                     <table>
                         <thead><tr><th>التاريخ</th><th>الصنف</th><th>نوع الحركة</th><th>الكمية</th><th>الحالة</th></tr></thead>
@@ -8782,7 +8806,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             currentReportData = { title, headers, rows };
 
             let tableHtml = `
-                <h3 class="no-print-in-table" style="margin-bottom:12px; color:var(--primary); font-size:1.25rem;">${title}</h3>
+                <h3 class="no-print-in-table" style="margin-bottom:12px; color:var(--primary-text); font-size:1.25rem;">${title}</h3>
                 <table>
                     <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
                     <tbody>
@@ -8878,29 +8902,32 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         // 12. SETTINGS & LOGO & DISPLAY
         // ==========================================
         // خطوط عربية جاهزة (بدون أي مكتبة جديدة) + معاينة مباشرة
+        const DISP_DEFAULT_PALETTE = 'indigo';
+        const DISP_PALETTES = {"indigo": {"p": "#4338ca", "ph": "#3a30ae", "s": "#0f766e", "sh": "#0d655f", "pr": "67,56,202", "sr": "15,118,110", "ptl": "#4338ca", "ptd": "#aaa5e7", "stl": "#0e7068", "std": "#7db5b1"}, "blue": {"p": "#2563eb", "ph": "#2055ca", "s": "#047857", "sh": "#03674b", "pr": "37,99,235", "sr": "4,120,87", "ptl": "#225bd8", "ptd": "#89abf4", "stl": "#047354", "std": "#7cb9a8"}, "teal": {"p": "#0f766e", "ph": "#0d655f", "s": "#b45309", "sh": "#9b4708", "pr": "15,118,110", "sr": "180,83,9", "ptl": "#0e7068", "ptd": "#7db5b1", "stl": "#a24b08", "std": "#d59f75"}, "purple": {"p": "#7c3aed", "ph": "#6b32cc", "s": "#be185d", "sh": "#a31550", "pr": "124,58,237", "sr": "190,24,93", "ptl": "#7838e6", "ptd": "#bc9bf6", "stl": "#bc185c", "std": "#e195b4"}, "orange": {"p": "#c2410c", "ph": "#a7380a", "s": "#0e7490", "sh": "#0c647c", "pr": "194,65,12", "sr": "14,116,144", "ptl": "#b13b0b", "ptd": "#df9a7e", "stl": "#0d6d87", "std": "#7db4c3"}, "forest": {"p": "#15803d", "ph": "#126e34", "s": "#0369a1", "sh": "#035a8a", "pr": "21,128,61", "sr": "3,105,161", "ptl": "#137438", "ptd": "#7cb892", "stl": "#0369a1", "std": "#7cb1ce"}};
         const DISP_FONT_STACKS = {
+            plex: "'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
             cairo: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
+            tajawal: "'Tajawal', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
             system: "'Segoe UI', Tahoma, 'Cairo', Arial, sans-serif",
-            naskh: "'Traditional Arabic', 'Noto Naskh Arabic', 'Amiri', 'Cairo', serif",
             times: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
             arial: "'Segoe UI', Tahoma, Arial, sans-serif"
         };
-        function dispFontStack(key) { return DISP_FONT_STACKS[key] || DISP_FONT_STACKS.cairo; }
+        function dispFontStack(key) { return DISP_FONT_STACKS[key] || DISP_FONT_STACKS.plex; }
         function dispPreviewPx(pct) { return Math.round(16 * (Number(pct) || 100) / 100); }
         function updateDispPreview() {
             const box = document.getElementById('disp-preview-text');
             if (!box) return;
             const sel = document.getElementById('disp-font');
             const rng = document.getElementById('disp-font-size');
-            box.style.fontFamily = dispFontStack(sel ? sel.value : 'cairo');
+            box.style.fontFamily = dispFontStack(sel ? sel.value : 'plex');
             box.style.fontSize = dispPreviewPx(rng ? rng.value : 100) + 'px';
         }
 
         function getDisplaySettings() {
             try {
-                return JSON.parse(localStorage.getItem('SistymDEV_DisplaySettings') || '{"palette":"blue","font":"cairo","fontSize":100}');
+                return JSON.parse(localStorage.getItem('SistymDEV_DisplaySettings') || '{"palette":"indigo","font":"plex","fontSize":100}');
             } catch(e) {
-                return { palette: 'blue', font: 'cairo', fontSize: 100 };
+                return { palette: 'indigo', font: 'plex', fontSize: 100 };
             }
         }
 
@@ -8908,23 +8935,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const s = getDisplaySettings();
             const root = document.documentElement;
 
-            // Palette
-            if (s.palette === 'purple') {
-                root.style.setProperty('--primary', '#7c3aed');
-                root.style.setProperty('--primary-hover', '#6d28d9');
-                root.style.setProperty('--secondary', '#ec4899');
-                root.style.setProperty('--secondary-hover', '#db2777');
-            } else if (s.palette === 'orange') {
-                root.style.setProperty('--primary', '#ea580c');
-                root.style.setProperty('--primary-hover', '#c2410c');
-                root.style.setProperty('--secondary', '#0891b2');
-                root.style.setProperty('--secondary-hover', '#0e7490');
-            } else {
-                root.style.setProperty('--primary', '#2563eb');
-                root.style.setProperty('--primary-hover', '#1d4ed8');
-                root.style.setProperty('--secondary', '#10b981');
-                root.style.setProperty('--secondary-hover', '#059669');
-            }
+            // Palette (كل لوحة مفحوصة تباين WCAG AA للأزرار والنصوص في الفاتح والداكن)
+            const pal = DISP_PALETTES[s.palette] || DISP_PALETTES[DISP_DEFAULT_PALETTE];
+            root.style.setProperty('--primary', pal.p);
+            root.style.setProperty('--primary-hover', pal.ph);
+            root.style.setProperty('--secondary', pal.s);
+            root.style.setProperty('--secondary-hover', pal.sh);
+            root.style.setProperty('--primary-rgb', pal.pr);
+            root.style.setProperty('--secondary-rgb', pal.sr);
+            root.style.setProperty('--pt-l', pal.ptl);
+            root.style.setProperty('--pt-d', pal.ptd);
+            root.style.setProperty('--st-l', pal.stl);
+            root.style.setProperty('--st-d', pal.std);
 
             // Font
             document.body.style.fontFamily = dispFontStack(s.font);
@@ -8936,8 +8958,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
 
         function saveDisplaySettings() {
-            const selectedPalette = document.querySelector('input[name="disp-palette"]:checked')?.value || 'blue';
-            const selectedFont = document.getElementById('disp-font')?.value || 'cairo';
+            const selectedPalette = document.querySelector('input[name="disp-palette"]:checked')?.value || 'indigo';
+            const selectedFont = document.getElementById('disp-font')?.value || 'plex';
             const selectedFontSize = Number(document.getElementById('disp-font-size')?.value) || 100;
 
             const newSettings = {
