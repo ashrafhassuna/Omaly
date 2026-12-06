@@ -1101,7 +1101,8 @@
         function socialHref(kind) {
             const v = (SOCIAL_LINKS[kind] || '').trim();
             if (!v) return '#';
-            if (kind === 'email') return 'mailto:' + v.replace(/^mailto:/i, '');
+            // Gmail compose في تبويب جديد: يعمل حتى لو لم يكن هناك تطبيق بريد افتراضي على الجهاز
+            if (kind === 'email') return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + v.replace(/^mailto:/i, '');
             if (kind === 'whatsapp') {
                 const digits = v.replace(/[^0-9]/g, '');
                 return digits ? 'https://wa.me/' + digits : '#';
@@ -1114,7 +1115,7 @@
             if (!box) return;
             box.innerHTML = ['linkedin', 'facebook', 'whatsapp', 'email'].map(function (k) {
                 const href = socialHref(k);
-                const external = (k !== 'email' && href !== '#') ? ' target="_blank" rel="noopener noreferrer"' : '';
+                const external = (href !== '#') ? ' target="_blank" rel="noopener noreferrer"' : '';
                 return '<a href="' + href + '" title="' + SOCIAL_TITLES[k] + '" aria-label="' + SOCIAL_TITLES[k] + '"' + external + '>' + SOCIAL_ICONS[k] + '</a>';
             }).join('');
         }
