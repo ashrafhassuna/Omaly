@@ -320,6 +320,43 @@
             display: inline-block;
         }
 
+        /* لوحة التحكم: بطاقات أهدأ وأكثر إحكاماً، ومؤشر واحد صغير للرابط */
+        .dashboard-cards { gap: 14px; margin-bottom: 22px; }
+        .dashboard-cards .card {
+            padding: 16px 14px 14px;
+            box-shadow: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .dashboard-cards .card:hover {
+            transform: none;
+            border-color: var(--primary);
+            background: var(--bg);
+            box-shadow: none;
+        }
+        .dashboard-cards .card:active { transform: none; background: var(--bg); }
+        .dashboard-cards .card-value { font-size: 2rem; line-height: 1.15; }
+        .dashboard-cards .card-label { margin-top: 4px; font-size: 0.9rem; }
+        .dashboard-cards .card-hint {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            line-height: 1.2;
+        }
+        .card-go {
+            width: 11px;
+            height: 11px;
+            flex: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.65;
+        }
+
         /* Cards Grid for Warehouses & Factories */
         .cards-grid {
             display: grid;
@@ -1785,7 +1822,7 @@
                         DB.init();
                         checkAuth();
                         applyCompanyBranding();
-                        navigate('dashboard');
+                        applyRoute('dashboard');
                         repaintCompanyBranding();
                     });
                 })
@@ -1839,7 +1876,7 @@
                         checkAuth();
                         applyCompanyBranding();
                         alert(`مرحباً بك يا ${fn}! تم إنشاء حسابك بنجاح.`);
-                        navigate('dashboard');
+                        applyRoute('dashboard');
                     });
                 })
                 .catch(err => {
@@ -2467,6 +2504,68 @@
             });
         }
 
+        // ==========================================
+        // 6.5 الشاشة الحالية محفوظة في العنوان: التحديث والرجوع وفتح رابط يعيدانك لنفس المكان
+        // ==========================================
+        var ROUTE_KEY = 'SistymRoute';
+        var lastWrittenHash = '';
+        function writeRoute(viewName, params) {
+            var qs = '';
+            try {
+                var sp = new URLSearchParams();
+                Object.keys(params || {}).forEach(function (k) {
+                    var v = params[k];
+                    if (v === undefined || v === null || v === '') return;
+                    if (typeof v === 'object' || typeof v === 'function') return;
+                    sp.set(k, String(v));
+                });
+                qs = sp.toString();
+            } catch (e) { qs = ''; }
+            var hash = '#' + encodeURIComponent(viewName) + (qs ? '?' + qs : '');
+            try { localStorage.setItem(ROUTE_KEY, hash); } catch (e) {}
+            if (location.hash !== hash) {
+                lastWrittenHash = hash;
+                try { location.hash = hash; } catch (e) {}
+            }
+        }
+        function parseRoute() {
+            var raw = String(location.hash || '').replace(/^#/, '');
+            if (!raw) return null;
+            var parts = raw.split('?');
+            var view = '';
+            try { view = decodeURIComponent(parts[0] || ''); } catch (e) { view = parts[0] || ''; }
+            var params = {};
+            if (parts[1]) {
+                try {
+                    new URLSearchParams(parts[1]).forEach(function (v, k) { params[k] = v; });
+                } catch (e) {}
+            }
+            Object.keys(params).forEach(function (k) {
+                if (/^-?\d+$/.test(params[k])) params[k] = Number(params[k]);
+            });
+            return { view: view, params: params };
+        }
+        function applyRoute(fallbackView) {
+            var r = parseRoute();
+            if (!r || !views[r.view]) {
+                var saved = null;
+                try { saved = localStorage.getItem(ROUTE_KEY); } catch (e) {}
+                if (saved && saved.charAt(0) === '#') {
+                    lastWrittenHash = saved;
+                    try { location.hash = saved.slice(1); } catch (e) {}
+                    return;
+                }
+                r = { view: fallbackView || 'dashboard', params: {} };
+            }
+            window.__applyingRoute = true;
+            try { navigate(r.view, r.params); } finally { window.__applyingRoute = false; }
+        }
+        window.addEventListener('hashchange', function () {
+            if (window.__applyingRoute) return;
+            if (location.hash === lastWrittenHash) return;
+            applyRoute('dashboard');
+        });
+
         function navigate(viewName, params = {}) {
             currentFilterState = params;
             const navView = viewName;
@@ -2484,6 +2583,7 @@
                 container.innerHTML = views[viewName]();
                 bindViewEvents(viewName);
             }
+            if (!window.__applyingRoute) writeRoute(navView, params);
         }
 
         // ==========================================
@@ -2550,91 +2650,77 @@
                     <div class="card" onclick="navigate('workers', { workerFilter: 'all' })" title="انقر لعرض جميع العمال">
                         <div class="card-value">${workers.length}</div>
                         <div class="card-label">إجمالي العمال المسجلين</div>
-                        <span class="card-hint">🔗 عرض قائمة العمال</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض قائمة العمال</span>
                     </div>
-
                     <div class="card" onclick="navigate('workers', { workerFilter: 'Active' })" title="انقر لعرض العمال النشطين فقط">
-                        <div class="card-value" style="color:var(--secondary-text);">${workers.filter(w=>w.status==='Active').length}</div>
+                        <div class="card-value">${workers.filter(w=>w.status==='Active').length}</div>
                         <div class="card-label">العمال النشطون (على رأس العمل)</div>
-                        <span class="card-hint">🔗 تصفية النشطين</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>تصفية النشطين</span>
                     </div>
-
                     <div class="card" onclick="navigate('workers', { workerFilter: 'Left' })" title="انقر لعرض العمال المستقيلين والمغادرين">
                         <div class="card-value" style="color:var(--danger);">${workers.filter(w=>w.status==='Left'||w.status==='Terminated').length}</div>
                         <div class="card-label">العمال المستقيلون والمغادرون</div>
-                        <span class="card-hint">🔗 تصفية المستقيلين</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>تصفية المستقيلين</span>
                     </div>
-
                     <div class="card" onclick="navigate('factories')" title="انقر لعرض المصانع والعمال داخلها">
                         <div class="card-value">${factories.length}</div>
                         <div class="card-label">إجمالي المصانع</div>
-                        <span class="card-hint">🔗 كروت المصانع وعمالها</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كروت المصانع وعمالها</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض كافة المخازن">
                         <div class="card-value">${warehouses.length}</div>
                         <div class="card-label">إجمالي المخازن المسجلة</div>
-                        <span class="card-hint">🔗 استعراض بطاقات المخازن</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>استعراض بطاقات المخازن</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض المخازن والمخزون الجديد">
-                        <div class="card-value" style="color:var(--secondary-text);">${totalNew}</div>
+                        <div class="card-value">${totalNew}</div>
                         <div class="card-label">${t('new_stock')}</div>
-                        <span class="card-hint">🔗 عرض المخازن</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض العهد المرتجعة الصالحة">
-                        <div class="card-value" style="color:var(--primary-text);">${totalUsed}</div>
+                        <div class="card-value">${totalUsed}</div>
                         <div class="card-label">${t('returned_used')}</div>
-                        <span class="card-hint">🔗 عرض المخازن</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
                     </div>
-
                     <div class="card" onclick="navigate('reports')" title="انقر لفتح تقرير تفاصيل عهد العمال">
                         <div class="card-value" style="color:var(--warning);">${totalWithWorkers}</div>
                         <div class="card-label">${t('with_workers')}</div>
-                        <span class="card-hint">🔗 كشف العهد الحالية</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف العهد الحالية</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض التوالف في المخازن">
                         <div class="card-value" style="color:var(--danger);">${totalDamaged}</div>
                         <div class="card-label">${t('damaged')}</div>
-                        <span class="card-hint">🔗 بيان التوالف</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>بيان التوالف</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض المفقودات">
                         <div class="card-value" style="color:var(--danger);">${totalLost}</div>
                         <div class="card-label">${t('lost')}</div>
-                        <span class="card-hint">🔗 بيان المفقود</span>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>بيان المفقود</span>
                     </div>
-
                     <div class="card" onclick="navigate('warehouses')" title="انقر لعرض الأصناف تحت حد الأمان">
                         <div class="card-value" style="color:var(--warning);">${lowStockCount}</div>
-                        <div class="card-label">⚠️ ${t('low_stock')}</div>
-                        <span class="card-hint">🔗 عرض المخازن</span>
+                        <div class="card-label">${t('low_stock')}</div>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
                     </div>
-
                     <div class="card" onclick="navigate('workers', { workerFilter: 'unsettled' })" title="انقر لعرض العمال الذين بطرفهم عهد معلقة">
                         <div class="card-value" style="color:var(--danger);">${unsettledWorkersCount}</div>
-                        <div class="card-label">🚨 عمال بعهدة معلقة</div>
-                        <span class="card-hint">🔗 كشف العهد غير المسواة</span>
+                        <div class="card-label">عمال بعهدة معلقة</div>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف العهد غير المسواة</span>
                     </div>
-
                     <div class="card" onclick="navigate('workers', { workerFilter: 'left_unsettled' })" title="انقر لعرض العمال المستقيلين ولم يسلموا العهد">
                         <div class="card-value" style="color:var(--danger);">${workers.filter(w=>(w.status==='Left'||w.status==='Terminated') && getWorkerTotalUnsettled(w.id)>0).length}</div>
-                        <div class="card-label">⚠️ مستقيلون لم يسلموا العهد</div>
-                        <span class="card-hint">🔗 كشف المستقيلين بعهدة</span>
+                        <div class="card-label">مستقيلون لم يسلموا العهد</div>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف المستقيلين بعهدة</span>
                     </div>
-
                     <div class="card" onclick="navigate('supervisors')" title="انقر لعرض قائمة الإداريين والمشرفين">
-                        <div class="card-value" style="color:var(--primary-text);">${DB.get('Supervisors').length}</div>
-                        <div class="card-label">👔 إجمالي الإداريين</div>
-                        <span class="card-hint">🔗 كروت الإداريين ومصانعهم</span>
+                        <div class="card-value">${DB.get('Supervisors').length}</div>
+                        <div class="card-label">إجمالي الإداريين</div>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كروت الإداريين ومصانعهم</span>
                     </div>
-
                     <div class="card" onclick="navigate('housing')" title="انقر لعرض عمارات وشقق السكن">
-                        <div class="card-value" style="color:var(--secondary-text);">${DB.get('Housing').length}</div>
-                        <div class="card-label">🏠 عمارات السكن المسجلة</div>
-                        <span class="card-hint">🔗 استعراض العمارات والشقق</span>
+                        <div class="card-value">${DB.get('Housing').length}</div>
+                        <div class="card-label">عمارات السكن المسجلة</div>
+                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>استعراض العمارات والشقق</span>
                     </div>
                 </div>
             `;
@@ -9593,7 +9679,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     checkAuth();
                     applyDisplaySettings();
                     // أول تحميل فقط: نفتح لوحة التحكم. أي مزامنة لاحقة (تجديد الجلسة) تُعيد الرسم في مكانها
-                    if (!document.getElementById('view-container').children.length) navigate('dashboard');
+                    if (!document.getElementById('view-container').children.length) applyRoute('dashboard');
                     repaintCompanyBranding();
                 });
             } else {
@@ -9629,7 +9715,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
           if (typeof checkAuth === 'function') checkAuth();
           var authScreen = document.getElementById('auth-screen');
           if (authScreen) authScreen.style.display = 'none';
-          if (typeof navigate === 'function') navigate('dashboard');
+          if (typeof applyRoute === 'function') applyRoute('dashboard');
           console.log('🧪 DEV boot complete. blocked=' + JSON.stringify(window.__DEV_BLOCKED));
         } catch (e) {
           console.error('[DEV] boot failed', e);
