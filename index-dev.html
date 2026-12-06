@@ -931,6 +931,59 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+        /* الشريط الأعلى للوحة التحكم فقط؛ الشاشات الأخرى تأخذ المساحة كاملة */
+        .sidebar-toggles {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .sidebar-toggles .sidebar-icon-btn {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 5px 9px;
+            height: 30px;
+            min-width: 34px;
+        }
+        @media (min-width: 769px) {
+            body:not([data-view="dashboard"]) .top-bar { display: none; }
+        }
+        .view-heading {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0 0 10px;
+            line-height: 1.4;
+        }
+        /* مسافات أضيق ومقصودة */
+        .main-content { padding: 18px 20px; }
+        .top-bar { margin-bottom: 14px; }
+        .view-container { padding: 18px 20px; }
+        .shell-section { padding: 14px 16px; margin-bottom: 12px; }
+        .shell-section-title { margin-bottom: 9px; }
+        .cards-grid { gap: 12px; margin-top: 12px; }
+        .grid-card { padding: 14px; }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 8px;
+            align-items: end;
+            background: var(--bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .filter-grid > div > label {
+            margin-bottom: 2px !important;
+            font-size: 0.78rem !important;
+            line-height: 1.5;
+        }
+        .filter-grid select, .filter-grid input[type="text"], .filter-grid input[type="date"] {
+            padding-top: 5px !important;
+            padding-bottom: 5px !important;
+        }
+        .dashboard-cards { gap: 12px; }
     </style>
 
     <!-- ====== نسخة تجريبية: لا يوجد Firebase في هذا الملف ====== -->
@@ -1151,6 +1204,10 @@
             <li class="nav-item" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span> <span>إعدادات النظام</span></li>
         </ul>
         <div class="sidebar-footer">
+            <div class="sidebar-toggles">
+                <button class="sidebar-icon-btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
+                <button class="sidebar-icon-btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+            </div>
             <button class="btn btn-sm btn-danger" style="width:100%; justify-content:center; gap:8px;" onclick="handleLogout()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span>تسجيل الخروج</button>
         </div>
     </aside>
@@ -1162,10 +1219,7 @@
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
-            <div class="top-bar-actions">
-                <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
-                <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-            </div>
+
         </div>
 
         <!-- تحذير: تعذر قراءة بيانات السحابة -->
@@ -2680,10 +2734,17 @@
             if (activeNav) activeNav.classList.add('active');
             
             document.getElementById('page-title').textContent = t(viewName);
+            document.body.setAttribute('data-view', viewName);
             if (!isSidebarPinned()) document.documentElement.classList.remove('sb-peek');
             const container = document.getElementById('view-container');
             if (views[viewName]) {
                 container.innerHTML = views[viewName]();
+                if (viewName !== 'dashboard' && !container.querySelector('h2')) {
+                    const heading = document.createElement('div');
+                    heading.className = 'view-heading no-print';
+                    heading.textContent = t(viewName);
+                    container.insertBefore(heading, container.firstChild);
+                }
                 bindViewEvents(viewName);
             }
             if (!window.__applyingRoute) writeRoute(navView, params);
@@ -3476,7 +3537,7 @@
                     </div>
 
                     <!-- Workers Filter Panel -->
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end; background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border);">
+                    <div class="filter-grid">
                         <!-- Factory Filter -->
                         <div>
                             <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">🏢 المصنع:</label>
