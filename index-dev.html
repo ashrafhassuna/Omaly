@@ -154,7 +154,10 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-width: 0;
+            max-width: calc(100% - 250px);
         }
+        html.sb-collapsed .main-content { max-width: 100%; }
         [dir="ltr"] .main-content { margin-right: 0; margin-left: 250px; }
 
         .top-bar {
@@ -236,7 +239,9 @@
             box-shadow: var(--shadow);
             border: 1px solid var(--border);
             overflow-y: auto;
+            min-width: 0;
         }
+        .view-container .table-responsive { max-width: 100%; }
 
         /* Company Header Banner: Name & Info on One Side, Logo on Opposite Side */
         .company-header-banner {
@@ -323,8 +328,9 @@
         /* لوحة التحكم: بطاقات أهدأ وأكثر إحكاماً، ومؤشر واحد صغير للرابط */
         .dashboard-cards { gap: 14px; margin-bottom: 22px; }
         .dashboard-cards .card {
-            padding: 16px 14px 14px;
+            padding: 16px 18px;
             box-shadow: none;
+            text-align: start;
             transition: border-color 0.15s ease, background 0.15s ease;
         }
         .dashboard-cards .card:hover {
@@ -355,6 +361,28 @@
             stroke-linecap: round;
             stroke-linejoin: round;
             opacity: 0.65;
+        }
+
+        /* ===== الهيكل الموحّد: أقسام بعناوين، وكروت تمتد بعرض الصفحة ===== */
+        .shell-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+        .shell-section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+        .dash-section { margin-bottom: 20px; }
+        .dash-section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
         }
 
         /* Cards Grid for Warehouses & Factories */
@@ -2551,7 +2579,7 @@
                 var saved = null;
                 try { saved = localStorage.getItem(ROUTE_KEY); } catch (e) {}
                 if (saved && saved.charAt(0) === '#') {
-                    lastWrittenHash = saved;
+                    lastWrittenHash = '';
                     try { location.hash = saved.slice(1); } catch (e) {}
                     return;
                 }
@@ -2559,6 +2587,12 @@
             }
             window.__applyingRoute = true;
             try { navigate(r.view, r.params); } finally { window.__applyingRoute = false; }
+            syncNavActive(r.view);
+        }
+        function syncNavActive(view) {
+            document.querySelectorAll('.nav-menu .nav-item').forEach(function (el) { el.classList.remove('active'); });
+            var el = document.querySelector('.nav-menu [data-view="' + view + '"]');
+            if (el) el.classList.add('active');
         }
         window.addEventListener('hashchange', function () {
             if (window.__applyingRoute) return;
@@ -2646,81 +2680,55 @@
                 </div>
 
                 <!-- 2. All Cards Are Clickable Hyperlinks -->
-                <div class="dashboard-cards">
+                                <div class="dash-section">
+                    <div class="dash-section-title">العمال</div>
+                    <div class="dashboard-cards">
                     <div class="card" onclick="navigate('workers', { workerFilter: 'all' })" title="انقر لعرض جميع العمال">
                         <div class="card-value">${workers.length}</div>
                         <div class="card-label">إجمالي العمال المسجلين</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض قائمة العمال</span>
                     </div>
                     <div class="card" onclick="navigate('workers', { workerFilter: 'Active' })" title="انقر لعرض العمال النشطين فقط">
                         <div class="card-value">${workers.filter(w=>w.status==='Active').length}</div>
                         <div class="card-label">العمال النشطون (على رأس العمل)</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>تصفية النشطين</span>
                     </div>
                     <div class="card" onclick="navigate('workers', { workerFilter: 'Left' })" title="انقر لعرض العمال المستقيلين والمغادرين">
                         <div class="card-value" style="color:var(--danger);">${workers.filter(w=>w.status==='Left'||w.status==='Terminated').length}</div>
                         <div class="card-label">العمال المستقيلون والمغادرون</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>تصفية المستقيلين</span>
-                    </div>
-                    <div class="card" onclick="navigate('factories')" title="انقر لعرض المصانع والعمال داخلها">
-                        <div class="card-value">${factories.length}</div>
-                        <div class="card-label">إجمالي المصانع</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كروت المصانع وعمالها</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض كافة المخازن">
-                        <div class="card-value">${warehouses.length}</div>
-                        <div class="card-label">إجمالي المخازن المسجلة</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>استعراض بطاقات المخازن</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض المخازن والمخزون الجديد">
-                        <div class="card-value">${totalNew}</div>
-                        <div class="card-label">${t('new_stock')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض العهد المرتجعة الصالحة">
-                        <div class="card-value">${totalUsed}</div>
-                        <div class="card-label">${t('returned_used')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
-                    </div>
-                    <div class="card" onclick="navigate('reports')" title="انقر لفتح تقرير تفاصيل عهد العمال">
-                        <div class="card-value" style="color:var(--warning);">${totalWithWorkers}</div>
-                        <div class="card-label">${t('with_workers')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف العهد الحالية</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض التوالف في المخازن">
-                        <div class="card-value" style="color:var(--danger);">${totalDamaged}</div>
-                        <div class="card-label">${t('damaged')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>بيان التوالف</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض المفقودات">
-                        <div class="card-value" style="color:var(--danger);">${totalLost}</div>
-                        <div class="card-label">${t('lost')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>بيان المفقود</span>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض الأصناف تحت حد الأمان">
-                        <div class="card-value" style="color:var(--warning);">${lowStockCount}</div>
-                        <div class="card-label">${t('low_stock')}</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>عرض المخازن</span>
-                    </div>
-                    <div class="card" onclick="navigate('workers', { workerFilter: 'unsettled' })" title="انقر لعرض العمال الذين بطرفهم عهد معلقة">
-                        <div class="card-value" style="color:var(--danger);">${unsettledWorkersCount}</div>
-                        <div class="card-label">عمال بعهدة معلقة</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف العهد غير المسواة</span>
                     </div>
                     <div class="card" onclick="navigate('workers', { workerFilter: 'left_unsettled' })" title="انقر لعرض العمال المستقيلين ولم يسلموا العهد">
                         <div class="card-value" style="color:var(--danger);">${workers.filter(w=>(w.status==='Left'||w.status==='Terminated') && getWorkerTotalUnsettled(w.id)>0).length}</div>
                         <div class="card-label">مستقيلون لم يسلموا العهد</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كشف المستقيلين بعهدة</span>
+                    </div>
+                    </div>
+                </div>
+                <div class="dash-section">
+                    <div class="dash-section-title">المخزون</div>
+                    <div class="dashboard-cards">
+                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض العهد المرتجعة الصالحة">
+                        <div class="card-value">${totalUsed}</div>
+                        <div class="card-label">${t('returned_used')}</div>
+                    </div>
+                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض الأصناف تحت حد الأمان">
+                        <div class="card-value" style="color:var(--warning);">${lowStockCount}</div>
+                        <div class="card-label">${t('low_stock')}</div>
+                    </div>
+                    </div>
+                </div>
+                <div class="dash-section">
+                    <div class="dash-section-title">المصانع والإداريون والسكن</div>
+                    <div class="dashboard-cards">
+                    <div class="card" onclick="navigate('factories')" title="انقر لعرض المصانع والعمال داخلها">
+                        <div class="card-value">${factories.length}</div>
+                        <div class="card-label">إجمالي المصانع</div>
                     </div>
                     <div class="card" onclick="navigate('supervisors')" title="انقر لعرض قائمة الإداريين والمشرفين">
                         <div class="card-value">${DB.get('Supervisors').length}</div>
                         <div class="card-label">إجمالي الإداريين</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>كروت الإداريين ومصانعهم</span>
                     </div>
                     <div class="card" onclick="navigate('housing')" title="انقر لعرض عمارات وشقق السكن">
                         <div class="card-value">${DB.get('Housing').length}</div>
                         <div class="card-label">عمارات السكن المسجلة</div>
-                        <span class="card-hint"><svg class="card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>استعراض العمارات والشقق</span>
+                    </div>
                     </div>
                 </div>
             `;
@@ -2853,7 +2861,10 @@
                         <button class="btn" onclick="printReport('${t('factories_list')}')">${t('print_factories')}</button>
                     </div>
                 </div>
+                <div class="shell-section">
+                <div class="shell-section-title">المصانع</div>
                 ${contentHtml}
+                </div>
             `;
         }
 
@@ -3109,7 +3120,10 @@
                         <button class="btn btn-danger" onclick="openScrapModal()">🔥 إعدام مخزون</button>
                     </div>
                 </div>
+                <div class="shell-section">
+                <div class="shell-section-title">المخازن</div>
                 ${contentHtml}
+                </div>
             `;
         }
 
@@ -3372,7 +3386,9 @@
             }).join('');
 
             return `
-                <div class="no-print" style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:15px;">
+                <div class="shell-section">
+                    <div class="shell-section-title">تصفية وبحث</div>
+                    <div class="no-print">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
                         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <button class="btn btn-primary" onclick="openWorkerAddModal()">${t('add_worker')}</button>
@@ -3444,7 +3460,10 @@
                         </div>
                     </div>
                 </div>
+                </div>
 
+                <div class="shell-section">
+                <div class="shell-section-title">قائمة العمال</div>
                 <div class="table-responsive">
                     <table id="workers-table">
                         <thead>
@@ -3465,6 +3484,7 @@
                         </thead>
                         <tbody>${rows || `<tr><td colspan="12" style="text-align:center">${t('no_workers_match')}</td></tr>`}</tbody>
                     </table>
+                </div>
                 </div>
                 <img src="data:image/svg+xml," onerror="filterWorkersTableLive()" style="display:none;">
             `;
@@ -6425,7 +6445,9 @@
                 </div>
 
                 <!-- Filters -->
-                <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="shell-section">
+                <div class="shell-section-title">تصفية وبحث</div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
                     <div class="form-group" style="margin:0;flex:1;min-width:200px;">
                         <label style="font-size:0.85rem;margin-bottom:4px;display:block;">🔍 بحث عن العامل</label>
                         <input type="text" id="iss-filter-worker"
@@ -6457,7 +6479,10 @@
                     </div>
                     <button class="btn" onclick="resetIssuanceFilters()" style="white-space:nowrap;">🔄 إعادة ضبط</button>
                 </div>
+                </div>
 
+                <div class="shell-section">
+                <div class="shell-section-title">سجل الصرف</div>
                 <div class="table-responsive">
                     <table id="issuance-table">
                         <thead>
@@ -6479,6 +6504,7 @@
                             ${rows || '<tr><td colspan="11" style="text-align:center;color:var(--text-secondary);">لا توجد عمليات صرف مسجلة. اضغط "صرف عهدة جديدة" للبدء.</td></tr>'}
                         </tbody>
                     </table>
+                </div>
                 </div>
             `;
         }
@@ -6995,7 +7021,7 @@
             const disp = getDisplaySettings();
 
             return `
-                                <div style="max-width: 720px; margin: 0 auto;">
+                                <div style="max-width: none;">
                     <!-- تبويبات الشاشة: شريط واحد مقسّم -->
                     <div class="settings-tabs">
                         <button type="button" class="settings-tab ${_currentSettingsTab==='company'?'active':''}" onclick="switchSettingsTab('company')"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></span>${t('company_settings_tab')}</button>
