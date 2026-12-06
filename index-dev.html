@@ -377,6 +377,13 @@
             color: var(--text);
             margin-bottom: 12px;
         }
+        .dash-group-title {
+            grid-column: 1 / -1;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 2px 0 -2px;
+        }
         .dash-section { margin-bottom: 20px; }
         .dash-section-title {
             font-size: 0.9rem;
@@ -901,10 +908,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        @media (max-width: 1279px) {
-            .dashboard-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        @media (max-width: 899px) {
+        @media (max-width: 1099px) {
             .dashboard-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         /* أيقونات مرسومة مكان الإيموجي: نفس المقاس ونفس سماكة الخط في كل الشاشات */
@@ -2743,9 +2747,8 @@
                 </div>
 
                 <!-- 2. All Cards Are Clickable Hyperlinks -->
-                                                <div class="dash-section">
-                    <div class="dash-section-title">العمال</div>
-                    <div class="dashboard-cards">
+                                                                <div class="dashboard-cards">
+                    <div class="dash-group-title">العمال</div>
                     <div class="card" onclick="navigate('workers', { workerFilter: 'all' })" title="انقر لعرض جميع العمال">
                         <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                         <div class="card-text">
@@ -2774,30 +2777,7 @@
                             <div class="card-label">مستقيلون لم يسلموا العهد</div>
                         </div>
                     </div>
-                    </div>
-                </div>
-                <div class="dash-section">
-                    <div class="dash-section-title">المخزون</div>
-                    <div class="dashboard-cards">
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض العهد المرتجعة الصالحة">
-                        <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="m9 15 2 2 4-4"/></svg></span>
-                        <div class="card-text">
-                            <div class="card-value">${totalUsed}</div>
-                            <div class="card-label">${t('returned_used')}</div>
-                        </div>
-                    </div>
-                    <div class="card" onclick="navigate('warehouses')" title="انقر لعرض الأصناف تحت حد الأمان">
-                        <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="m9 16 3 3 3-3"/></svg></span>
-                        <div class="card-text">
-                            <div class="card-value" style="color:var(--warning);">${lowStockCount}</div>
-                            <div class="card-label">${t('low_stock')}</div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-                <div class="dash-section">
-                    <div class="dash-section-title">المصانع والإداريون والسكن</div>
-                    <div class="dashboard-cards">
+                    <div class="dash-group-title">المصانع والإداريون والسكن</div>
                     <div class="card" onclick="navigate('factories')" title="انقر لعرض المصانع والعمال داخلها">
                         <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg></span>
                         <div class="card-text">
@@ -2818,7 +2798,6 @@
                             <div class="card-value">${DB.get('Housing').length}</div>
                             <div class="card-label">عمارات السكن المسجلة</div>
                         </div>
-                    </div>
                     </div>
                 </div>
             `;
