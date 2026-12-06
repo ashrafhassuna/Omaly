@@ -1384,12 +1384,18 @@
                 }
                 return true;
             },
+            // يعالج القيم المحفوظة بشكل غير مباشر: مصفوفة بعنصر واحد، أو كائن مفاتيحه رقمية كما تعيد Firebase
+            _unwrapOne: function(v) {
+                if (Array.isArray(v)) return v.length ? v[0] : null;
+                if (v && typeof v === 'object') {
+                    const ks = Object.keys(v);
+                    if (ks.length === 1 && /^\d+$/.test(ks[0])) return v[ks[0]];
+                }
+                return v;
+            },
             getOne: function(col) {
                 try {
-                    let v = JSON.parse(localStorage.getItem(this._localKey(col)) || 'null');
-                    // إصلاح تلقائي: إصدارات سابقة حفظت إعدادات الشركة داخل مصفوفة
-                    if (Array.isArray(v)) v = v.length ? v[0] : null;
-                    return v;
+                    return this._unwrapOne(JSON.parse(localStorage.getItem(this._localKey(col)) || 'null'));
                 } catch(e) { return null; }
             },
             setOne: function(col, data) {
@@ -1427,6 +1433,19 @@
                                     val = Object.values(val);
                                 }
                             }
+                            if (col === 'CompanySettings') {
+                                const cloudCs = this._unwrapOne(val);
+                                const localCs = this.getOne('CompanySettings');
+                                const cloudBad = !cloudCs || typeof cloudCs !== 'object' || this._isBlankValue(cloudCs);
+                                const localGood = !!localCs && typeof localCs === 'object' && !this._isBlankValue(localCs);
+                                if (cloudBad) {
+                                    console.warn('[حماية البيانات] إعدادات الشركة في السحابة ' +
+                                        (localGood ? 'فارغة أو تالفة — أُبقيت نسخة هذا الجهاز كما هي، ولم يُكتب شيء إلى السحابة.'
+                                                   : 'فارغة أو تالفة، ولا توجد نسخة سليمة على هذا الجهاز.'));
+                                    return;
+                                }
+                                val = cloudCs;
+                            }
                             // Save if valid
                             if (Array.isArray(val) ? val.length > 0 : val) {
                                 localStorage.setItem(this._keyFor(this._uid(), col), JSON.stringify(val));
@@ -1455,8 +1474,17 @@
                             val = Object.values(val);
                         }
                     }
-                    const username = this.getCurrentUsername() || 'guest';
+                    if (col === 'CompanySettings') {
+                        val = this._unwrapOne(val);
+                        const localCs = this.getOne('CompanySettings');
+                        const localGood = !!localCs && typeof localCs === 'object' && !this._isBlankValue(localCs);
+                        if ((!val || typeof val !== 'object' || this._isBlankValue(val)) && localGood) {
+                            console.warn('[حماية البيانات] تحديث سحابي فارغ لإعدادات الشركة — تم تجاهله، وبقيت نسخة هذا الجهاز.');
+                            return;
+                        }
+                    }
                     localStorage.setItem(this._keyFor(this._uid(), col), JSON.stringify(val));
+                    if (col === 'CompanySettings') { try { repaintCompanyBranding(); } catch (e) {} }
                 });
 
                 dbRef.on('child_added', snapshot => {
@@ -1467,8 +1495,17 @@
                             val = Object.values(val);
                         }
                     }
-                    const username = this.getCurrentUsername() || 'guest';
+                    if (col === 'CompanySettings') {
+                        val = this._unwrapOne(val);
+                        const localCs = this.getOne('CompanySettings');
+                        const localGood = !!localCs && typeof localCs === 'object' && !this._isBlankValue(localCs);
+                        if ((!val || typeof val !== 'object' || this._isBlankValue(val)) && localGood) {
+                            console.warn('[حماية البيانات] تحديث سحابي فارغ لإعدادات الشركة — تم تجاهله، وبقيت نسخة هذا الجهاز.');
+                            return;
+                        }
+                    }
                     localStorage.setItem(this._keyFor(this._uid(), col), JSON.stringify(val));
+                    if (col === 'CompanySettings') { try { repaintCompanyBranding(); } catch (e) {} }
                 });
             },
             setSyncState: function(state, detail) {
@@ -1664,6 +1701,7 @@
                         checkAuth();
                         applyCompanyBranding();
                         navigate('dashboard');
+                        repaintCompanyBranding();
                     });
                 })
                 .catch(err => {
@@ -9176,6 +9214,30 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             preview.outerHTML = `<div id="settings-logo-preview" style="color:var(--text-secondary); opacity:0.45; display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>`;
         }
 
+        // إعادة رسم اسم الشركة وشعارها بعد وصول المزامنة: ترويسة لوحة التحكم، الشريط الجانبي، وشاشة بيانات الشركة
+        function repaintCompanyBranding() {
+            try {
+                const s = DB.getOne('CompanySettings');
+                if (!s || typeof s !== 'object' || !s.name) return;   // لا اسم افتراضي ولا مسح لاسم ظاهر
+                const sub = document.getElementById('company-name-sub');
+                if (sub) sub.textContent = s.name;
+                const bannerTitle = document.querySelector('.company-header-banner h2');
+                if (bannerTitle) bannerTitle.textContent = s.name;
+                const logoBox = document.querySelector('.company-header-banner .company-logo-side');
+                if (logoBox && s.logo && !logoBox.querySelector('.company-logo-img')) {
+                    logoBox.innerHTML = '<img src="' + s.logo + '" class="company-logo-img" alt="شعار الشركة">';
+                }
+                // شاشة بيانات الشركة: تُملأ فقط إذا كانت الحقول فارغة، حتى لا نمسح ما يكتبه المستخدم
+                const nameInput = document.getElementById('set-name');
+                if (nameInput && !nameInput.value.trim()) {
+                    nameInput.value = s.name || '';
+                    const setIf = function(id, v) { const el = document.getElementById(id); if (el && !el.value.trim()) el.value = v || ''; };
+                    setIf('set-phone', s.phone); setIf('set-email', s.email); setIf('set-addr', s.address);
+                    setIf('set-cr', s.commercialReg); setIf('set-tax', s.taxCard); setIf('set-logo', s.logo);
+                }
+            } catch (e) { console.warn('branding repaint:', e); }
+        }
+
         function applyCompanyBranding() {
             const s = DB.getOne('CompanySettings');
             if (s && s.name) {
@@ -9310,9 +9372,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 DB.syncFromFirebase(user.uid, () => {
                     DB.init();
                     checkAuth();
-                    applyCompanyBranding();
                     applyDisplaySettings();
-                    navigate('dashboard');
+                    // أول تحميل فقط: نفتح لوحة التحكم. أي مزامنة لاحقة (تجديد الجلسة) تُعيد الرسم في مكانها
+                    if (!document.getElementById('view-container').children.length) navigate('dashboard');
+                    repaintCompanyBranding();
                 });
             } else {
                 DB.setCurrentUsername(null);
