@@ -2667,6 +2667,8 @@
             applyRoute('dashboard');
         });
 
+        // شعار الشركة: لو القيمة المخزنة مش صورة صالحة، نعرض الشكل الافتراضي بدل أيقونة الصورة المكسورة
+        window.LOGO_FALLBACK_SVG = '<div style="color:var(--primary-text); display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>';
         function navigate(viewName, params = {}) {
             currentFilterState = params;
             const navView = viewName;
@@ -2740,7 +2742,7 @@
                     </div>
                     <div class="company-logo-side">
                         ${company.logo ? 
-                            `<img src="${company.logo}" class="company-logo-img" alt="شعار الشركة">` : 
+                            `<img src="${company.logo}" class="company-logo-img" alt="شعار الشركة" onerror="this.onerror=null; this.outerHTML=window.LOGO_FALLBACK_SVG;">` : 
                             `<div style="color: var(--primary-text); display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>`
                         }
                     </div>
@@ -7108,7 +7110,7 @@
                         <div style="text-align:center; padding:18px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:16px;">
                             <label style="display:block; font-weight:bold; margin-bottom:8px;">${t('company_logo')}</label>
                             <div style="min-height:100px; display:flex; justify-content:center; align-items:center; margin-bottom:10px;">
-                                ${s.logo ? `<img id="settings-logo-preview" src="${s.logo}" style="max-height:110px; max-width:280px; object-fit:contain; border-radius:8px;" alt="Logo">` : '<div id="settings-logo-preview" style="color:var(--text-secondary); opacity:0.45; display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>'}
+                                ${s.logo ? `<img id="settings-logo-preview" src="${s.logo}" style="max-height:110px; max-width:280px; object-fit:contain; border-radius:8px;" alt="Logo" onerror="this.onerror=null; this.outerHTML=window.LOGO_FALLBACK_SVG;">` : '<div id="settings-logo-preview" style="color:var(--text-secondary); opacity:0.45; display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>'}
                             </div>
                             <input type="file" id="set-logo-file" accept="image/*" onchange="handleLogoUpload(this)" style="display:none;">
                             <div style="display:flex; justify-content:center; gap:8px;">
@@ -9446,7 +9448,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 document.getElementById('print-company-details').innerHTML = detailsHtml;
                 const logoContainer = document.getElementById('print-logo-container');
                 if (company.logo) {
-                    logoContainer.innerHTML = `<img src="${company.logo}" style="max-height:85px; max-width:220px; object-fit:contain;">`;
+                    logoContainer.innerHTML = `<img src="${company.logo}" style="max-height:85px; max-width:220px; object-fit:contain;" onerror="this.onerror=null; this.style.display='none';">`;
                 } else {
                     logoContainer.innerHTML = '';
                 }
