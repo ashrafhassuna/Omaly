@@ -438,6 +438,62 @@
         .footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
         .footer a:hover { text-decoration: underline; }
 
+        /* عنوان الشاشة الحالية: عنوان عادي داخل المحتوى بدل الشريط الأعلى */
+        #page-title {
+            font-size: 1.45rem;
+            color: var(--primary);
+            margin: 0 0 16px;
+        }
+
+        /* قائمة جانبية قابلة للإخفاء: مخفية، تنفتح عند المرور على الحافة، وقابلة للتثبيت */
+        .sidebar { transition: transform 0.25s ease; }
+        .sidebar-hover-zone {
+            display: none;
+            position: fixed;
+            top: 0; right: 0;
+            width: 14px; height: 100vh;
+            z-index: 99;
+            cursor: pointer;
+        }
+        [dir="ltr"] .sidebar-hover-zone { right: auto; left: 0; }
+        .sidebar-hover-zone::after {
+            content: '';
+            position: absolute;
+            top: 50%; right: 4px;
+            transform: translateY(-50%);
+            width: 5px; height: 64px;
+            border-radius: 3px;
+            background: var(--border);
+        }
+        [dir="ltr"] .sidebar-hover-zone::after { right: auto; left: 4px; }
+        .sidebar-hover-zone:hover::after { background: var(--primary); }
+        html.sb-collapsed .sidebar-hover-zone { display: block; }
+        html.sb-collapsed .sidebar {
+            transform: translateX(100%);
+            box-shadow: -6px 0 22px rgba(0,0,0,0.12);
+        }
+        html[dir="ltr"].sb-collapsed .sidebar {
+            transform: translateX(-100%);
+            box-shadow: 6px 0 22px rgba(0,0,0,0.12);
+        }
+        html.sb-collapsed.sb-peek .sidebar { transform: translateX(0); }
+        html.sb-collapsed .main-content { margin-right: 0; }
+        html[dir="ltr"].sb-collapsed .main-content { margin-right: 0; margin-left: 0; }
+        .sidebar-pin-btn {
+            flex: 0 0 auto;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-family: inherit;
+        }
+        .sidebar-pin-btn:hover { color: var(--primary); border-color: var(--primary); }
+
         /* Mobile & Responsive Styling */
         .mobile-menu-btn {
             display: none;
@@ -461,6 +517,9 @@
 
         @media (max-width: 768px) {
             .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+            .sidebar-pin-btn { display: none; }
+            html.sb-collapsed .sidebar-hover-zone { display: none; }
+            .top-bar-actions { width: 100%; justify-content: flex-end; }
             .sidebar {
                 transform: translateX(100%);
                 transition: transform 0.3s ease;
@@ -538,7 +597,7 @@
         .print-header { display: none; }
         .print-signatures-footer { display: none; }
         @media print {
-            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
+            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, #page-title, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
                 display: none !important;
             }
             body { background: #fff !important; color: #000 !important; font-size: 11pt; display: block; direction: rtl; }
@@ -679,6 +738,10 @@
       })();
     </script>
     <!-- ====== نهاية نسخة المراجعة ====== -->
+    <script>
+      /* تطبيق حالة القائمة الجانبية قبل الرسم لمنع وميضها */
+      try { if (localStorage.getItem('SistymDEV_SidebarPinned') === '0') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}
+    </script>
 </head>
 <body>
 
@@ -777,6 +840,9 @@
     <!-- Sidebar Backdrop for Mobile -->
     <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
 
+    <!-- شريط حافة رقيق: يفتح القائمة عند المرور عليه وهي مخفية -->
+    <div id="sidebar-hover-zone" class="sidebar-hover-zone" title="القائمة الجانبية"></div>
+
     <!-- Simplified Sidebar -->
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header" style="display:flex; justify-content:space-between; align-items:center;">
@@ -799,8 +865,9 @@
             <li class="nav-item" data-view="audit"><span class="nav-icon">📜</span> <span>سجل التدقيق</span></li>
             <li class="nav-item" data-view="settings"><span class="nav-icon">⚙️</span> <span>إعدادات النظام</span></li>
         </ul>
-        <div style="padding:15px 20px; border-top:1px solid var(--border);">
-            <button class="btn btn-sm btn-danger" style="width:100%; justify-content:center;" onclick="handleLogout()">🚪 تسجيل الخروج</button>
+        <div style="padding:15px 20px; border-top:1px solid var(--border); display:flex; gap:8px; align-items:center;">
+            <button class="btn btn-sm btn-danger" style="flex:1; justify-content:center;" onclick="handleLogout()">🚪 تسجيل الخروج</button>
+            <button class="sidebar-pin-btn" id="sidebar-pin-btn" onclick="toggleSidebarPinned()" title="إخفاء القائمة الجانبية">إخفاء</button>
         </div>
     </aside>
 
@@ -809,20 +876,16 @@
         <div class="top-bar">
             <div class="top-bar-left">
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة">☰</button>
-                <h1 id="page-title">لوحة التحكم</h1>
             </div>
             <div class="top-bar-actions">
-                <div class="operator-box" title="المستخدم النشط حالياً">
-                    <label>👤 المستخدم:</label>
-                    <span id="current-user-display">Acc. Ashraf Hassuna</span>
-                </div>
-                <button class="btn btn-sm" onclick="resyncLocalToFirebase()" title="رفع وتأكيد كل البيانات من هذا الجهاز إلى السحابة والموبايل" style="border:1px solid var(--border); font-size:0.85rem; font-weight:600; background:var(--primary); color:#fff;">☁️ رفع المزامنة</button>
-                <button class="btn btn-sm" onclick="openChangePasswordModal()" title="تغيير كلمة المرور" style="border:1px solid var(--border); font-size:0.85rem; font-weight:600;">🔑 كلمة المرور</button>
-                <button class="btn btn-sm btn-danger" onclick="handleLogout()" title="تسجيل الخروج من هذا الحساب">🚪 خروج</button>
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
                 <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)">🌙</button>
             </div>
         </div>
+
+        <!-- عنوان الشاشة الحالية: عنوان عادي داخل المحتوى بدل الشريط الأعلى -->
+        <h1 id="page-title">لوحة التحكم</h1>
+        <span id="current-user-display" style="display:none;">Acc. Ashraf Hassuna</span>
 
         <!-- Print & PDF Header: Name & Details on One Side, Logo on Opposite Side -->
         <div class="print-header" id="print-header">
@@ -1837,6 +1900,52 @@
             }
         }
 
+        // ── قائمة جانبية قابلة للإخفاء: التثبيت والمرور على الحافة ──
+        const SIDEBAR_PIN_KEY = 'SistymDEV_SidebarPinned';
+        function isSidebarPinned() {
+            try { return localStorage.getItem(SIDEBAR_PIN_KEY) !== '0'; } catch (e) { return true; }
+        }
+        function applySidebarState() {
+            const pinned = isSidebarPinned();
+            const root = document.documentElement;
+            root.classList.toggle('sb-collapsed', !pinned);
+            if (pinned) root.classList.remove('sb-peek');
+            const btn = document.getElementById('sidebar-pin-btn');
+            if (btn) {
+                btn.textContent = pinned ? 'إخفاء' : 'تثبيت';
+                btn.title = pinned ? 'إخفاء القائمة الجانبية (تفتح بالمرور على حافة الشاشة)' : 'تثبيت القائمة الجانبية مفتوحة';
+            }
+        }
+        function toggleSidebarPinned() {
+            try { localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned() ? '0' : '1'); } catch (e) {}
+            applySidebarState();
+        }
+        function initSidebarHover() {
+            const zone = document.getElementById('sidebar-hover-zone');
+            const sidebar = document.getElementById('app-sidebar');
+            if (!zone || !sidebar) return;
+            let hideTimer = null;
+            const peekOpen = () => {
+                if (isSidebarPinned()) return;
+                clearTimeout(hideTimer);
+                document.documentElement.classList.add('sb-peek');
+            };
+            const peekClose = () => {
+                if (isSidebarPinned()) return;
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => document.documentElement.classList.remove('sb-peek'), 200);
+            };
+            zone.addEventListener('mouseenter', peekOpen);
+            zone.addEventListener('click', peekOpen);
+            sidebar.addEventListener('mouseenter', peekOpen);
+            sidebar.addEventListener('mouseleave', peekClose);
+            document.addEventListener('click', (e) => {
+                if (!document.documentElement.classList.contains('sb-peek')) return;
+                if (sidebar.contains(e.target) || zone.contains(e.target)) return;
+                document.documentElement.classList.remove('sb-peek');
+            });
+        }
+
         function navigate(viewName, params = {}) {
             currentFilterState = params;
             toggleMobileSidebar(false);
@@ -1846,6 +1955,7 @@
             if (activeNav) activeNav.classList.add('active');
             
             document.getElementById('page-title').textContent = t(viewName);
+            if (!isSidebarPinned()) document.documentElement.classList.remove('sb-peek');
             const container = document.getElementById('view-container');
             if (views[viewName]) {
                 container.innerHTML = views[viewName]();
@@ -6471,12 +6581,20 @@
                 </div>
 
                 <!-- تغيير كلمة المرور -->
-                <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px;">
+                <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
                     <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;">🔑 تغيير كلمة المرور</h4>
-                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">لتغيير كلمة المرور الآن، استخدم زر «🔑 كلمة المرور» في الشريط الأعلى. وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
+                    <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; margin-bottom:12px;" onclick="openChangePasswordModal()">🔑 تغيير كلمة المرور</button>
                     <div class="alert" style="background:var(--surface); border:1px solid var(--border); color:var(--text-secondary); font-size:0.85rem; line-height:1.7;">
                         ⚠️ التحقق عبر رسالة SMS غير متاح حاليًا في النظام، ولا يتم إرسال أي كود للهاتف.
                     </div>
+                </div>
+
+                <!-- رفع المزامنة إلى السحابة (انتقل من الشريط الأعلى) -->
+                <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
+                    <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;">☁️ رفع المزامنة</h4>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">يرفع ويؤكد كل البيانات المسجلة من هذا الجهاز إلى السحابة والموبايل.</p>
+                    <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="resyncLocalToFirebase()">☁️ رفع المزامنة</button>
                 </div>`;
         }
 
@@ -8868,6 +8986,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.getElementById('theme-toggle').textContent = savedTheme === 'light' ? '🌙' : '☀️';
         updateSidebarLabels();
+        applySidebarState();
+        initSidebarHover();
 
         // Firebase Auth state listener
         firebase.auth().onAuthStateChanged(user => {
