@@ -2304,7 +2304,7 @@
                 var saved = null;
                 try { saved = localStorage.getItem(ROUTE_KEY); } catch (e) {}
                 if (saved && saved.charAt(0) === '#') {
-                    lastWrittenHash = saved;
+                    lastWrittenHash = '';
                     try { location.hash = saved.slice(1); } catch (e) {}
                     return;
                 }
@@ -2312,6 +2312,12 @@
             }
             window.__applyingRoute = true;
             try { navigate(r.view, r.params); } finally { window.__applyingRoute = false; }
+            syncNavActive(r.view);
+        }
+        function syncNavActive(view) {
+            document.querySelectorAll('.nav-menu .nav-item').forEach(function (el) { el.classList.remove('active'); });
+            var el = document.querySelector('.nav-menu [data-view="' + view + '"]');
+            if (el) el.classList.add('active');
         }
         window.addEventListener('hashchange', function () {
             if (window.__applyingRoute) return;
