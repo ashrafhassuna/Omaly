@@ -5,7 +5,7 @@
 
 ## 🌐 رابط البرنامج المباشر:
 
-### 👉 https://staff-and-warehouse-management.netlify.app
+### [ https://staff-and-warehouse-management.netlify.app](https://ashrafhassuna.github.io/Staff-and-Warehouse-Management/)
 
 ---
 
