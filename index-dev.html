@@ -445,6 +445,24 @@
         }
         .footer a { color: var(--primary-text); text-decoration: none; font-weight: bold; }
         .footer a:hover { text-decoration: underline; }
+        /* روابط التواصل في التذييل: أيقونات صغيرة بدل الرابط النصي */
+        .footer-social { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+        .footer-social a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 9px;
+            color: var(--primary-text); background: transparent;
+            border: 1px solid transparent; text-decoration: none;
+            transition: background .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .footer-social a svg { width: 19px; height: 19px; display: block; }
+        .footer-social a:hover, .footer-social a:focus-visible {
+            background: rgba(var(--primary-rgb), 0.10);
+            border-color: rgba(var(--primary-rgb), 0.38);
+            color: var(--primary); text-decoration: none;
+        }
+        [data-theme="dark"] .footer-social a:hover, [data-theme="dark"] .footer-social a:focus-visible {
+            color: var(--primary-text); background: rgba(var(--primary-rgb), 0.22);
+        }
 
         /* عنوان الشاشة الحالية داخل الشريط الأعلى، بمحاذاة عمود المحتوى أدناه */
         .top-bar { padding: 14px 24px; }
@@ -1051,8 +1069,8 @@
         </div>
 
         <footer class="footer">
-            This system was prepared by <strong>Acc. Ashraf Hassuna</strong><br>
-            <a href="https://www.linkedin.com/in/ashrafhassuna" target="_blank">www.linkedin.com/in/ashrafhassuna</a>
+            This system was prepared by <strong>Acc. Ashraf Hassuna</strong>
+            <div class="footer-social no-print" id="footer-social"></div>
         </footer>
     </main>
 
@@ -1064,6 +1082,43 @@
     </div>
 
     <script>
+        // روابط التواصل في التذييل — عدّل القيم هنا فقط (اتركها فارغة لإخفاء الوجهة)
+        const SOCIAL_LINKS = {
+            linkedin: 'https://www.linkedin.com/in/ashrafhassuna',
+            facebook: 'https://www.facebook.com/Ashraf.hassuna',
+            whatsapp: '201027645929',
+            email: 'ashraf.hassunaa@gmail.com'
+        };
+
+        const SOCIAL_TITLES = { linkedin: 'لينكدإن', facebook: 'فيسبوك', whatsapp: 'واتساب', email: 'البريد الإلكتروني' };
+        const SOCIAL_ICONS = {
+            linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.6 10.4V17"/><path d="M7.6 7.5v.01"/><path d="M11.6 17v-6.6"/><path d="M11.6 13.2a2.6 2.6 0 0 1 5.2 0V17"/></svg>',
+            facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15.6 8.2h-1.1a2.2 2.2 0 0 0-2.2 2.2V17"/><path d="M9.9 12.2h4.6"/></svg>',
+            whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.6 20.5l1.4-4.3A8.4 8.4 0 1 1 20.5 11.7z"/><path d="M9.5 9.2a5.1 5.1 0 0 0 5.2 5.1"/><path d="M9.5 9.2l1.5-.5.8 1.6-1.1.9"/><path d="M14.7 14.3l-.5 1.5-1.6-.8.9-1.1"/></svg>',
+            email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.8 7.4 8.2 5.8 8.2-5.8"/></svg>'
+        };
+
+        function socialHref(kind) {
+            const v = (SOCIAL_LINKS[kind] || '').trim();
+            if (!v) return '#';
+            if (kind === 'email') return 'mailto:' + v.replace(/^mailto:/i, '');
+            if (kind === 'whatsapp') {
+                const digits = v.replace(/[^0-9]/g, '');
+                return digits ? 'https://wa.me/' + digits : '#';
+            }
+            return v;
+        }
+
+        function renderFooterSocial() {
+            const box = document.getElementById('footer-social');
+            if (!box) return;
+            box.innerHTML = ['linkedin', 'facebook', 'whatsapp', 'email'].map(function (k) {
+                const href = socialHref(k);
+                const external = (k !== 'email' && href !== '#') ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return '<a href="' + href + '" title="' + SOCIAL_TITLES[k] + '" aria-label="' + SOCIAL_TITLES[k] + '"' + external + '>' + SOCIAL_ICONS[k] + '</a>';
+            }).join('');
+        }
+
         // ==========================================
         // 1. TRANSLATIONS (i18n)
         // ==========================================
@@ -9360,6 +9415,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.getElementById('theme-toggle').innerHTML = savedTheme === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
         updateSidebarLabels();
+        renderFooterSocial();
         applySidebarState();
         initSidebarHover();
 
