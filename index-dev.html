@@ -1908,6 +1908,7 @@
 
         // ── In-App Change Password Modal ──────────────────────────────
         function openChangePasswordModal() {
+            if (isPhoneView()) { showPhoneEntryNote(); return; }
             const modalContent = document.getElementById('modal-content');
             modalContent.innerHTML = `
                 <div style="padding:10px 5px;">
