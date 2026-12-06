@@ -907,6 +907,26 @@
         @media (max-width: 899px) {
             .dashboard-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+        /* أيقونات مرسومة مكان الإيموجي: نفس المقاس ونفس سماكة الخط في كل الشاشات */
+        .ico-inline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.05em;
+            height: 1.05em;
+            vertical-align: -0.16em;
+            margin-inline-end: 5px;
+            flex: none;
+        }
+        .ico-inline svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
     </style>
 
     <!-- ====== نسخة تجريبية: لا يوجد Firebase في هذا الملف ====== -->
@@ -9817,6 +9837,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
           console.error('[DEV] boot failed', e);
         }
       }
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(startIconizeObserver, 0); });
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', devBoot);
       else devBoot();
     })();
@@ -9838,6 +9859,56 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 return orig.apply(this, arguments);
             };
         });
+
+        // ==========================================
+        // 6.95 أيقونات مرسومة مكان الإيموجي في كل الشاشات
+        // نفس المقاس ونفس سماكة الخط المستخدمة في كروت لوحة التحكم
+        // ==========================================
+        var ICO_PATHS = {'plus': '<path d="M12 5v14"/><path d="M5 12h14"/>', 'pencil': '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>', 'package': '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 'check': '<path d="M20 6 9 17l-5-5"/>', 'checkCircle': '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>', 'printer': '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>', 'building': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>', 'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 'trash': '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>', 'clipboard': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>', 'door': '<path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>', 'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 'undo': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', 'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>', 'warning': '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 8 5-5 5 5"/><path d="M12 3v12"/>', 'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', 'home': '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>', 'siren': '<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M4 18h16"/><path d="M4 21h16"/><path d="M12 2v2"/><path d="m5 5 1.5 1.5"/><path d="m19 5-1.5 1.5"/>', 'briefcase': '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>', 'arrowLeft': '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>', 'factory': '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>', 'flame': '<path d="M12 22c4 0 6-2.7 6-6 0-4-4-5-4-9 0-1.5.7-2.7 1.5-3.5C13 4 10 7 10 10c0 1 .3 2 .8 2.6C9.4 12.2 8 10.7 8 8c-1.3 1.4-2 3.4-2 5.5C6 19.3 8 22 12 22Z"/>', 'refresh': '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>', 'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', 'key': '<circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 8-8"/><path d="m16 5 3 3"/><path d="m13.5 7.5 3 3"/>', 'pin': '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', 'flask': '<path d="M9 3h6"/><path d="M10 3v6L5 19a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 19l-5-10V3"/>', 'file': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>', 'fileText': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>', 'hourglass': '<path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>', 'phone': '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>', 'dot': '<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>', 'party': '<path d="M4 20 9 4l11 11-16 5Z"/><path d="M14 4v2"/><path d="M18 6v2"/><path d="M20 10h2"/>', 'rocket': '<path d="M5 13c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M14 4c3 0 6 3 6 6-3 3-8 6-11 7l-2-2c1-3 4-8 7-11Z"/><circle cx="15" cy="9" r="1.4"/>', 'sparkles': '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m18 6-2.5 2.5"/><path d="m8.5 15.5-2.5 2.5"/>', 'bulb': '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2Z"/>', 'note': '<path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-6v6"/>', 'square': '<rect x="4" y="4" width="16" height="16" rx="3"/>', 'mail': '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>', 'bank': '<path d="m3 9 9-6 9 6"/><path d="M4 9v9"/><path d="M20 9v9"/><path d="M8 9v9"/><path d="M16 9v9"/><path d="M3 21h18"/>', 'cart': '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>', 'hash': '<path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/>', 'target': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>', 'chevronLeft': '<path d="M15 6l-6 6 6 6"/>', 'star': '<path d="m12 3 2.7 5.7 6.3.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.3-.9L12 3Z"/>', 'bolt': '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>', 'idcard': '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6 16c.6-1.5 1.6-2 2-2s1.4.5 2 2"/><path d="M14 10h5"/><path d="M14 14h5"/>', 'tag': '<path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.4"/>', 'tie': '<path d="M9 3h6l-1.5 4 2.5 9-3.5 5-3.5-5L11.5 7Z"/>', 'worker': '<path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M2 10h20"/>', 'houseOld': '<path d="m3 11 9-7 9 7"/><path d="M5 11v10h14V11"/><path d="M9 21v-5h6v5"/>', 'clipboardList': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 11h8"/><path d="M8 16h5"/>'};
+        var ICO_MAP = {'➕': 'plus', '✏️': 'pencil', '💾': 'save', '📦': 'package', '✅': 'checkCircle', '🖨️': 'printer', '🏢': 'building', '🔍': 'search', '🗑️': 'trash', '📋': 'clipboardList', '🚪': 'door', '❌': 'x', '↩️': 'undo', '📥': 'download', '⚠️': 'warning', '📤': 'upload', '📅': 'calendar', '🏠': 'home', '🚨': 'siren', '💼': 'briefcase', '←': 'arrowLeft', '🏭': 'factory', '🔥': 'flame', '👔': 'tie', '🔄': 'refresh', '👤': 'user', '👥': 'users', '🔑': 'key', '📍': 'pin', '🧪': 'flask', '📄': 'file', '⏳': 'hourglass', '📞': 'phone', '🔴': 'dot', '🟢': 'dot', '🎉': 'party', '🚀': 'rocket', '✨': 'sparkles', '💡': 'bulb', '📝': 'note', '🔲': 'square', '✕': 'x', '✉️': 'mail', '📧': 'mail', '🏛️': 'bank', '👈': 'chevronLeft', '⬅️': 'arrowLeft', '📜': 'fileText', '🏚️': 'houseOld', '🛒': 'cart', '🔢': 'hash', '🎯': 'target', '‹': 'chevronLeft', '👷': 'worker', '★': 'star', '⚡': 'bolt', '🆔': 'idcard', '📌': 'pin', '🏷️': 'tag'};
+        var ICO_RE = new RegExp('(' + Object.keys(ICO_MAP).sort(function (a, b) { return b.length - a.length; }).join('|') + ')', 'g');
+        function icoSvg(name) {
+            var span = document.createElement('span');
+            span.className = 'ico-inline';
+            span.setAttribute('aria-hidden', 'true');
+            span.innerHTML = '<svg viewBox="0 0 24 24">' + (ICO_PATHS[name] || '') + '</svg>';
+            return span;
+        }
+        function iconizeTextNode(node) {
+            var txt = node.nodeValue;
+            if (!txt || !ICO_RE.test(txt)) return;
+            ICO_RE.lastIndex = 0;
+            var frag = document.createDocumentFragment();
+            var last = 0, m;
+            while ((m = ICO_RE.exec(txt)) !== null) {
+                if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+                frag.appendChild(icoSvg(ICO_MAP[m[0]]));
+                last = m.index + m[0].length;
+            }
+            if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+        }
+        function iconizeSubtree(root) {
+            if (!root) return;
+            if (root.nodeType === 3) { iconizeTextNode(root); return; }
+            if (root.nodeType !== 1 && root.nodeType !== 11) return;
+            if (root.nodeType === 1 && root.classList && root.classList.contains('ico-inline')) return;
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            var nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(iconizeTextNode);
+        }
+        function startIconizeObserver() {
+            if (window.__icoObserver) return;
+            iconizeSubtree(document.body);
+            window.__icoObserver = new MutationObserver(function (muts) {
+                for (var i = 0; i < muts.length; i++) {
+                    var add = muts[i].addedNodes;
+                    for (var j = 0; j < add.length; j++) iconizeSubtree(add[j]);
+                }
+            });
+            window.__icoObserver.observe(document.body, { childList: true, subtree: true });
+        }
     </script>
 </body>
 </html>
