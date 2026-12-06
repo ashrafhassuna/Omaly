@@ -107,6 +107,7 @@
         }
         
         .nav-menu { list-style: none; padding: 12px 0; flex: 1; }
+        .sidebar-footer { padding: 15px 20px; border-top: 1px solid var(--border); }
         .nav-item {
             padding: 13px 20px;
             cursor: pointer;
@@ -438,6 +439,81 @@
         .footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
         .footer a:hover { text-decoration: underline; }
 
+        /* عنوان الشاشة الحالية داخل الشريط الأعلى، بمحاذاة عمود المحتوى أدناه */
+        .top-bar { padding: 14px 24px; }
+        #page-title {
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* قائمة جانبية قابلة للإخفاء: مخفية، تنفتح عند المرور على الحافة، وقابلة للتثبيت */
+        .sidebar { transition: transform 0.25s ease; }
+        .sidebar-hover-zone {
+            display: none;
+            position: fixed;
+            top: 0; right: 0;
+            width: 14px; height: 100vh;
+            z-index: 99;
+            cursor: pointer;
+        }
+        [dir="ltr"] .sidebar-hover-zone { right: auto; left: 0; }
+        .sidebar-hover-zone::after {
+            content: '';
+            position: absolute;
+            top: 50%; right: 4px;
+            transform: translateY(-50%);
+            width: 5px; height: 64px;
+            border-radius: 3px;
+            background: var(--border);
+        }
+        [dir="ltr"] .sidebar-hover-zone::after { right: auto; left: 4px; }
+        .sidebar-hover-zone:hover::after { background: var(--primary); }
+        html.sb-collapsed .sidebar-hover-zone { display: block; }
+        html.sb-collapsed .sidebar {
+            transform: translateX(100%);
+            box-shadow: -6px 0 22px rgba(0,0,0,0.12);
+        }
+        html[dir="ltr"].sb-collapsed .sidebar {
+            transform: translateX(-100%);
+            box-shadow: 6px 0 22px rgba(0,0,0,0.12);
+        }
+        html.sb-collapsed.sb-peek .sidebar { transform: translateX(0); }
+        html.sb-collapsed .main-content { margin-right: 0; }
+        html[dir="ltr"].sb-collapsed .main-content { margin-right: 0; margin-left: 0; }
+
+        /* أزرار الرأس: تثبيت القائمة وإخفاؤها */
+        .sidebar-header { display: flex; align-items: flex-start; gap: 10px; }
+        .sidebar-brand { flex: 1; min-width: 0; }
+        .sidebar-header-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+        .sidebar-icon-btn {
+            width: 30px; height: 30px;
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .sidebar-icon-btn:hover {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--primary);
+        }
+        .sidebar-icon-btn[aria-pressed="true"] {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.08);
+            border-color: rgba(37, 99, 235, 0.25);
+        }
+        .sidebar-icon-btn[aria-pressed="true"] .pin-body { fill: currentColor; }
+        .chev-ltr { display: none; }
+        [dir="ltr"] .chev-rtl { display: none; }
+        [dir="ltr"] .chev-ltr { display: inline; }
+
         /* Mobile & Responsive Styling */
         .mobile-menu-btn {
             display: none;
@@ -461,6 +537,9 @@
 
         @media (max-width: 768px) {
             .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+            .sidebar-icon-btn { display: none; }
+            html.sb-collapsed .sidebar-hover-zone { display: none; }
+            .top-bar-actions { width: 100%; justify-content: flex-end; }
             .sidebar {
                 transform: translateX(100%);
                 transition: transform 0.3s ease;
@@ -538,7 +617,7 @@
         .print-header { display: none; }
         .print-signatures-footer { display: none; }
         @media print {
-            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
+            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
                 display: none !important;
             }
             body { background: #fff !important; color: #000 !important; font-size: 11pt; display: block; direction: rtl; }
@@ -623,6 +702,10 @@
       console.log("✅ Firebase متصل بنجاح - Staff and Warehouse Management");
     </script>
     <!-- ====== نهاية Firebase SDK ====== -->
+    <script>
+      /* تطبيق حالة القائمة الجانبية قبل الرسم لمنع وميضها */
+      try { if (localStorage.getItem('Sistym_SidebarPinned') === '0') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}
+    </script>
 </head>
 <body>
 
@@ -705,18 +788,8 @@
                     </div>
                 </div>
 
-                <!-- Invisible Recaptcha Container for Registration -->
-                <div id="reg-recaptcha-container"></div>
-
-                <!-- OTP Verification Code Box -->
-                <div id="reg-otp-box" style="display:none; margin:12px 0; background:var(--bg); padding:14px; border-radius:8px; border:2px dashed var(--primary); text-align:center;">
-                    <p style="font-size:0.92rem; color:var(--text); margin-bottom:10px; font-weight:bold;">📲 تم إرسال كود التحقق في رسالة SMS لهاتفك. أدخل الكود:</p>
-                    <input type="text" id="reg-phone-otp" maxlength="6" placeholder="• • • • • •" style="text-align:center; font-size:1.4rem; letter-spacing:6px; max-width:220px; font-weight:bold; padding:8px; border:2px solid var(--primary); border-radius:8px; display:inline-block;">
-                </div>
-
                 <div id="reg-actions-row">
-                    <button type="button" id="reg-send-otp-btn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;" onclick="handleSendRegistrationOtp()">📲 إرسال كود التحقق للموبايل</button>
-                    <button type="submit" id="reg-submit-btn" class="btn btn-success" style="display:none; width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;">✨ تأكيد الكود وإنشاء الحساب</button>
+                    <button type="submit" id="reg-submit-btn" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;">✨ إنشاء الحساب</button>
                 </div>
             </form>
         </div>
@@ -725,14 +798,31 @@
     <!-- Sidebar Backdrop for Mobile -->
     <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
 
+    <!-- شريط حافة رقيق: يفتح القائمة عند المرور عليه وهي مخفية -->
+    <div id="sidebar-hover-zone" class="sidebar-hover-zone" title="القائمة الجانبية"></div>
+
     <!-- Simplified Sidebar -->
     <aside class="sidebar" id="app-sidebar">
-        <div class="sidebar-header" style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="flex:1;">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
                 <h2 id="app-title">نظام إدارة العهد والعاملين</h2>
                 <div id="company-name-sub" class="company-sub">شركة النظم المتكاملة</div>
             </div>
-            <button class="mobile-menu-btn" onclick="toggleMobileSidebar(false)" style="margin-right:auto;">✕</button>
+            <div class="sidebar-header-actions">
+                <button type="button" class="sidebar-icon-btn" id="sidebar-pin-btn" onclick="toggleSidebarPinned()" aria-pressed="true" title="القائمة مثبتة مفتوحة — اضغط لإلغاء التثبيت">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="pin-body" d="M9 3.5h6l-.9 5.2 3.4 3.4H6.5l3.4-3.4L9 3.5z"/>
+                        <line x1="12" y1="12.2" x2="12" y2="21"/>
+                    </svg>
+                </button>
+                <button type="button" class="sidebar-icon-btn" id="sidebar-collapse-btn" onclick="collapseSidebarNow()" title="إخفاء القائمة الجانبية">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="chev-rtl" d="M9 6l6 6-6 6"/>
+                        <path class="chev-ltr" d="M15 6l-6 6 6 6"/>
+                    </svg>
+                </button>
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar(false)" title="إغلاق">✕</button>
+            </div>
         </div>
         <ul class="nav-menu" id="nav-menu">
             <li class="nav-item active" data-view="dashboard"><span class="nav-icon">📊</span> <span>لوحة التحكم</span></li>
@@ -747,7 +837,7 @@
             <li class="nav-item" data-view="audit"><span class="nav-icon">📜</span> <span>سجل التدقيق</span></li>
             <li class="nav-item" data-view="settings"><span class="nav-icon">⚙️</span> <span>إعدادات النظام</span></li>
         </ul>
-        <div style="padding:15px 20px; border-top:1px solid var(--border);">
+        <div class="sidebar-footer">
             <button class="btn btn-sm btn-danger" style="width:100%; justify-content:center;" onclick="handleLogout()">🚪 تسجيل الخروج</button>
         </div>
     </aside>
@@ -760,17 +850,12 @@
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
             <div class="top-bar-actions">
-                <div class="operator-box" title="المستخدم النشط حالياً">
-                    <label>👤 المستخدم:</label>
-                    <span id="current-user-display">Acc. Ashraf Hassuna</span>
-                </div>
-                <button class="btn btn-sm" onclick="resyncLocalToFirebase()" title="رفع وتأكيد كل البيانات من هذا الجهاز إلى السحابة والموبايل" style="border:1px solid var(--border); font-size:0.85rem; font-weight:600; background:var(--primary); color:#fff;">☁️ رفع المزامنة</button>
-                <button class="btn btn-sm" onclick="openChangePasswordModal()" title="تغيير كلمة المرور" style="border:1px solid var(--border); font-size:0.85rem; font-weight:600;">🔑 كلمة المرور</button>
-                <button class="btn btn-sm btn-danger" onclick="handleLogout()" title="تسجيل الخروج من هذا الحساب">🚪 خروج</button>
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
                 <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)">🌙</button>
             </div>
         </div>
+
+        <span id="current-user-display" style="display:none;">Acc. Ashraf Hassuna</span>
 
         <!-- Print & PDF Header: Name & Details on One Side, Logo on Opposite Side -->
         <div class="print-header" id="print-header">
@@ -1007,6 +1092,27 @@
         let currentLang = 'ar';
         function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) ? i18n[currentLang][key] : key; }
 
+        // تاريخ اليوم بالتوقيت المحلي للجهاز (بدل UTC)
+        function todayLocal() {
+            const d = new Date();
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        }
+
+        // تطبيع النص العربي للبحث: توحيد الألف والهمزة والياء والتاء المربوطة وإزالة التشكيل
+        function normalizeArabic(text) {
+            return String(text == null ? '' : text)
+                .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+                .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+                .replace(/\u0649/g, '\u064A')
+                .replace(/\u0624/g, '\u0648')
+                .replace(/\u0626/g, '\u064A')
+                .replace(/\u0629/g, '\u0647')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
         // ==========================================
         // 2. MULTI-ACCOUNT ISOLATED DATABASE ENGINE
         // ==========================================
@@ -1033,6 +1139,9 @@
             },
             _localKey: function(col) {
                 return 'SistymDB_u_' + (this.getCurrentUsername() || 'guest') + '_' + col;
+            },
+            getPrefix: function() {
+                return 'SistymDB_u_' + (this.getCurrentUsername() || 'guest') + '_';
             },
             get: function(col) {
                 try {
@@ -1090,7 +1199,7 @@
                     }
 
                     // حماية بيانات الجهاز: إذا كانت البيانات موجودة في اللابتوب وغير موجودة في Firebase، يتم رفعها تلقائياً للسحابة
-                    const collections = ['Workers', 'Supervisors', 'Housing', 'Factories', 'Warehouses', 'CustodyItems', 'Transactions', 'AuditLogs', 'Purchases'];
+                    const collections = ['Workers', 'Supervisors', 'Housing', 'Factories', 'Warehouses', 'CustodyItems', 'Transactions', 'AuditLog', 'Purchases'];
                     collections.forEach(col => {
                         const localData = this.get(col);
                         const remoteData = data ? data[col] : null;
@@ -1149,23 +1258,55 @@
                 if (!silent) alert('يرجى تسجيل الدخول أولاً للمزامنة السحابية.');
                 return;
             }
-            const collections = ['Workers', 'Supervisors', 'Housing', 'Factories', 'Warehouses', 'CustodyItems', 'Transactions', 'AuditLogs', 'Purchases', 'CompanySettings'];
-            let count = 0;
-            collections.forEach(col => {
-                const data = DB.get(col);
-                if (data && (Array.isArray(data) ? data.length > 0 : true)) {
-                    firebase.database().ref('users/' + uid + '/' + col).set(data);
-                    count++;
-                }
+            const collections = ['Workers', 'Supervisors', 'Housing', 'Factories', 'Warehouses', 'CustodyItems', 'Transactions', 'AuditLog', 'Purchases', 'CompanySettings'];
+
+            firebase.database().ref('users/' + uid).once('value').then(snapshot => {
+                const cloud = snapshot.val() || {};
+
+                // 1) نسخة احتياطية إلزامية من بيانات السحابة قبل أي رفع
+                const payload = { app: 'Sistym', kind: 'cloud-backup', exportedAt: new Date().toISOString(), uid: uid, data: cloud };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Sistym_CloudBackup_${todayLocal()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+                const countOf = v => Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : 0);
+                const cloudCounts = collections.map(c => `${c}: ${countOf(cloud[c])}`).join('\n');
+                const localCounts = collections.map(c => `${c}: ${countOf(DB.get(c))}`).join('\n');
+
+                const ok = silent ? true : confirm(
+                    'تحذير: هذه العملية تستبدل بيانات السحابة بنسخة هذا الجهاز بالكامل.\n\n' +
+                    'تم تنزيل نسخة احتياطية من بيانات السحابة على جهازك قبل المتابعة.\n\n' +
+                    'عدد السجلات في السحابة الآن:\n' + cloudCounts + '\n\n' +
+                    'عدد السجلات على هذا الجهاز:\n' + localCounts + '\n\n' +
+                    'هل تريد المتابعة؟'
+                );
+                if (!ok) return;
+
+                let count = 0;
+                const jobs = [];
+                collections.forEach(col => {
+                    const data = (col === 'CompanySettings') ? DB.getOne(col) : DB.get(col);
+                    if (data && (Array.isArray(data) ? data.length > 0 : true)) {
+                        jobs.push(firebase.database().ref('users/' + uid + '/' + col).set(data)
+                            .then(() => { count++; })
+                            .catch(e => console.warn('Firebase write failed:', col, e)));
+                    }
+                });
+                Promise.all(jobs).then(() => {
+                    if (!silent) alert(`تم رفع ${count} من ${jobs.length} مجموعة إلى السحابة.\nنسخة السحابة السابقة محفوظة في الملف الذي تم تنزيله.`);
+                });
+            }).catch(e => {
+                console.warn('Cloud backup read failed:', e);
+                if (!silent) alert('تعذر قراءة بيانات السحابة، لذلك لم يتم الرفع. تحقق من الاتصال ثم أعد المحاولة.');
             });
-            if (!silent) {
-                alert('✅ تم رفـع وتأكيد كافة بيانات اللابتوب (بما فيها الـ 12 عمارة وكل البيانات) إلى السحابة بنجاح!\n\nافتـح الموبايل الآن واعمل تحديث للصفحة (Refresh) وسوف تظهر العماير فوراً.');
-            }
         }
 
-        // ==========================================
-        // 3. AUTHENTICATION — Firebase Auth
-        // ==========================================
         function checkAuth() {
             const currentUser = DB.getCurrentUsername();
             const authScreen = document.getElementById('auth-screen');
@@ -1227,7 +1368,7 @@
                     console.error('Login error:', err);
                     let msg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة!';
                     if (err.code === 'auth/unauthorized-domain') {
-                        msg = '🚨 يجب إضافة نطاق الموقع (bytebin.lucko.me) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>bytebin.lucko.me</b>';
+                        msg = '🚨 يجب إضافة نطاق الموقع (ashrafhassuna.github.io) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>ashrafhassuna.github.io</b>';
                     } else if (err.code === 'auth/user-not-found') {
                         msg = 'لا يوجد حساب بهذا البريد الإلكتروني.';
                     } else if (err.code === 'auth/wrong-password') {
@@ -1280,7 +1421,7 @@
                     console.error('Registration error:', err);
                     let msg = 'حدث خطأ أثناء إنشاء الحساب: ' + (err.message || '');
                     if (err.code === 'auth/unauthorized-domain') {
-                        msg = '🚨 يجب إضافة نطاق الموقع (bytebin.lucko.me) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>bytebin.lucko.me</b>';
+                        msg = '🚨 يجب إضافة نطاق الموقع (ashrafhassuna.github.io) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>ashrafhassuna.github.io</b>';
                     } else if (err.code === 'auth/operation-not-allowed') {
                         msg = 'يجب تفعيل خيار البريد الإلكتروني (Email/Password) من لوحة تحكم Firebase!';
                     } else if (err.code === 'auth/email-already-in-use') {
@@ -1429,8 +1570,77 @@
         // ==========================================
         // 5. BUSINESS & LEDGER CALCULATIONS
         // ==========================================
+        // رقم حركة فريد مع احتساب الصفوف الجديدة التي لم تُحفظ بعد في نفس العملية
+        function nextTxId(existing) {
+            let max = 0;
+            (existing || []).forEach(t => { const n = Number(t.id) || 0; if (n > max) max = n; });
+            DB.get('Transactions').forEach(t => { const n = Number(t.id) || 0; if (n > max) max = n; });
+            return max + 1;
+        }
+
+        // الحركة الأصلية لعكس القيد: يدعم الحقل الجديد relatedTransactionId والحقل القديم reversedTxId
+        function getReversedOrigin(txs, revTx) {
+            const ref = (revTx.relatedTransactionId != null && revTx.relatedTransactionId !== '')
+                ? revTx.relatedTransactionId
+                : revTx.reversedTxId;
+            if (ref == null || ref === '') return null;
+            return txs.find(t => Number(t.id) === Number(ref)) || null;
+        }
+
+        // لا يُطبّق القيد العكسي مرتين إذا تكرر لنفس الحركة الأصلية (حماية من تضخّم الرصيد)
+        function isDuplicateReversal(orig, seen) {
+            if (!orig) return false;
+            const key = String(orig.id);
+            if (seen.has(key)) return true;
+            seen.add(key);
+            return false;
+        }
+
+        // ملخص ما تم استلامه من العهدة: سليم / تالف / مفقود (مع مراعاة عكس القيود)
+        function getCustodyReturnSummary(matchFn) {
+            const txs = DB.get('Transactions');
+            const reversedSeen = new Set();
+            const out = { returned: {}, damaged: {}, lost: {} };
+            const add = (bucket, itemId, qty) => { bucket[itemId] = (bucket[itemId] || 0) + Number(qty || 0); };
+            txs.forEach(tx => {
+                if (tx.type === 'REVERSAL') {
+                    const orig = getReversedOrigin(txs, tx);
+                    if (!orig || !matchFn(orig)) return;
+                    if (isDuplicateReversal(orig, reversedSeen)) return;
+                    if (orig.type === 'RETURN_USED') add(out.returned, orig.itemId, -orig.quantity);
+                    else if (orig.type === 'DAMAGED') add(out.damaged, orig.itemId, -orig.quantity);
+                    else if (orig.type === 'LOST') add(out.lost, orig.itemId, -orig.quantity);
+                    return;
+                }
+                if (!matchFn(tx)) return;
+                if (tx.type === 'RETURN_USED') add(out.returned, tx.itemId, tx.quantity);
+                else if (tx.type === 'DAMAGED') add(out.damaged, tx.itemId, tx.quantity);
+                else if (tx.type === 'LOST') add(out.lost, tx.itemId, tx.quantity);
+            });
+            return out;
+        }
+
+        function formatCustodyReturnSummary(summary) {
+            const items = DB.get('CustodyItems');
+            const parts = [];
+            const push = (bucket, label) => {
+                Object.keys(bucket).forEach(itemId => {
+                    const q = Number(bucket[itemId]) || 0;
+                    if (q > 0) {
+                        const itm = items.find(i => Number(i.id) === Number(itemId));
+                        parts.push(`${itm ? itm.name : 'صنف #' + itemId}: ${q} ${label}`);
+                    }
+                });
+            };
+            push(summary.returned, 'سليمة');
+            push(summary.damaged, 'تالفة');
+            push(summary.lost, 'مفقودة');
+            return parts.join(' • ');
+        }
+
         function getStock(warehouseId, itemId, condition) {
             const txs = DB.get('Transactions');
+            const reversedSeen = new Set();
             let balance = 0;
             txs.forEach(tx => {
                 if (Number(tx.warehouseId) === Number(warehouseId) && Number(tx.itemId) === Number(itemId)) {
@@ -1442,8 +1652,8 @@
                     if (tx.type === 'LOST' && condition === 'LOST') balance += Number(tx.quantity);
                     
                     if (tx.type === 'REVERSAL') {
-                        const orig = txs.find(t => Number(t.id) === Number(tx.relatedTransactionId));
-                        if (orig && Number(orig.warehouseId) === Number(warehouseId) && Number(orig.itemId) === Number(itemId)) {
+                        const orig = getReversedOrigin(txs, tx);
+                        if (orig && Number(orig.warehouseId) === Number(warehouseId) && Number(orig.itemId) === Number(itemId) && !isDuplicateReversal(orig, reversedSeen)) {
                             if (orig.type === 'STOCK_IN' && orig.condition === condition) balance -= Number(orig.quantity);
                             if (orig.type === 'ISSUE' && orig.condition === condition) balance += Number(orig.quantity);
                             if (orig.type === 'SCRAP' && orig.condition === condition) balance += Number(orig.quantity);
@@ -1463,6 +1673,7 @@
 
         function getWorkerCustody(workerId) {
             const txs = DB.get('Transactions');
+            const reversedSeen = new Set();
             const custody = {};
             txs.forEach(tx => {
                 if (Number(tx.workerId) === Number(workerId)) {
@@ -1475,16 +1686,16 @@
                     if (tx.type === 'RETURN_USED' || tx.type === 'DAMAGED' || tx.type === 'LOST') {
                         custody[tx.itemId].total -= Number(tx.quantity);
                         const typeLabel = tx.type === 'RETURN_USED' ? 'رد مستعمل' : (tx.type === 'DAMAGED' ? 'تالف' : 'مفقود');
-                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date });
+                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date, condition: tx.condition });
                     }
                     if (tx.type === 'REVERSAL') {
-                        const orig = txs.find(t => Number(t.id) === Number(tx.relatedTransactionId));
-                        if (orig && Number(orig.workerId) === Number(workerId)) {
+                        const orig = getReversedOrigin(txs, tx);
+                        if (orig && Number(orig.workerId) === Number(workerId) && !isDuplicateReversal(orig, reversedSeen)) {
                             if (orig.type === 'ISSUE') custody[tx.itemId].total -= Number(orig.quantity);
                             if (orig.type === 'RETURN_USED' || orig.type === 'DAMAGED' || orig.type === 'LOST') {
                                 custody[tx.itemId].total += Number(orig.quantity);
                             }
-                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date });
+                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date, condition: orig.condition });
                         }
                     }
                 }
@@ -1526,16 +1737,16 @@
                     if (tx.type === 'RETURN_USED' || tx.type === 'DAMAGED' || tx.type === 'LOST') {
                         custody[tx.itemId].total -= Number(tx.quantity);
                         const typeLabel = tx.type === 'RETURN_USED' ? 'رد مستعمل' : (tx.type === 'DAMAGED' ? 'تالف' : 'مفقود');
-                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date });
+                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date, condition: tx.condition });
                     }
                     if (tx.type === 'REVERSAL') {
-                        const orig = txs.find(t => Number(t.id) === Number(tx.relatedTransactionId));
+                        const orig = getReversedOrigin(txs, tx);
                         if (orig && orig.targetType === 'SUPERVISOR' && Number(orig.supervisorId) === Number(supervisorId)) {
                             if (orig.type === 'ISSUE') custody[tx.itemId].total -= Number(orig.quantity);
                             if (orig.type === 'RETURN_USED' || orig.type === 'DAMAGED' || orig.type === 'LOST') {
                                 custody[tx.itemId].total += Number(orig.quantity);
                             }
-                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date });
+                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date, condition: orig.condition });
                         }
                     }
                 }
@@ -1578,17 +1789,17 @@
                     if (tx.type === 'RETURN_USED' || tx.type === 'DAMAGED' || tx.type === 'LOST') {
                         custody[tx.itemId].total -= Number(tx.quantity);
                         const typeLabel = tx.type === 'RETURN_USED' ? 'رد مستعمل' : (tx.type === 'DAMAGED' ? 'تالف' : 'مفقود');
-                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date });
+                        custody[tx.itemId].items.push({ type: typeLabel, qty: Number(tx.quantity), date: tx.date, condition: tx.condition });
                     }
                     if (tx.type === 'REVERSAL') {
-                        const orig = txs.find(t => Number(t.id) === Number(tx.relatedTransactionId));
+                        const orig = getReversedOrigin(txs, tx);
                         if (orig && orig.targetType === 'HOUSING' && Number(orig.buildingId) === Number(buildingId)) {
                             if (apartment && String(orig.apartment) !== String(apartment)) return;
                             if (orig.type === 'ISSUE') custody[tx.itemId].total -= Number(orig.quantity);
                             if (orig.type === 'RETURN_USED' || orig.type === 'DAMAGED' || orig.type === 'LOST') {
                                 custody[tx.itemId].total += Number(orig.quantity);
                             }
-                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date });
+                            custody[tx.itemId].items.push({ type: 'عكس قيد', qty: Number(orig.quantity), date: tx.date, condition: orig.condition });
                         }
                     }
                 }
@@ -1659,6 +1870,59 @@
             }
         }
 
+        // ── قائمة جانبية قابلة للإخفاء: التثبيت والمرور على الحافة ──
+        const SIDEBAR_PIN_KEY = 'Sistym_SidebarPinned';
+        function isSidebarPinned() {
+            try { return localStorage.getItem(SIDEBAR_PIN_KEY) !== '0'; } catch (e) { return true; }
+        }
+        function applySidebarState() {
+            const pinned = isSidebarPinned();
+            const root = document.documentElement;
+            root.classList.toggle('sb-collapsed', !pinned);
+            if (pinned) root.classList.remove('sb-peek');
+            const pinBtn = document.getElementById('sidebar-pin-btn');
+            if (pinBtn) {
+                pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+                pinBtn.title = pinned
+                    ? 'القائمة مثبتة مفتوحة — اضغط لإلغاء التثبيت'
+                    : 'القائمة غير مثبتة — اضغط لتثبيتها مفتوحة';
+            }
+        }
+        function toggleSidebarPinned() {
+            try { localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned() ? '0' : '1'); } catch (e) {}
+            applySidebarState();
+        }
+        function collapseSidebarNow() {
+            try { localStorage.setItem(SIDEBAR_PIN_KEY, '0'); } catch (e) {}
+            document.documentElement.classList.remove('sb-peek');
+            applySidebarState();
+        }
+        function initSidebarHover() {
+            const zone = document.getElementById('sidebar-hover-zone');
+            const sidebar = document.getElementById('app-sidebar');
+            if (!zone || !sidebar) return;
+            let hideTimer = null;
+            const peekOpen = () => {
+                if (isSidebarPinned()) return;
+                clearTimeout(hideTimer);
+                document.documentElement.classList.add('sb-peek');
+            };
+            const peekClose = () => {
+                if (isSidebarPinned()) return;
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => document.documentElement.classList.remove('sb-peek'), 200);
+            };
+            zone.addEventListener('mouseenter', peekOpen);
+            zone.addEventListener('click', peekOpen);
+            sidebar.addEventListener('mouseenter', peekOpen);
+            sidebar.addEventListener('mouseleave', peekClose);
+            document.addEventListener('click', (e) => {
+                if (!document.documentElement.classList.contains('sb-peek')) return;
+                if (sidebar.contains(e.target) || zone.contains(e.target)) return;
+                document.documentElement.classList.remove('sb-peek');
+            });
+        }
+
         function navigate(viewName, params = {}) {
             currentFilterState = params;
             toggleMobileSidebar(false);
@@ -1668,6 +1932,7 @@
             if (activeNav) activeNav.classList.add('active');
             
             document.getElementById('page-title').textContent = t(viewName);
+            if (!isSidebarPinned()) document.documentElement.classList.remove('sb-peek');
             const container = document.getElementById('view-container');
             if (views[viewName]) {
                 container.innerHTML = views[viewName]();
@@ -2721,13 +2986,13 @@
             const ws = XLSX.utils.aoa_to_sheet(data);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Workers');
-            downloadExcelWorkbook(wb, `Workers_${new Date().toISOString().split('T')[0]}.xlsx`);
+            downloadExcelWorkbook(wb, `Workers_${todayLocal()}.xlsx`);
             logAudit('Workers', 'EXPORT_EXCEL', targetWorkers.length, null, null, `تصدير كشف (${targetWorkers.length}) عامل إلى ملف إكسيل`);
         }
 
         function downloadWorkersTemplateExcel() {
             const headers = ['كود العامل', 'اسم العامل', 'رقم الهاتف', 'الرقم القومي', 'المسمى الوظيفي', 'كود المصنع', 'عمارة السكن', 'رقم الشقة', 'تاريخ التعيين', 'الحالة', 'ملاحظات'];
-            const sampleRow = ['WRK-01', 'أحمد محمد علي', '01012345678', '29501011234567', 'عامل إنتاج', 'FAC-01', 'عمارة 1', 'شقة 4', new Date().toISOString().split('T')[0], 'Active', 'عامل جديد'];
+            const sampleRow = ['WRK-01', 'أحمد محمد علي', '01012345678', '29501011234567', 'عامل إنتاج', 'FAC-01', 'عمارة 1', 'شقة 4', todayLocal(), 'Active', 'عامل جديد'];
             const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Workers_Template');
@@ -2757,7 +3022,7 @@
             const ws = XLSX.utils.aoa_to_sheet(data);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Factories');
-            downloadExcelWorkbook(wb, `Factories_${new Date().toISOString().split('T')[0]}.xlsx`);
+            downloadExcelWorkbook(wb, `Factories_${todayLocal()}.xlsx`);
             logAudit('Factories', 'EXPORT_EXCEL', factories.length, null, null, `تصدير كشف (${factories.length}) مصنع إلى ملف إكسيل`);
         }
 
@@ -2796,7 +3061,7 @@
             const ws = XLSX.utils.aoa_to_sheet(data);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Administrators');
-            downloadExcelWorkbook(wb, `Administrators_${new Date().toISOString().split('T')[0]}.xlsx`);
+            downloadExcelWorkbook(wb, `Administrators_${todayLocal()}.xlsx`);
             logAudit('Supervisors', 'EXPORT_EXCEL', supervisors.length, null, null, `تصدير كشف (${supervisors.length}) إداري إلى ملف إكسيل`);
         }
 
@@ -2934,7 +3199,7 @@
             XLSX.utils.book_append_sheet(wb, wsTxs, 'سجل حركات العهد');
 
             // Save Master Excel File
-            const dateStr = new Date().toISOString().split('T')[0];
+            const dateStr = todayLocal();
             downloadExcelWorkbook(wb, `تقرير_النظام_الشامل_مُبَوّب_${dateStr}.xlsx`);
             logAudit('System', 'EXPORT_MASTER_EXCEL', 1, null, null, 'تصدير تقرير النظام الشامل المُبَوَّب إلى ملف إكسيل واحد');
         }
@@ -3045,7 +3310,7 @@
                     const facInput = getVal(r, ['كود المصنع', 'اسم المصنع', 'المصنع']);
                     const houseInput = getVal(r, ['عمارة السكن', 'السكن', 'العمارة']);
                     const apartment = getVal(r, ['رقم الشقة', 'الشقة']);
-                    const startDate = getVal(r, ['تاريخ التعيين', 'تاريخ العمل']) || new Date().toISOString().split('T')[0];
+                    const startDate = getVal(r, ['تاريخ التعيين', 'تاريخ العمل']) || todayLocal();
                     const status = getVal(r, ['الحالة', 'حالة العمل']) || 'Active';
                     const notes = getVal(r, ['ملاحظات', 'ملاحظة']);
 
@@ -3489,7 +3754,7 @@
                     record.mobile   = getField('mobile');
                     record.nationalId = getField('natid');
                     record.jobTitle = getField('jobtitle');
-                    record.startDate = getField('startdate') || new Date().toISOString().split('T')[0];
+                    record.startDate = getField('startdate') || todayLocal();
                     record.status   = getField('status') || 'Active';
                     record.notes    = getField('notes');
                     record.isAutoCode = !record.code;
@@ -4332,6 +4597,7 @@
                         <select id="report-type-select" onchange="loadSelectedReport()" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-weight:bold; font-size:1rem;">
                             <option value="custom_workers">★ تقرير العاملين والعهد (الاسم، الرقم، المصنع، العهد، تاريخ التعيين، الحالة)</option>
                             <option value="rep_left_unsettled">🚨 تقرير العمال المستقيلين بعهد معلقة لم تسلم (مطلوب للعهد)</option>
+                            <option value="rep_exited_with_custody">📤 تقرير عهد مع عاملين خرجوا (بالتفصيل وتاريخ الصرف)</option>
                             <option value="rep_employee_custody">👔 تقرير عهد الموظفين والعمال</option>
                             <option value="rep_admin_custody">💼 تقرير العهد الإدارية والمكتبية (الإداريين)</option>
                             <option value="rep_housing_custody">🏠 تقرير عهد السكن والشقق والعماير</option>
@@ -4698,7 +4964,7 @@
                     const opName = document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System';
                     const revTx = {
                         id: DB.nextId('Transactions'),
-                        date: new Date().toISOString().split('T')[0],
+                        date: todayLocal(),
                         type: 'REVERSAL',
                         relatedTransactionId: origTx.id,
                         warehouseId: origTx.warehouseId,
@@ -5130,7 +5396,7 @@
                 `;
             }).join('');
 
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
             const monthStart = today.substring(0,8) + '01';
 
             return `
@@ -5225,7 +5491,7 @@
         }
 
         function resetPurchasesFilters() {
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
             const monthStart = today.substring(0,8) + '01';
             const sup = document.getElementById('purch-filter-supplier');
             const item = document.getElementById('purch-filter-item');
@@ -5243,7 +5509,7 @@
         function openAddPurchaseModal() {
             const warehouses = DB.get('Warehouses').filter(w => w.status === 'Active');
             const items = DB.get('CustodyItems').filter(i => i.status === 'Active');
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
 
             openModal(`
                 <div class="modal-header"><h3>🛒 إضافة مشتريات جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
@@ -5358,7 +5624,7 @@
             const purchases = DB.get('Purchases');
             const newPurch = {
                 id: DB.nextId('Purchases'),
-                date: date || new Date().toISOString().split('T')[0],
+                date: date || todayLocal(),
                 supplier: supplier,
                 warehouseId: whId,
                 itemId: itemId,
@@ -5412,6 +5678,10 @@
 
             const purch = purchases[idx];
             if (purch.reversed) { alert('هذه الحركة ملغاة بالفعل.'); return; }
+            if (purch.txId && DB.get('Transactions').some(t => t.type === 'REVERSAL' && (Number(t.relatedTransactionId) === Number(purch.txId) || Number(t.reversedTxId) === Number(purch.txId)))) {
+                alert('يوجد قيد عكسي مسجل لحركة التوريد هذه بالفعل، ولا يمكن إلغاؤها مرتين.');
+                return;
+            }
 
             // 1. Mark purchase as reversed
             purchases[idx].reversed = true;
@@ -5424,7 +5694,7 @@
                 if (origTx) {
                     const revTx = {
                         id: DB.nextId('Transactions'),
-                        date: new Date().toISOString().split('T')[0],
+                        date: todayLocal(),
                         type: 'REVERSAL',
                         warehouseId: purch.warehouseId,
                         workerId: null,
@@ -5433,6 +5703,7 @@
                         condition: purch.condition,
                         operator: document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System',
                         notes: `إلغاء توريد مشتريات #${purchId} - مورد: ${purch.supplier}`,
+                        relatedTransactionId: purch.txId,
                         reversedTxId: purch.txId,
                         purchaseId: purchId
                     };
@@ -5470,7 +5741,7 @@
             const workerOptions = workers.map(w => `<option value="${w.id}">${w.name} (${w.code})</option>`).join('');
             const factoryOptions = factories.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
 
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
             const monthStart = today.substring(0, 8) + '01';
 
             let rows = txs.map((tx, idx) => {
@@ -5601,7 +5872,7 @@
         }
 
         function resetIssuanceFilters() {
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
             const monthStart = today.substring(0, 8) + '01';
             ['iss-filter-worker','iss-filter-factory','iss-filter-item'].forEach(id => {
                 const el = document.getElementById(id);
@@ -5621,7 +5892,7 @@
         function openIssuanceModal() {
             const workers    = DB.get('Workers').filter(w => w.status === 'Active');
             const warehouses = DB.get('Warehouses').filter(w => w.status === 'Active');
-            const today      = new Date().toISOString().split('T')[0];
+            const today      = todayLocal();
 
             const whOptions = warehouses.map(w =>
                 `<option value="${w.id}">${w.name} (${w.code})</option>`
@@ -5908,8 +6179,8 @@
 
             entries.forEach(e => {
                 const newTx = {
-                    id: DB.nextId('Transactions'),
-                    date: date || new Date().toISOString().split('T')[0],
+                    id: nextTxId(txs),
+                    date: date || todayLocal(),
                     type: 'ISSUE',
                     targetType: 'WORKER',
                     warehouseId: whId,
@@ -5948,6 +6219,10 @@
 
             const orig = txs[idx];
             if (orig.reversed) { alert('هذه الحركة ملغاة بالفعل.'); return; }
+            if (txs.some(t => t.type === 'REVERSAL' && (Number(t.relatedTransactionId) === Number(txId) || Number(t.reversedTxId) === Number(txId)))) {
+                alert('يوجد قيد عكسي مسجل لهذه الحركة بالفعل، ولا يمكن إلغاؤها مرتين.');
+                return;
+            }
 
             // Mark original as reversed
             txs[idx].reversed = true;
@@ -5955,7 +6230,7 @@
             // Create reversal transaction to return stock
             const revTx = {
                 id: DB.nextId('Transactions'),
-                date: new Date().toISOString().split('T')[0],
+                date: todayLocal(),
                 type: 'REVERSAL',
                 targetType: orig.targetType,
                 warehouseId: orig.warehouseId,
@@ -5965,6 +6240,7 @@
                 condition: orig.condition,
                 operator: document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System',
                 notes: `إلغاء صرف عهدة #${txId}`,
+                relatedTransactionId: txId,
                 reversedTxId: txId
             };
             txs.push(revTx);
@@ -6281,35 +6557,37 @@
                     <button class="btn btn-success" style="width:100%; justify-content:center; padding:10px;" onclick="saveUserProfile()">💾 حفظ بيانات الحساب</button>
                 </div>
 
-                <!-- تغيير كلمة المرور عبر SMS -->
-                <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px;">
+                <!-- تغيير كلمة المرور -->
+                <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
                     <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;">🔑 تغيير كلمة المرور</h4>
-                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">سيتم إرسال كود تأكيد على رقم موبايلك المسجل (${mobile ? '0' + mobile.replace(/^\+20/, '') : 'غير مسجل بعد'}) للتحقق من هويتك قبل تغيير كلمة المرور.</p>
-                    <div id="chpass-alert-msg"></div>
-                    <div id="chpass-step1">
-                        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-weight:bold;" onclick="sendChangePasswordOtp()">📲 إرسال كود التحقق على الموبايل</button>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
+                    <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; margin-bottom:12px;" onclick="openChangePasswordModal()">🔑 تغيير كلمة المرور</button>
+                    <div class="alert" style="background:var(--surface); border:1px solid var(--border); color:var(--text-secondary); font-size:0.85rem; line-height:1.7;">
+                        ⚠️ التحقق عبر رسالة SMS غير متاح حاليًا في النظام، ولا يتم إرسال أي كود للهاتف.
                     </div>
-                    <div id="chpass-step2" style="display:none;">
-                        <div style="background:var(--surface); padding:14px; border-radius:8px; border:2px dashed var(--primary); text-align:center; margin-bottom:14px;">
-                            <p style="font-weight:bold; margin-bottom:10px; font-size:0.92rem;">📲 أدخل الكود المرسل على هاتفك:</p>
-                            <input type="text" id="chpass-otp" maxlength="6" placeholder="• • • • • •"
-                                style="text-align:center; font-size:1.4rem; letter-spacing:6px; max-width:220px; font-weight:bold; padding:8px; border:2px solid var(--primary); border-radius:8px; display:inline-block; background:var(--bg);">
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>كلمة المرور الجديدة *</label>
-                                <input type="password" id="chpass-new" placeholder="6 أحرف أو أرقام على الأقل">
-                            </div>
-                            <div class="form-group">
-                                <label>تأكيد كلمة المرور *</label>
-                                <input type="password" id="chpass-confirm" placeholder="أعد كتابة كلمة المرور">
-                            </div>
-                        </div>
-                        <div id="chpass-recaptcha-container"></div>
-                        <button class="btn btn-success" style="width:100%; justify-content:center; padding:10px; font-weight:bold;" onclick="submitChangePasswordWithOtp()">✅ تأكيد الكود وتغيير كلمة المرور</button>
-                    </div>
-                
+                </div>
+
+                <!-- رفع المزامنة إلى السحابة (انتقل من الشريط الأعلى) -->
+                <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
+                    <h4 style="color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:8px;">☁️ رفع المزامنة</h4>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">يرفع ويؤكد كل البيانات المسجلة من هذا الجهاز إلى السحابة والموبايل.</p>
+                    <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="resyncLocalToFirebase()">☁️ رفع المزامنة</button>
                 </div>`;
+        }
+
+        function saveUserProfile() {
+            const fullName = document.getElementById('acc-fullname')?.value.trim() || '';
+            const mobile = document.getElementById('acc-mobile')?.value.trim() || '';
+            const alertEl = document.getElementById('account-alert-msg');
+            if (!fullName || !mobile) {
+                if (alertEl) alertEl.innerHTML = `<div class="alert alert-danger">يرجى كتابة الاسم الكامل ورقم الموبايل.</div>`;
+                return;
+            }
+            const current = DB.getOne('profile') || {};
+            const updated = Object.assign({}, current, { fullName: fullName, mobile: mobile });
+            DB.setOne('profile', updated);
+            logAudit('Account', 'UPDATE_PROFILE', 1, current, updated, 'تحديث بيانات الحساب');
+            if (alertEl) alertEl.innerHTML = `<div class="alert alert-success">تم حفظ بيانات الحساب على هذا الجهاز وفي السحابة.</div>`;
         }
 
         function switchSettingsTab(tab) {
@@ -6472,7 +6750,7 @@ function openWorkerAddModal(preFacId = null) {
                         <label>المصنع التابع له *</label>
                         <select id="w-fac">${factories.map(f => `<option value="${f.id}" ${preFacId&&Number(preFacId)===Number(f.id)?'selected':''}>${f.name}</option>`).join('')}</select>
                     </div>
-                    <div class="form-group"><label>تاريخ التعيين *</label><input type="date" id="w-start" value="${new Date().toISOString().split('T')[0]}"></div>
+                    <div class="form-group"><label>تاريخ التعيين *</label><input type="date" id="w-start" value="${todayLocal()}"></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -6982,7 +7260,7 @@ const jobTitle = document.getElementById('w-jobtitle').value.trim();
                 <div class="form-row">
                     <div class="form-group">
                         <label style="font-weight:bold;">📅 تاريخ الإعدام *</label>
-                        <input type="date" id="m-scrap-date" value="${new Date().toISOString().split('T')[0]}">
+                        <input type="date" id="m-scrap-date" value="${todayLocal()}">
                     </div>
                     <div class="form-group">
                         <label style="font-weight:bold;">📝 رقم القرار / محضر التخريد (اختياري)</label>
@@ -7064,7 +7342,7 @@ const jobTitle = document.getElementById('w-jobtitle').value.trim();
             const txs = DB.get('Transactions');
             const newTx = {
                 id: DB.nextId('Transactions'),
-                date: date || new Date().toISOString().split('T')[0],
+                date: date || todayLocal(),
                 type: 'SCRAP',
                 warehouseId: whId,
                 workerId: null,
@@ -7112,7 +7390,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     <div class="form-group"><label>${t('quantity')} *</label><input type="number" id="stk-qty" value="10" min="1"></div>
                     <div class="form-group"><label>${t('condition')} *</label><select id="stk-cond"><option value="NEW">جديد (NEW)</option><option value="RETURNED_USED">مستعمل صالح (RETURNED_USED)</option></select></div>
                 </div>
-                <div class="form-group"><label>${t('date')} *</label><input type="date" id="stk-date" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>${t('date')} *</label><input type="date" id="stk-date" value="${todayLocal()}"></div>
                 <div class="form-group"><label>${t('notes')}</label><textarea id="stk-notes" placeholder="ملاحظات أمر التوريد"></textarea></div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
@@ -7138,7 +7416,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const txs = DB.get('Transactions');
             const newTx = {
                 id: DB.nextId('Transactions'),
-                date: date || new Date().toISOString().split('T')[0],
+                date: date || todayLocal(),
                 type: 'STOCK_IN', warehouseId: whId, workerId: null, itemId: itemId,
                 quantity: qty, condition: cond, operator: op, notes: notes
             };
@@ -7386,7 +7664,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div class="form-row">
                     <div class="form-group">
                         <label style="font-weight:bold;">${t('date')} *</label>
-                        <input type="date" id="m-iss-date" value="${new Date().toISOString().split('T')[0]}">
+                        <input type="date" id="m-iss-date" value="${todayLocal()}">
                     </div>
                     <div class="form-group">
                         <label style="font-weight:bold;">${t('notes')}</label>
@@ -7552,8 +7830,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
             issueItems.forEach(item => {
                 const newTx = {
-                    id: DB.nextId('Transactions'),
-                    date: date || new Date().toISOString().split('T')[0],
+                    id: nextTxId(txs),
+                    date: date || todayLocal(),
                     type: 'ISSUE',
                     targetType: targetType,
                     warehouseId: whId,
@@ -7816,7 +8094,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                                     <input type="number" class="m-ret-dam" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--danger);">مفقود (عجز/غرامة):</label>
+                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--danger);">مفقود (لم يُعاد للمخزن):</label>
                                     <input type="number" class="m-ret-lost" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
                                 </div>
                             </div>
@@ -7843,7 +8121,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const alertBox = document.getElementById('m-ret-alert');
             const op = document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System';
             const cards = document.querySelectorAll('#m-ret-items-list .card');
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayLocal();
 
             let workerId = null;
             let supervisorId = null;
@@ -7909,15 +8187,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 };
 
                 if (used > 0) {
-                    const tx = { id: DB.nextId('Transactions'), date: today, type: 'RETURN_USED', ...baseTx, quantity: used, condition: 'RETURNED_USED', notes: 'رد عهدة - مستعمل صالح' };
+                    const tx = { id: nextTxId(txs), date: today, type: 'RETURN_USED', ...baseTx, quantity: used, condition: 'RETURNED_USED', notes: 'رد عهدة - مستعمل صالح' };
                     txs.push(tx); logAudit('Transactions', 'RETURN_USED', tx.id, null, tx);
                 }
                 if (dam > 0) {
-                    const tx = { id: DB.nextId('Transactions'), date: today, type: 'DAMAGED', ...baseTx, quantity: dam, condition: 'DAMAGED', notes: 'رد عهدة - تالف' };
+                    const tx = { id: nextTxId(txs), date: today, type: 'DAMAGED', ...baseTx, quantity: dam, condition: 'DAMAGED', notes: 'رد عهدة - تالف' };
                     txs.push(tx); logAudit('Transactions', 'DAMAGED', tx.id, null, tx);
                 }
                 if (lost > 0) {
-                    const tx = { id: DB.nextId('Transactions'), date: today, type: 'LOST', ...baseTx, quantity: lost, condition: 'LOST', notes: 'رد عهدة - مفقود' };
+                    const tx = { id: nextTxId(txs), date: today, type: 'LOST', ...baseTx, quantity: lost, condition: 'LOST', notes: 'رد عهدة - مفقود' };
                     txs.push(tx); logAudit('Transactions', 'LOST', tx.id, null, tx);
                 }
             });
@@ -8016,6 +8294,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const custody = getWorkerCustody(workerId);
             const items = DB.get('CustodyItems');
             const unsettled = getWorkerTotalUnsettled(workerId);
+            const returnedSummary = formatCustodyReturnSummary(getCustodyReturnSummary(tx => tx.targetType === 'WORKER' && Number(tx.workerId) === Number(workerId)));
+            const summaryHtml = returnedSummary
+                ? `<div class="alert" style="background:var(--bg); border:1px solid var(--border); margin-bottom:12px;">📋 ما تم استلامه من عهد هذا العامل: ${returnedSummary}</div>`
+                : '';
 
             if (unsettled > 0) {
                 let itemsList = '';
@@ -8023,7 +8305,9 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     const c = custody[itemId];
                     if (c.total > 0) {
                         const itm = items.find(i => Number(i.id) === Number(itemId)) || { name: `صنف #${itemId}`, unit: 'قطعة' };
-                        itemsList += `<li><strong>${itm.name}:</strong> ${c.total} ${itm.unit}</li>`;
+                        const issueDates = (c.items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
+                        const lastIssue = issueDates.length ? issueDates[issueDates.length - 1] : '-';
+                        itemsList += `<li style="color:var(--danger); font-weight:bold;"><strong>${itm.name}:</strong> ${c.total} ${itm.unit || 'قطعة'} — تاريخ الصرف: ${lastIssue}</li>`;
                     }
                 });
 
@@ -8039,13 +8323,24 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                             ${itemsList}
                         </ul>
                     </div>
-                    <div class="form-group"><label>تاريخ ترك العمل / الاستقالة *</label><input type="date" id="exit-date" value="${new Date().toISOString().split('T')[0]}"></div>
+                    ${summaryHtml}
+                    <div class="form-group"><label>تاريخ ترك العمل / الاستقالة *</label><input type="date" id="exit-date" value="${todayLocal()}"></div>
                     <div class="form-group"><label>سبب الاستقالة / ملاحظات الخروج</label><textarea id="exit-notes" placeholder="ملاحظات الاستقالة وعدم تسليم العهدة"></textarea></div>
+                    <div class="alert" style="background:#fff3cd; color:#7a5b00; border:1px solid #ffe08a; margin-bottom:12px;">
+                        <strong>⚠️ تأكيد صريح مطلوب:</strong> سيتم إنهاء خدمة العامل مع بقاء العهدة المعلقة أعلاه في ذمته.
+                        <label style="display:flex; gap:8px; align-items:flex-start; margin-top:10px; cursor:pointer;">
+                            <input type="checkbox" id="exit-confirm-checkbox" onchange="document.getElementById('exit-confirm-btn').disabled = !this.checked;" style="margin-top:4px;">
+                            <span>أقر بأن العامل خرج وهو يحمل العهدة المعلقة أعلاه، وأنني مسؤول عن متابعتها.</span>
+                        </label>
+                    </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:20px;">
-                        <button class="btn btn-primary" onclick="closeModal(); openReturnModal();">📥 رد وتسوية العهدة أولاً</button>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn btn-primary" onclick="closeModal(); openReturnModal();">📥 رد وتسوية العهدة أولاً</button>
+                            <button class="btn" onclick="closeModal(); printWorkerClearance(${workerId})">🖨️ طباعة مخالصة العهد</button>
+                        </div>
                         <div style="display:flex; gap:10px;">
                             <button class="btn" onclick="closeModal()">${t('cancel')}</button>
-                            <button class="btn btn-danger" onclick="confirmWorkerExit(${workerId})">⚠️ تأكيد الاستقالة مع بقاء العهدة معلقة</button>
+                            <button class="btn btn-danger" id="exit-confirm-btn" disabled onclick="confirmWorkerExit(${workerId})">⚠️ تأكيد الاستقالة مع بقاء العهدة معلقة</button>
                         </div>
                     </div>
                 `);
@@ -8053,11 +8348,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 openModal(`
                     <div class="modal-header"><h3>🚪 تأكيد إنهاء خدمة العامل: ${worker.name}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                     <div class="alert alert-success">العهد مسواة بالكامل. يمكن إنهاء خدمة العامل الآن بأمان.</div>
-                    <div class="form-group"><label>تاريخ الخروج النهائي *</label><input type="date" id="exit-date" value="${new Date().toISOString().split('T')[0]}"></div>
+                    ${summaryHtml}
+                    <div class="form-group"><label>تاريخ الخروج النهائي *</label><input type="date" id="exit-date" value="${todayLocal()}"></div>
                     <div class="form-group"><label>سبب الخروج / الاستقالة</label><textarea id="exit-notes" placeholder="ملاحظات إنهاء الخدمة"></textarea></div>
-                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-                        <button class="btn" onclick="closeModal()">${t('cancel')}</button>
-                        <button class="btn btn-danger" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة (Left)</button>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:20px;">
+                        <button class="btn" onclick="closeModal(); printWorkerClearance(${workerId})">🖨️ طباعة مخالصة العهد</button>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn" onclick="closeModal()">${t('cancel')}</button>
+                            <button class="btn btn-danger" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة (Left)</button>
+                        </div>
                     </div>
                 `);
             }
@@ -8069,6 +8368,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             if (idx === -1) return;
 
             const unsettled = getWorkerTotalUnsettled(workerId);
+            if (unsettled > 0) {
+                const chk = document.getElementById('exit-confirm-checkbox');
+                if (!chk || !chk.checked) {
+                    alert('يجب تأكيد الإقرار قبل إنهاء الخدمة مع بقاء عهدة معلقة.');
+                    return;
+                }
+            }
             const oldVal = { ...workers[idx] };
             workers[idx].status = 'Left';
             workers[idx].exitDate = document.getElementById('exit-date').value;
@@ -8099,6 +8405,47 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 alert('تم إنهاء خدمة العامل وتحديث حالته إلى (مستقيل / مغادر).');
             }
             navigate('workers');
+        }
+
+        function printWorkerClearance(workerId) {
+            const worker = DB.get('Workers').find(w => Number(w.id) === Number(workerId));
+            if (!worker) { alert('العامل غير موجود'); return; }
+            const items = DB.get('CustodyItems');
+            const custody = getWorkerCustody(workerId);
+            const factory = DB.get('Factories').find(f => Number(f.id) === Number(worker.factoryId));
+            const summary = formatCustodyReturnSummary(getCustodyReturnSummary(tx => tx.targetType === 'WORKER' && Number(tx.workerId) === Number(workerId)));
+
+            let outstandingRows = '';
+            Object.keys(custody).forEach(itemId => {
+                const c = custody[itemId];
+                if (c.total > 0) {
+                    const itm = items.find(i => Number(i.id) === Number(itemId)) || { name: `صنف #${itemId}`, unit: 'قطعة' };
+                    const dates = (c.items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
+                    outstandingRows += `<tr><td>${itm.name}</td><td>${c.total} ${itm.unit || 'قطعة'}</td><td>${dates.length ? dates[dates.length - 1] : '-'}</td></tr>`;
+                }
+            });
+
+            const container = document.getElementById('view-container');
+            const previousView = document.querySelector('.nav-menu .nav-item.active')?.dataset.view || 'workers';
+            container.innerHTML = `
+                <h3 style="color:#111; margin-bottom:14px;">مخالصة عهد عامل</h3>
+                <table>
+                    <tbody>
+                        <tr><th>اسم العامل</th><td>${worker.name || '-'}</td><th>الكود</th><td>${worker.code || '-'}</td></tr>
+                        <tr><th>المصنع</th><td>${factory ? factory.name : '-'}</td><th>الهاتف</th><td>${worker.mobile || '-'}</td></tr>
+                        <tr><th>الحالة</th><td>${worker.status === 'Active' ? 'ما زال يعمل' : 'مستقيل / مغادر'}</td><th>تاريخ الخروج</th><td>${worker.exitDate || '-'}</td></tr>
+                    </tbody>
+                </table>
+                <h4 style="margin:16px 0 8px; color:#111;">العهد المعلقة في ذمة العامل</h4>
+                <table>
+                    <thead><tr><th>الصنف</th><th>الكمية</th><th>تاريخ الصرف</th></tr></thead>
+                    <tbody>${outstandingRows || '<tr><td colspan="3">لا توجد عهدة معلقة</td></tr>'}</tbody>
+                </table>
+                <h4 style="margin:16px 0 8px; color:#111;">ملخص ما تم استلامه من العهد</h4>
+                <p style="color:#111;">${summary || 'لم يتم تسجيل استلام أي عهدة من هذا العامل.'}</p>
+            `;
+            printReport('مخالصة عهد عامل');
+            navigate(previousView);
         }
 
         // ==========================================
@@ -8141,6 +8488,20 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         hText = b ? `عمارة ${b.number || b.name} (${w.apartment ? `شقة ${w.apartment}` : ''})` : '-';
                     }
                     rows.push([w.code, w.name, w.mobile, fac, hText, w.exitDate || '-', `<strong style="color:var(--danger);">${held} قطعة</strong>`, details, w.exitNotes || w.notes || '-']);
+                });
+            } else if (sel === 'rep_exited_with_custody') {
+                title = 'تقرير عهد مع عاملين خرجوا من الخدمة';
+                headers = ['كود العامل', 'اسم العامل', 'المصنع', 'تاريخ الخروج', 'الصنف', 'الكمية المتبقية', 'تاريخ الصرف'];
+                workers.filter(w => (w.status === 'Left' || w.status === 'Terminated')).forEach(w => {
+                    const c = getWorkerCustody(w.id);
+                    const fac = factories.find(f => Number(f.id) === Number(w.factoryId))?.name || '-';
+                    Object.keys(c).forEach(itmId => {
+                        if (c[itmId].total > 0) {
+                            const itm = items.find(i => Number(i.id) === Number(itmId)) || { name: `صنف #${itmId}`, unit: 'قطعة' };
+                            const dates = (c[itmId].items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
+                            rows.push([w.code, w.name, fac, w.exitDate || '-', itm.name, `${c[itmId].total} ${itm.unit || 'قطعة'}`, dates.length ? dates[dates.length - 1] : '-']);
+                        }
+                    });
                 });
             } else if (sel === 'rep_employee_custody') {
                 title = 'تقرير عهد الموظفين والعمال';
@@ -8373,7 +8734,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${currentReportData.title || 'report'}_${new Date().toISOString().split('T')[0]}.csv`;
+            a.download = `${currentReportData.title || 'report'}_${todayLocal()}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -8499,32 +8860,69 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     backup[key.replace(prefix, '')] = localStorage.getItem(key);
                 }
             }
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            if (Object.keys(backup).length === 0) {
+                alert('لا توجد بيانات محفوظة على هذا الجهاز لتصديرها.');
+                return;
+            }
+            const payload = {
+                app: 'Sistym',
+                kind: 'device-backup',
+                exportedAt: new Date().toISOString(),
+                user: DB.getCurrentUsername() || '',
+                collections: backup
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Sistym_Backup_${DB.getCurrentUsername()}_${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `Sistym_Backup_${DB.getCurrentUsername() || 'user'}_${todayLocal()}.json`;
+            document.body.appendChild(a);
             a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
         }
 
         function importDatabaseBackup(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let data;
+                try {
+                    data = JSON.parse(e.target.result);
+                } catch (err) {
+                    alert('ملف النسخة الاحتياطية غير صالح (تعذر قراءة JSON).');
+                    input.value = '';
+                    return;
+                }
+                const collections = (data && data.collections && typeof data.collections === 'object') ? data.collections : data;
+                const keys = Object.keys(collections || {});
+                if (!keys.length) {
+                    alert('الملف لا يحتوي على بيانات صالحة للاستعادة.');
+                    input.value = '';
+                    return;
+                }
+                const preview = keys.slice(0, 12).join('، ') + (keys.length > 12 ? ' …' : '');
+                if (!confirm(`سيتم استبدال البيانات المحفوظة على هذا الجهاز بالبيانات الموجودة في الملف.\n\nعدد المجموعات: ${keys.length}\n${preview}\n\nهل تريد المتابعة؟`)) {
+                    input.value = '';
+                    return;
+                }
+                const prefix = DB.getPrefix();
+                let restored = 0;
+                keys.forEach(k => {
+                    const raw = collections[k];
+                    const val = (typeof raw === 'string') ? raw : JSON.stringify(raw);
                     try {
-                        const data = JSON.parse(e.target.result);
-                        const prefix = DB.getPrefix();
-                        Object.keys(data).forEach(k => {
-                            localStorage.setItem(prefix + k, data[k]);
-                        });
-                        alert('تم استعادة النسخة الاحتياطية بنجاح!');
-                        location.reload();
-                    } catch(err) {
-                        alert('خطأ في ملف النسخة الاحتياطية');
+                        localStorage.setItem(prefix + k, val);
+                        restored++;
+                    } catch (err) {
+                        console.warn('restore failed for', k, err);
                     }
-                };
-                reader.readAsText(input.files[0]);
-            }
+                });
+                alert(`تم استعادة ${restored} مجموعة على هذا الجهاز.\nملاحظة: البيانات السحابية لم تتغير بعد، وستُرفع عند أول حفظ لكل قسم.`);
+                location.reload();
+            };
+            reader.readAsText(file);
         }
 
         function bindViewEvents(viewName) {
@@ -8565,6 +8963,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.getElementById('theme-toggle').textContent = savedTheme === 'light' ? '🌙' : '☀️';
         updateSidebarLabels();
+        applySidebarState();
+        initSidebarHover();
 
         // Firebase Auth state listener
         firebase.auth().onAuthStateChanged(user => {
