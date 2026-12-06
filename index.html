@@ -1694,7 +1694,7 @@
                         DB.init();
                         checkAuth();
                         applyCompanyBranding();
-                        navigate('dashboard');
+                        applyRoute('dashboard');
                         repaintCompanyBranding();
                     });
                 })
@@ -1748,7 +1748,7 @@
                         checkAuth();
                         applyCompanyBranding();
                         alert(`مرحباً بك يا ${fn}! تم إنشاء حسابك بنجاح.`);
-                        navigate('dashboard');
+                        applyRoute('dashboard');
                     });
                 })
                 .catch(err => {
@@ -2257,6 +2257,68 @@
             });
         }
 
+        // ==========================================
+        // 6.5 الشاشة الحالية محفوظة في العنوان: التحديث والرجوع وفتح رابط يعيدانك لنفس المكان
+        // ==========================================
+        var ROUTE_KEY = 'SistymRoute';
+        var lastWrittenHash = '';
+        function writeRoute(viewName, params) {
+            var qs = '';
+            try {
+                var sp = new URLSearchParams();
+                Object.keys(params || {}).forEach(function (k) {
+                    var v = params[k];
+                    if (v === undefined || v === null || v === '') return;
+                    if (typeof v === 'object' || typeof v === 'function') return;
+                    sp.set(k, String(v));
+                });
+                qs = sp.toString();
+            } catch (e) { qs = ''; }
+            var hash = '#' + encodeURIComponent(viewName) + (qs ? '?' + qs : '');
+            try { localStorage.setItem(ROUTE_KEY, hash); } catch (e) {}
+            if (location.hash !== hash) {
+                lastWrittenHash = hash;
+                try { location.hash = hash; } catch (e) {}
+            }
+        }
+        function parseRoute() {
+            var raw = String(location.hash || '').replace(/^#/, '');
+            if (!raw) return null;
+            var parts = raw.split('?');
+            var view = '';
+            try { view = decodeURIComponent(parts[0] || ''); } catch (e) { view = parts[0] || ''; }
+            var params = {};
+            if (parts[1]) {
+                try {
+                    new URLSearchParams(parts[1]).forEach(function (v, k) { params[k] = v; });
+                } catch (e) {}
+            }
+            Object.keys(params).forEach(function (k) {
+                if (/^-?\d+$/.test(params[k])) params[k] = Number(params[k]);
+            });
+            return { view: view, params: params };
+        }
+        function applyRoute(fallbackView) {
+            var r = parseRoute();
+            if (!r || !views[r.view]) {
+                var saved = null;
+                try { saved = localStorage.getItem(ROUTE_KEY); } catch (e) {}
+                if (saved && saved.charAt(0) === '#') {
+                    lastWrittenHash = saved;
+                    try { location.hash = saved.slice(1); } catch (e) {}
+                    return;
+                }
+                r = { view: fallbackView || 'dashboard', params: {} };
+            }
+            window.__applyingRoute = true;
+            try { navigate(r.view, r.params); } finally { window.__applyingRoute = false; }
+        }
+        window.addEventListener('hashchange', function () {
+            if (window.__applyingRoute) return;
+            if (location.hash === lastWrittenHash) return;
+            applyRoute('dashboard');
+        });
+
         function navigate(viewName, params = {}) {
             currentFilterState = params;
             toggleMobileSidebar(false);
@@ -2272,6 +2334,7 @@
                 container.innerHTML = views[viewName]();
                 bindViewEvents(viewName);
             }
+            if (!window.__applyingRoute) writeRoute(viewName, params);
         }
 
         // ==========================================
@@ -9369,7 +9432,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     checkAuth();
                     applyDisplaySettings();
                     // أول تحميل فقط: نفتح لوحة التحكم. أي مزامنة لاحقة (تجديد الجلسة) تُعيد الرسم في مكانها
-                    if (!document.getElementById('view-container').children.length) navigate('dashboard');
+                    if (!document.getElementById('view-container').children.length) applyRoute('dashboard');
                     repaintCompanyBranding();
                 });
             } else {
