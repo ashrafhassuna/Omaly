@@ -1182,13 +1182,13 @@
         .wf-kebab { width: 34px; height: 34px; padding: 0; justify-content: center; }
         .wf-kebab:hover { background: var(--bg); }
         .wf-kebab.is-open { background: var(--bg); border-color: var(--primary); color: var(--primary); }
-        .wf-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 80; min-width: 212px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+        .wf-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 80; min-width: 212px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
         .wf-menu.is-open { display: block; }
         .wf-menu.is-up { top: auto; bottom: calc(100% + 6px); }
         .wf-mi { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; background: transparent; border-radius: 6px; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text); text-align: right; cursor: pointer; white-space: nowrap; }
         .wf-mi:hover, .wf-mi:focus { background: var(--bg); outline: none; }
         .wf-grid {
-            grid-template-columns: auto auto minmax(110px, 1.15fr) repeat(3, minmax(105px, 1.2fr)) minmax(100px, 1.05fr) auto;
+            grid-template-columns: auto minmax(110px, 1.15fr) repeat(3, minmax(105px, 1.2fr)) minmax(100px, 1.05fr) auto auto;
             gap: 8px;
         }
         .wf-grid > div > label {
@@ -3974,17 +3974,6 @@
                         <div class="wf-act">
                             <button class="btn btn-primary wf-add" onclick="openWorkerAddModal()">${t('add_worker')}</button>
                         </div>
-                        <div class="wf-menu-wrap">
-                            <button type="button" class="btn wf-kebab" id="worker-actions-btn" aria-haspopup="true" aria-expanded="false" aria-controls="worker-actions-menu" aria-label="أدوات العمال" title="أدوات العمال" onclick="toggleWorkerActions()" onkeydown="wfTriggerKey(event)">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg>
-                            </button>
-                            <div class="wf-menu" id="worker-actions-menu" role="menu" aria-labelledby="worker-actions-btn" onkeydown="wfMenuKey(event)">
-                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);exportWorkersExcel();">${t('export_data')}</button>
-                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);document.getElementById('worker-import-input').click();">${t('import_data')}</button>
-                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);downloadWorkersTemplateExcel();">${t('download_template')}</button>
-                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);printReport('${t('workers')}');">${t('print_workers')}</button>
-                            </div>
-                        </div>
                         <input type="file" id="worker-import-input" accept=".xlsx, .xls" style="display:none;" onchange="handleExcelImportFile(this, 'workers')">
                         <!-- Live Search Input -->
                         <div class="wf-search">
@@ -4039,6 +4028,17 @@
                         <!-- Reset Button -->
                         <div class="wf-clear-cell" id="worker-clear-cell">
                             <button class="btn wf-clear" id="worker-clear-btn" onclick="resetWorkerFilters()" title="تفريغ كل الفلاتر">🔄 تفريغ الفلاتر</button>
+                        </div>
+                        <div class="wf-menu-wrap">
+                            <button type="button" class="btn wf-kebab" id="worker-actions-btn" aria-haspopup="true" aria-expanded="false" aria-controls="worker-actions-menu" aria-label="أدوات العمال" title="أدوات العمال" onclick="toggleWorkerActions()" onkeydown="wfTriggerKey(event)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg>
+                            </button>
+                            <div class="wf-menu" id="worker-actions-menu" role="menu" aria-labelledby="worker-actions-btn" onkeydown="wfMenuKey(event)">
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);exportWorkersExcel();">${t('export_data')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);document.getElementById('worker-import-input').click();">${t('import_data')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);downloadWorkersTemplateExcel();">${t('download_template')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);printReport('${t('workers')}');">${t('print_workers')}</button>
+                            </div>
                         </div>
                     </div>
                 </div>
