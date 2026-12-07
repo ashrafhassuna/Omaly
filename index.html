@@ -649,6 +649,7 @@
         th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
         th { background: var(--bg); color: var(--text-secondary); font-weight: bold; white-space: nowrap; }
         tr:hover { background: rgba(var(--primary-rgb), 0.04); }
+        #workers-table tbody tr:hover { background: var(--bg); }
 
         /* Modals */
         .modal-overlay {
@@ -3649,7 +3650,7 @@
                 }
                 
                 return `
-                    <tr data-worker-id="${w.id}" data-search="${wrEsc([w.code, w.name, w.mobile, w.nationalId, w.jobTitle, facName, statusLabel].join(' '))}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}" style="${(w.status==='Left'||w.status==='Terminated') && unsettled>0 ? 'background:rgba(239, 68, 68, 0.07);' : ''}">
+                    <tr data-worker-id="${w.id}" data-search="${wrEsc([w.code, w.name, w.mobile, w.nationalId, w.jobTitle, facName, statusLabel].join(' '))}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}">
                         <td data-label="الاسم"><strong>${w.name}</strong></td>
                         <td data-label="المسمى الوظيفي">${w.jobTitle || '-'}</td>
                         <td data-label="المصنع">${facName}</td>
