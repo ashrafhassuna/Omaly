@@ -650,6 +650,7 @@
         th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
         th { background: var(--bg); color: var(--text-secondary); font-weight: bold; white-space: nowrap; }
         tr:hover { background: rgba(var(--primary-rgb), 0.04); }
+        #workers-table tbody tr:hover { background: var(--bg); }
 
         /* Modals */
         .modal-overlay {
@@ -694,6 +695,7 @@
         .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
         .badge-warning { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
         .badge-primary { background: rgba(var(--primary-rgb), 0.18); color: var(--primary-text); }
+        .badge-plain { background: transparent; color: var(--text); }
 
         .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; font-weight: bold; }
         .alert-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid var(--danger); }
@@ -3929,7 +3931,6 @@
                 const unsettled = getWorkerTotalUnsettled(w.id);
                 const custodySummary = getWorkerCustodySummaryString(w.id);
                 const facName = fac ? fac.name : '-';
-                const statusBadge = w.status === 'Active' ? 'badge-success' : 'badge-danger';
                 const statusLabel = w.status === 'Active' ? 'على قوته' : 'مستقيل';
                 
                 // Housing string
@@ -3945,11 +3946,11 @@
                 }
                 
                 return `
-                    <tr data-worker-id="${w.id}" data-search="${wrEsc([w.code, w.name, w.mobile, w.nationalId, w.jobTitle, facName, statusLabel].join(' '))}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}" style="${(w.status==='Left'||w.status==='Terminated') && unsettled>0 ? 'background:rgba(239, 68, 68, 0.07);' : ''}">
+                    <tr data-worker-id="${w.id}" data-search="${wrEsc([w.code, w.name, w.mobile, w.nationalId, w.jobTitle, facName, statusLabel].join(' '))}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}">
                         <td data-label="الاسم"><strong>${w.name}</strong></td>
                         <td data-label="المسمى الوظيفي">${w.jobTitle || '-'}</td>
                         <td data-label="المصنع">${facName}</td>
-                        <td data-label="الحالة"><span class="badge ${statusBadge}">${statusLabel}</span></td>
+                        <td data-label="الحالة"><span class="badge badge-plain">${statusLabel}</span></td>
                         <td class="no-print"><button type="button" class="btn btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="openWorkerRecord(${w.id})">${WR_ICON.eye}عرض</button></td>
                     </tr>
                 `;
