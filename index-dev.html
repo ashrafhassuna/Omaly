@@ -5258,7 +5258,7 @@
                 <div class="table-responsive" style="margin-bottom:20px;">
                     <table>
                         <thead><tr><th>اسم الصنف</th><th>الكمية</th><th>حالة العهدة</th></tr></thead>
-                        <tbody>${custodyRows || '<tr><td colspan="3" style="text-align:center">الإداري خالص تماماً ولا توجد عهد طرفه حالياً</td></tr>'}</tbody>
+                        <tbody>${custodyRows || '<tr><td colspan="3" style="text-align:center">الإداري خالص تماماً ولا توجد عهد مسجلة عليه حالياً</td></tr>'}</tbody>
                     </table>
                 </div>
                 <h4 style="color:var(--primary-text); margin-bottom:8px;">2. السجل التاريخي لحركات الصرف والرد للإداري:</h4>
@@ -9620,6 +9620,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
 
         let _retTargetType = 'WORKER';
+        let _retTargetId = null;
+        let _retTargetApt = null;
 
         function updateItemReturnSummary(itemId) {
             const card = document.querySelector(`.m-ret-card[data-item-id="${itemId}"]`);
@@ -9679,17 +9681,36 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
         function openReturnModal(targetType = 'WORKER', targetId = null, targetApt = null) {
             _retTargetType = (targetType === 'SUPERVISOR' || targetType === 'HOUSING') ? targetType : 'WORKER';
+            const hasId = targetId !== null && targetId !== undefined && String(targetId) !== '';
+            _retTargetId = hasId ? Number(targetId) : null;
+            _retTargetApt = (targetApt === null || targetApt === undefined || String(targetApt) === '') ? null : String(targetApt);
             const workers = DB.get('Workers');
             const supervisors = DB.get('Supervisors');
             const housing = DB.get('Housing');
             const warehouses = DB.get('Warehouses').filter(w => w.status === 'Active');
-            const hasId = targetId !== null && targetId !== undefined && String(targetId) !== '';
             const partyHead = _retTargetType === 'SUPERVISOR' ? 'المشرف' : (_retTargetType === 'HOUSING' ? 'العمارة السكنية' : 'العامل');
+            const statusWord = st => st === 'Active' ? 'نشط' : 'مستقيل';
+            const meta = (k, v) => `<span>${k} <b>${wrEsc(v)}</b></span>`;
+            const partyCard = (name, metas) => `<div class="mr-pick">
+                            <div class="mr-pick-name">${wrEsc(name)}</div>
+                            <div class="mr-pick-meta">${metas.filter(Boolean).join('')}</div>
+                        </div>`;
+            const aptField = `
+                                <div class="mr-f">
+                                    <label for="m-ret-apt">رقم الشقة</label>
+                                    <input type="text" id="m-ret-apt" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
+                                </div>`;
 
             let partyHtml = '';
+            let extraFields = '';
+
             if (_retTargetType === 'WORKER') {
-                partyHtml = `
-                            <div class="mr-pick" id="m-ret-worker-picked"><span class="mr-pick-empty">لم يتم اختيار عامل بعد</span></div>
+                const w = hasId ? workers.find(x => Number(x.id) === Number(targetId)) : null;
+                if (w) {
+                    partyHtml = partyCard(w.name, [meta('الكود', w.code), w.jobTitle ? `<span>${wrEsc(w.jobTitle)}</span>` : '', meta('الحالة', statusWord(w.status))]);
+                } else {
+                    partyHtml = `<div class="mr-pick" id="m-ret-worker-picked"><span class="mr-pick-empty">لم يتم اختيار عامل بعد</span></div>`;
+                    extraFields = `
                             <div class="mr-flds is-2" style="margin-top:12px;">
                                 <div class="mr-f">
                                     <label for="m-ret-worker-search">بحث عن عامل</label>
@@ -9699,36 +9720,47 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                                     <label for="m-ret-worker">العامل</label>
                                     <select id="m-ret-worker" onchange="loadModalReturnList()">
                                         <option value="">-- اختر العامل --</option>
-                                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle || ''}" data-phone="${w.mobile || ''}" data-status="${w.status === 'Active' ? 'نشط' : 'مستقيل'}" ${hasId && Number(targetId) === Number(w.id) ? 'selected' : ''}>${w.code} - ${w.name} (${w.status === 'Active' ? 'نشط' : 'مستقيل'})</option>`).join('')}
+                                        ${workers.map(w2 => `<option value="${w2.id}" data-name="${w2.name}" data-code="${w2.code}" data-job="${w2.jobTitle || ''}" data-phone="${w2.mobile || ''}" data-status="${statusWord(w2.status)}">${w2.code} - ${w2.name} (${statusWord(w2.status)})</option>`).join('')}
                                     </select>
                                 </div>
                             </div>`;
+                }
             } else if (_retTargetType === 'SUPERVISOR') {
-                partyHtml = `
+                const sp = hasId ? supervisors.find(x => Number(x.id) === Number(targetId)) : null;
+                if (sp) {
+                    partyHtml = partyCard(sp.name, [meta('الكود', sp.code), meta('الموبايل', sp.mobile)]);
+                } else {
+                    partyHtml = `
                             <div class="mr-flds is-2">
                                 <div class="mr-f">
                                     <label for="m-ret-supervisor">المشرف</label>
                                     <select id="m-ret-supervisor" onchange="loadModalReturnList()">
                                         <option value="">-- اختر المشرف --</option>
-                                        ${supervisors.map(sp => `<option value="${sp.id}" ${hasId && Number(targetId) === Number(sp.id) ? 'selected' : ''}>${sp.code} - ${sp.name} (${sp.mobile})</option>`).join('')}
+                                        ${supervisors.map(sp2 => `<option value="${sp2.id}">${sp2.code} - ${sp2.name} (${sp2.mobile})</option>`).join('')}
                                     </select>
                                 </div>
                             </div>`;
+                }
             } else {
-                partyHtml = `
+                const b = hasId ? housing.find(x => Number(x.id) === Number(targetId)) : null;
+                if (b) {
+                    partyHtml = partyCard(`عمارة ${b.number || ''} - ${b.name}`, [_retTargetApt ? meta('الشقة', _retTargetApt) : '']);
+                    if (!_retTargetApt) {
+                        extraFields = `<div class="mr-flds is-2" style="margin-top:12px;">${aptField}</div>`;
+                    }
+                } else {
+                    partyHtml = `
                             <div class="mr-flds is-2">
                                 <div class="mr-f">
                                     <label for="m-ret-building">العمارة</label>
                                     <select id="m-ret-building" onchange="loadModalReturnList()">
                                         <option value="">-- اختر العمارة --</option>
-                                        ${housing.map(h => `<option value="${h.id}" ${hasId && Number(targetId) === Number(h.id) ? 'selected' : ''}>عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
+                                        ${housing.map(h => `<option value="${h.id}">عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
                                     </select>
                                 </div>
-                                <div class="mr-f">
-                                    <label for="m-ret-apt">رقم الشقة</label>
-                                    <input type="text" id="m-ret-apt" value="${targetApt === null || targetApt === undefined ? '' : wrEsc(String(targetApt))}" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
-                                </div>
+                                ${aptField}
                             </div>`;
+                }
             }
 
             openModal(`
@@ -9739,6 +9771,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     <h4 class="mr-sec-h">${partyHead}</h4>
                     <div class="mr-body">
                         ${partyHtml}
+                        ${extraFields}
                         <div class="mr-flds is-2">
                             <div class="mr-f">
                                 <label for="m-ret-wh">المخزن المستلم</label>
@@ -9773,16 +9806,17 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
             let custody = {};
             if (targetType === 'WORKER') {
-                const wId = document.getElementById('m-ret-worker')?.value;
+                const wId = (document.getElementById('m-ret-worker')?.value) || _retTargetId;
                 if (!wId) { container.innerHTML = '<p class="mr-empty">اختر العامل أولاً لعرض العهد المسجلة عليه</p>'; clearFoot(); return; }
                 custody = getWorkerCustody(wId);
             } else if (targetType === 'SUPERVISOR') {
-                const supId = document.getElementById('m-ret-supervisor')?.value;
+                const supId = (document.getElementById('m-ret-supervisor')?.value) || _retTargetId;
                 if (!supId) { container.innerHTML = '<p class="mr-empty">اختر المشرف أولاً لعرض العهد المسجلة عليه</p>'; clearFoot(); return; }
                 custody = getSupervisorCustody(supId);
             } else if (targetType === 'HOUSING') {
-                const bId = document.getElementById('m-ret-building')?.value;
-                const apt = document.getElementById('m-ret-apt')?.value.trim() || null;
+                const bId = (document.getElementById('m-ret-building')?.value) || _retTargetId;
+                const aptEl = document.getElementById('m-ret-apt');
+                const apt = aptEl ? (aptEl.value.trim() || null) : _retTargetApt;
                 if (!bId) { container.innerHTML = '<p class="mr-empty">اختر العمارة أولاً لعرض العهد المسجلة عليها</p>'; clearFoot(); return; }
                 custody = getHousingCustody(bId, apt);
             }
@@ -9857,12 +9891,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             let apt = null;
 
             if (targetType === 'WORKER') {
-                workerId = Number(document.getElementById('m-ret-worker')?.value);
+                workerId = Number((document.getElementById('m-ret-worker')?.value) || _retTargetId);
             } else if (targetType === 'SUPERVISOR') {
-                supervisorId = Number(document.getElementById('m-ret-supervisor')?.value);
+                supervisorId = Number((document.getElementById('m-ret-supervisor')?.value) || _retTargetId);
             } else if (targetType === 'HOUSING') {
-                buildingId = Number(document.getElementById('m-ret-building')?.value);
-                apt = document.getElementById('m-ret-apt')?.value.trim() || null;
+                buildingId = Number((document.getElementById('m-ret-building')?.value) || _retTargetId);
+                const aptEl = document.getElementById('m-ret-apt');
+                apt = aptEl ? (aptEl.value.trim() || null) : _retTargetApt;
             }
 
             let error = null;
@@ -9997,7 +10032,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div class="table-responsive" style="margin-bottom:20px;">
                     <table>
                         <thead><tr><th>اسم الصنف</th><th>الكمية</th><th>حالة العهدة</th></tr></thead>
-                        <tbody>${custodyRows || '<tr><td colspan="3" style="text-align:center">العامل خالص تماماً ولا توجد عهد طرفه حالياً</td></tr>'}</tbody>
+                        <tbody>${custodyRows || '<tr><td colspan="3" style="text-align:center">العامل خالص تماماً ولا توجد عهد مسجلة عليه حالياً</td></tr>'}</tbody>
                     </table>
                 </div>
 
