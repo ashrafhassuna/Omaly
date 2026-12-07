@@ -1175,6 +1175,53 @@
             padding-top: 5px !important;
             padding-bottom: 5px !important;
         }
+        /* ===== شريط أدوات وبحث العمال ===== */
+        .wf-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .wf-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .wf-grid {
+            grid-template-columns: minmax(160px, 1.05fr) repeat(3, minmax(140px, 1fr)) minmax(168px, 1.18fr) auto;
+            gap: 8px;
+        }
+        .wf-grid > div > label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+            white-space: nowrap;
+        }
+        .wf-grid select, .wf-grid input[type="text"] { height: 34px; }
+        .wf-period { position: relative; }
+        .wf-pbtn {
+            width: 100%; height: 34px; display: inline-flex; align-items: center; gap: 6px;
+            padding: 0 10px; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text); font-family: inherit;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: right;
+        }
+        .wf-pbtn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wf-pbtn svg { flex: 0 0 auto; color: var(--text-secondary); }
+        .wf-pbtn:hover { background: var(--bg); }
+        .wf-pbtn.is-open, .wf-pbtn.is-set { border-color: var(--primary); color: var(--primary); }
+        .wf-pbtn.is-open svg, .wf-pbtn.is-set svg { color: var(--primary); }
+        .wf-pbtn.is-set { background: rgba(var(--primary-rgb), 0.06); }
+        .wf-pop {
+            display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
+            width: 252px; padding: 10px 12px 12px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 8px;
+        }
+        .wf-pop.is-open { display: block; }
+        .wf-pop label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); margin: 6px 0 3px; }
+        .wf-pop input[type="date"] { width: 100%; height: 34px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; }
+        .wf-clear-cell { display: none; align-items: flex-end; }
+        .wf-clear-cell.is-on { display: flex; }
+        .wf-clear { height: 34px; white-space: nowrap; padding: 0 10px; font-size: 0.82rem; }
+        .wr-list-head { display: flex; align-items: baseline; gap: 10px; }
+        .wr-count { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); }
+        .wr-count strong { font-weight: 700; color: var(--text); }
+        @media (max-width: 1100px) {
+            .wf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .wf-search { grid-column: 1 / -1; }
+        }
         .dashboard-cards { gap: 12px; }
     </style>
 
@@ -3909,26 +3956,27 @@
                 <div class="shell-section">
                     <div class="shell-section-title">تصفية وبحث</div>
                     <div class="no-print">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
-                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                            <button class="btn btn-primary" onclick="openWorkerAddModal()">${t('add_worker')}</button>
-                            <span class="badge badge-primary" style="font-size:0.9rem; padding:6px 12px;">
-                                👥 العمال الظاهرون: <strong id="worker-count-display">${workers.length}</strong> / ${workers.length}
-                            </span>
-                        </div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                            <button class="btn btn-success" onclick="exportWorkersExcel()">${t('export_data')}</button>
-                            <button class="btn" onclick="downloadWorkersTemplateExcel()">${t('download_template')}</button>
+                    <div class="wf-toolbar">
+                        <button class="btn btn-primary" onclick="openWorkerAddModal()">${t('add_worker')}</button>
+                        <div class="wf-tools">
+                            <button class="btn" onclick="exportWorkersExcel()">${t('export_data')}</button>
                             <label class="btn" style="cursor:pointer;">${t('import_data')} <input type="file" accept=".xlsx, .xls" style="display:none;" onchange="handleExcelImportFile(this, 'workers')"></label>
+                            <button class="btn" onclick="downloadWorkersTemplateExcel()">${t('download_template')}</button>
                             <button class="btn" onclick="printReport('${t('workers')}')">${t('print_workers')}</button>
                         </div>
                     </div>
 
                     <!-- Workers Filter Panel -->
-                    <div class="filter-grid">
+                    <div class="filter-grid wf-grid">
+                        <!-- Live Search Input -->
+                        <div class="wf-search">
+                            <label>🔍 بحث حي:</label>
+                            <input type="text" id="worker-search" placeholder="بحث بالاسم / الكود / الهاتف / القومي..." onkeyup="filterWorkersTableLive()" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+                        </div>
+
                         <!-- Factory Filter -->
                         <div>
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">🏢 المصنع:</label>
+                            <label>🏢 المصنع:</label>
                             <select id="worker-factory-filter" onchange="filterWorkersTableLive()" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:bold;">
                                 <option value="all">🏢 كل المصانع</option>
                                 ${factories.map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('')}
@@ -3937,7 +3985,7 @@
 
                         <!-- Job Title Filter -->
                         <div>
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">💼 المسمى الوظيفي:</label>
+                            <label>💼 المسمى الوظيفي:</label>
                             <select id="worker-jobtitle-filter" onchange="filterWorkersTableLive()" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:bold;">
                                 <option value="all">💼 كل المسميات الوظيفية</option>
                                 ${jobTitles.map(jt => `<option value="${jt}">👔 ${jt}</option>`).join('')}
@@ -3946,7 +3994,7 @@
 
                         <!-- Status Filter -->
                         <div>
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">👥 حالة العامل:</label>
+                            <label>👥 حالة العامل:</label>
                             <select id="worker-status-filter" onchange="filterWorkersTableLive()" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:bold;">
                                 <option value="all" ${initialFilter==='all'?'selected':''}>👥 كل الحالات (${workers.length})</option>
                                 <option value="Active" ${initialFilter==='Active'?'selected':''}>🟢 على قوته (${workers.filter(w=>w.status==='Active').length})</option>
@@ -3956,34 +4004,30 @@
                             </select>
                         </div>
 
-                        <!-- Hire Date From -->
-                        <div>
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">📅 تاريخ التعيين (من):</label>
-                            <input type="date" id="worker-date-from" onchange="filterWorkersTableLive()" style="width:100%; padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
-                        </div>
-
-                        <!-- Hire Date To -->
-                        <div>
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">📅 تاريخ التعيين (إلى):</label>
-                            <input type="date" id="worker-date-to" onchange="filterWorkersTableLive()" style="width:100%; padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
-                        </div>
-
-                        <!-- Live Search Input -->
-                        <div style="grid-column: span 2;">
-                            <label style="font-size:0.82rem; font-weight:bold; margin-bottom:4px; display:block; color:var(--text-secondary);">🔍 بحث حي:</label>
-                            <input type="text" id="worker-search" placeholder="بحث بالاسم / الكود / الهاتف / القومي..." onkeyup="filterWorkersTableLive()" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+                        <!-- Hire Date Period -->
+                        <div class="wf-period">
+                            <button type="button" class="wf-pbtn" id="worker-period-btn" onclick="toggleWorkerPeriod()" title="تاريخ التعيين (من / إلى)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 11h18"></path></svg>
+                                <span id="worker-period-text">الفترة</span>
+                            </button>
+                            <div class="wf-pop" id="worker-period-pop">
+                                <label>تاريخ التعيين (من):</label>
+                                <input type="date" id="worker-date-from" onchange="filterWorkersTableLive()">
+                                <label>تاريخ التعيين (إلى):</label>
+                                <input type="date" id="worker-date-to" onchange="filterWorkersTableLive()">
+                            </div>
                         </div>
 
                         <!-- Reset Button -->
-                        <div>
-                            <button class="btn btn-sm" onclick="resetWorkerFilters()" style="width:100%; justify-content:center; padding:8px 10px; font-size:0.85rem; height:36px;" title="تفريغ كل الفلاتر">🔄 تفريغ الفلاتر</button>
+                        <div class="wf-clear-cell" id="worker-clear-cell">
+                            <button class="btn wf-clear" id="worker-clear-btn" onclick="resetWorkerFilters()" title="تفريغ كل الفلاتر">🔄 تفريغ الفلاتر</button>
                         </div>
                     </div>
                 </div>
                 </div>
 
                 <div class="shell-section">
-                <div class="shell-section-title">قائمة العمال</div>
+                <div class="shell-section-title wr-list-head"><span>قائمة العمال</span><span class="wr-count">العمال الظاهرون: <strong id="worker-count-display">${workers.length}</strong> / ${workers.length}</span></div>
                 <div class="table-responsive">
                     <table id="workers-table">
                         <thead>
@@ -4094,7 +4138,57 @@
 
             const countEl = document.getElementById('worker-count-display');
             if (countEl) countEl.textContent = visibleCount;
+            updateWorkerFilterState();
         }
+
+        function toggleWorkerPeriod(force) {
+            const pop = document.getElementById('worker-period-pop');
+            const btn = document.getElementById('worker-period-btn');
+            if (!pop || !btn) return;
+            const open = (typeof force === 'boolean') ? force : !pop.classList.contains('is-open');
+            pop.classList.toggle('is-open', open);
+            btn.classList.toggle('is-open', open);
+        }
+
+        function updateWorkerFilterState() {
+            const fac = document.getElementById('worker-factory-filter');
+            const st = document.getElementById('worker-status-filter');
+            const jt = document.getElementById('worker-jobtitle-filter');
+            const df = document.getElementById('worker-date-from');
+            const dt = document.getElementById('worker-date-to');
+            const sc = document.getElementById('worker-search');
+            const from = df ? df.value : '';
+            const to = dt ? dt.value : '';
+            const active = !!((fac && fac.value !== 'all') || (st && st.value !== 'all') || (jt && jt.value !== 'all') || from || to || (sc && sc.value.trim()));
+            const clr = document.getElementById('worker-clear-cell');
+            if (clr) clr.classList.toggle('is-on', active);
+            const pbtn = document.getElementById('worker-period-btn');
+            const ptext = document.getElementById('worker-period-text');
+            const hasRange = !!(from || to);
+            if (pbtn) pbtn.classList.toggle('is-set', hasRange);
+            if (ptext) {
+                const sd = (v) => { const p = String(v || '').split('-'); return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0].slice(2)) : v; };
+                if (from && to) ptext.textContent = 'من ' + sd(from) + ' إلى ' + sd(to);
+                else if (from) ptext.textContent = 'من ' + sd(from);
+                else if (to) ptext.textContent = 'إلى ' + sd(to);
+                else ptext.textContent = 'الفترة';
+            }
+            if (pbtn) {
+                pbtn.title = (from && to) ? ('تاريخ التعيين من ' + from + ' إلى ' + to)
+                    : from ? ('تاريخ التعيين من ' + from)
+                    : to ? ('تاريخ التعيين إلى ' + to)
+                    : 'تاريخ التعيين (من / إلى)';
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            const pop = document.getElementById('worker-period-pop');
+            if (!pop || !pop.classList.contains('is-open')) return;
+            if (!pop.parentElement.contains(e.target)) toggleWorkerPeriod(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') toggleWorkerPeriod(false);
+        });
 
         function resetWorkerFilters() {
             const facFilter = document.getElementById('worker-factory-filter');
@@ -4110,6 +4204,7 @@
             if (dateFrom) dateFrom.value = '';
             if (dateTo) dateTo.value = '';
             if (searchInput) searchInput.value = '';
+            toggleWorkerPeriod(false);
 
             filterWorkersTableLive();
         }
