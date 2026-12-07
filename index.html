@@ -139,6 +139,14 @@
         .wr-in:focus { outline: none; border-color: var(--secondary-text); }
         .wr-def .wr-in { height: 40px; padding-top: 0; padding-bottom: 0; }
         .wr-def-in { flex: 1 1 auto; min-width: 0; }
+        .wr-ro { display: flex; align-items: center; min-height: 40px; }
+        /* شاشة إضافة العامل: نفس شكل السجل لكن مضغوطة لتناسب الشاشة من غير تمرير */
+        #modal-content.modal-lg .wr-sec { margin-bottom: 14px; }
+        #modal-content.modal-lg .wr-sec-title { padding: 8px 14px; font-size: 0.95rem; }
+        #modal-content.modal-lg .wr-panel { padding: 0 22px 4px; }
+        #modal-content.modal-lg .wr-def { padding: 8px 0; }
+        #modal-content.modal-lg .modal-header { margin-bottom: 14px; padding-bottom: 10px; }
+        #modal-content.modal-lg .wr-ta { min-height: 62px; }
         .wr-ta { font-weight: 500; line-height: 1.8; resize: vertical; }
         .wr-bad { border-color: var(--danger) !important; }
         .wr-err-msg { display: block; color: var(--danger); font-size: 0.8rem; margin-top: 4px; }
@@ -4116,7 +4124,6 @@
                     const rowNum = idx + 2; // 1-based, after header
                     const name = getVal(r, ['اسم العامل', 'الاسم', 'اسم']);
                     const mobile = getVal(r, ['رقم الهاتف', 'الهاتف', 'الموبايل', 'رقم الموبايل', 'موبيل']);
-                    const code = getVal(r, ['كود العامل', 'الكود']);
                     const natId = getVal(r, ['الرقم القومي', 'القومي']);
                     const jobTitle = getVal(r, ['المسمى الوظيفي', 'المسمى', 'الوظيفة']);
                     const facInput = getVal(r, ['كود المصنع', 'اسم المصنع', 'المصنع']);
@@ -4130,11 +4137,6 @@
                     if (!name) errors.push('اسم العامل مطلوب');
                     if (!mobile) errors.push('رقم الهاتف مطلوب');
                     if (!jobTitle) errors.push('المسمى الوظيفي إجباري');
-
-                    // Check duplicate code
-                    if (code && existingWorkers.some(w => String(w.code).toLowerCase() === code.toLowerCase())) {
-                        errors.push(`كود العامل (${code}) مكرر ومسجل مسبقاً`);
-                    }
 
                     // Resolve factory
                     let facId = null;
@@ -4172,8 +4174,7 @@
 
                     const record = {
                         rowNum,
-                        code: code || `WRK-AUTO`,
-                        isAutoCode: !code,
+                        code: '',
                         name, mobile, nationalId: natId,
                         jobTitle, factoryId: facId, facNameDisplay,
                         buildingId: bId, bNameDisplay, apartment,
@@ -4314,7 +4315,7 @@
 
                     return '<tr data-rownum="' + r.rowNum + '" style="' + (isErr ? 'background:rgba(239,68,68,0.06);' : '') + '">' +
                         '<td style="font-weight:bold;white-space:nowrap;">#' + r.rowNum + '</td>' +
-                        '<td><input data-field="code" style="width:90px;padding:3px 5px;font-size:0.8rem;" value="' + (r.code || '') + '"></td>' +
+                        '<td><span class="badge" style="font-size:0.78rem;">تلقائي</span></td>' +
                         '<td><input data-field="name" style="width:130px;padding:3px 5px;font-size:0.8rem;' + (!r.name ? 'border-color:var(--danger);' : '') + '" value="' + (r.name || '') + '"></td>' +
                         '<td><input data-field="mobile" style="width:110px;padding:3px 5px;font-size:0.8rem;' + (!r.mobile ? 'border-color:var(--danger);' : '') + '" value="' + (r.mobile || '') + '"></td>' +
                         '<td><input data-field="jobtitle" style="width:110px;padding:3px 5px;font-size:0.8rem;' + (!r.jobTitle ? 'border-color:var(--danger);' : '') + '" value="' + (r.jobTitle || '') + '"></td>' +
@@ -4453,12 +4454,12 @@
                 // حساب أعلى ID موجود مرة واحدة فقط لتفادي تكرار الـ IDs
                 let maxId = workers.length ? Math.max(...workers.map(w => Number(w.id) || 0)) : 0;
                 const newWorkers = [];
+                const codesThisRun = [];
                 validRows.forEach(r => {
                     maxId++;
-                    const finalCode = r.isAutoCode ? ('WRK-' + maxId) : r.code;
                     const newW = {
                         id: maxId,
-                        code: finalCode,
+                        code: nextWorkerCode(codesThisRun),
                         name: r.name,
                         mobile: r.mobile,
                         nationalId: r.nationalId || '',
@@ -4472,6 +4473,7 @@
                     };
                     workers.push(newW);
                     newWorkers.push(newW);
+                    codesThisRun.push(newW.code);
                 });
                 DB.set('Workers', workers);
                 logAudit('Workers', 'IMPORT_EXCEL', validRows.length, null, { importedIds: newWorkers.map(w => w.id) }, 'استيراد ' + validRows.length + ' عامل من ملف إكسيل');
@@ -4561,7 +4563,7 @@
 
                 let record = { rowNum, errors: [] };
                 if (type === 'workers') {
-                    record.code     = getField('code');
+                    record.code     = '';
                     record.name     = getField('name');
                     record.mobile   = getField('mobile');
                     record.nationalId = getField('natid');
@@ -4569,7 +4571,6 @@
                     record.startDate = getField('startdate') || todayLocal();
                     record.status   = getField('status') || 'Active';
                     record.notes    = getField('notes');
-                    record.isAutoCode = !record.code;
 
                     // المصنع
                     const facInput = getField('factory');
@@ -4595,13 +4596,6 @@
                     if (!record.name) record.errors.push({ col: 'اسم العامل', val: record.name, type: 'فارغ', reason: 'اسم العامل مطلوب' });
                     if (!record.mobile) record.errors.push({ col: 'رقم الهاتف', val: record.mobile, type: 'فارغ', reason: 'رقم الهاتف مطلوب' });
                     if (!record.jobTitle) record.errors.push({ col: 'المسمى الوظيفي', val: record.jobTitle, type: 'فارغ', reason: 'المسمى الوظيفي إجباري' });
-                    if (record.code) {
-                        if (existingWorkers.some(w => String(w.code).toLowerCase() === record.code.toLowerCase()))
-                            record.errors.push({ col: 'كود العامل', val: record.code, type: 'مكرر', reason: 'الكود موجود مسبقاً في النظام' });
-                        if (codesSeenInFile[record.code.toLowerCase()])
-                            record.errors.push({ col: 'كود العامل', val: record.code, type: 'مكرر', reason: 'الكود مكرر داخل الملف نفسه' });
-                        codesSeenInFile[record.code.toLowerCase()] = true;
-                    }
                     if (record.nationalId && record.nationalId.length > 0 && record.nationalId.length !== 14)
                         record.errors.push({ col: 'الرقم القومي', val: record.nationalId, type: 'خطأ في التنسيق', reason: 'يجب أن يكون 14 رقماً بالضبط' });
                     const validStatuses = ['Active', 'Left', 'Terminated'];
@@ -7599,52 +7593,135 @@
             aptSelect.innerHTML = html;
         }
 
-function openWorkerAddModal(preFacId = null) {
+function nextWorkerCode(reserved) {
+            // الكود بيتولّد من كل العمال المسجلين في النظام (بما فيهم المستقيلين والمنتهية خدمتهم)
+            // وبيتخطى أي كود مستخدم بالفعل، فمستحيل يتكرر على عامل تاني
+            const used = {};
+            DB.get('Workers').forEach(w => {
+                const c = String(w.code || '').trim().toUpperCase();
+                if (c) used[c] = true;
+            });
+            (reserved || []).forEach(c => {
+                const u = String(c || '').trim().toUpperCase();
+                if (u) used[u] = true;
+            });
+            let max = 0;
+            Object.keys(used).forEach(c => {
+                const m = /^WRK-(\d+)$/.exec(c);
+                if (m) max = Math.max(max, Number(m[1]));
+            });
+            let n = max + 1;
+            while (used['WRK-' + n]) n++;
+            return 'WRK-' + n;
+        }
+        function wfClearErrors() {
+            document.querySelectorAll('#modal-overlay .wr-err-msg').forEach(e => { e.textContent = ''; });
+            document.querySelectorAll('#modal-overlay .wr-bad').forEach(e => e.classList.remove('wr-bad'));
+        }
+        function wfShowErrors(list) {
+            let first = null;
+            list.forEach(item => {
+                const el = document.getElementById(item[0]);
+                if (!el) return;
+                el.classList.add('wr-bad');
+                const msg = document.getElementById('err-' + item[0]);
+                if (msg) msg.textContent = item[1];
+                if (!first) first = el;
+            });
+            if (first) first.focus();
+        }
+        function wfFld(id, label, control) {
+            return `<div class="wr-def"><label class="wr-def-k" for="${id}">${label}</label><div class="wr-def-in">${control}<span class="wr-err-msg" id="err-${id}"></span></div></div>`;
+        }
+        function wfRo(label, value, hint) {
+            return `<div class="wr-def"><span class="wr-def-k">${label}</span><div class="wr-def-in"><span class="wr-def-v wr-ro">${wrEsc(value)}</span>${hint ? `<span class="wr-note-sm">${hint}</span>` : ''}</div></div>`;
+        }
+        function wfIn(id, opts) {
+            const o = opts || {};
+            return `<input id="${id}" type="${o.type || 'text'}" class="wr-in"${o.value !== undefined ? ` value="${wrEsc(o.value)}"` : ''}${o.ph ? ` placeholder="${wrEsc(o.ph)}"` : ''}>`;
+        }
+        function wfSel(id, options, selected, onchange) {
+            return `<select id="${id}" class="wr-in"${onchange ? ` onchange="${onchange}"` : ''}>` +
+                options.map(o => `<option value="${wrEsc(o.v)}" ${String(o.v) === String(selected) ? 'selected' : ''}>${wrEsc(o.t)}</option>`).join('') + '</select>';
+        }
+        function openWorkerAddModal(preFacId = null) {
             const factories = DB.get('Factories').filter(f => f.status === 'Active');
             const housing = DB.get('Housing');
+            const code = nextWorkerCode();
+            const facOpts = factories.map(f => ({ v: f.id, t: f.name }));
+            const bOpts = [{ v: '', t: 'بدون سكن (خارجي)' }].concat(housing.map(h => ({ v: h.id, t: ('عمارة ' + (h.number || '') + (h.name ? ' - ' + h.name : '')).trim() })));
+
+            const identity = '<div class="wr-defs">' +
+                wfRo('كود العامل', code, 'يتولّد تلقائياً ولا يمكن تعديله') +
+                wfFld('w-name', 'اسم العامل', wfIn('w-name', { ph: 'الاسم ثلاثي أو رباعي' })) +
+                wfFld('w-phone', 'رقم الهاتف', wfIn('w-phone', { ph: '01xxxxxxxxx' })) +
+                wfFld('w-natid', 'الرقم القومي', wfIn('w-natid', { ph: '14 رقماً' })) +
+                '</div>';
+
+            const work = '<div class="wr-defs">' +
+                wfFld('w-jobtitle', 'المسمى الوظيفي', wfIn('w-jobtitle', { ph: 'مثال: عامل إنتاج' })) +
+                wfFld('w-fac', 'المصنع التابع له', wfSel('w-fac', facOpts, preFacId || (facOpts[0] ? facOpts[0].v : ''), '')) +
+                wfFld('w-start', 'تاريخ التعيين', wfIn('w-start', { type: 'date', value: todayLocal() })) +
+                wfRo('الحالة', 'على قوته', '') +
+                '</div>';
+
+            const home = '<div class="wr-defs">' +
+                wfFld('w-building', 'عمارة السكن', wfSel('w-building', bOpts, '', 'updateWorkerApartmentsDropdown()')) +
+                wfFld('w-apartment', 'رقم الشقة', wfSel('w-apartment', [{ v: '', t: 'اختر العمارة أولاً' }], '', '')) +
+                '</div>';
+
+            const notes = '<textarea id="w-notes" class="wr-in wr-ta" rows="3" placeholder="لا توجد ملاحظات"></textarea>';
+
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة عامل جديد</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-                <div class="form-row">
-                    <div class="form-group"><label>كود العامل *</label><input type="text" id="w-code" value="WRK-${DB.nextId('Workers')}"></div>
-                    <div class="form-group"><label>اسم العامل *</label><input type="text" id="w-name" placeholder="الاسم ثلاثي أو رباعي"></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group"><label>رقم الهاتف *</label><input type="text" id="w-phone"></div>
-                    <div class="form-group"><label>الرقم القومي</label><input type="text" id="w-natid"></div>
-                </div>
-                <div class="form-row">
-                    
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>المصنع التابع له *</label>
-                        <select id="w-fac">${factories.map(f => `<option value="${f.id}" ${preFacId&&Number(preFacId)===Number(f.id)?'selected':''}>${f.name}</option>`).join('')}</select>
-                    </div>
-                    <div class="form-group"><label>تاريخ التعيين *</label><input type="date" id="w-start" value="${todayLocal()}"></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>🏠 عمارة السكن (اختياري)</label>
-                        <select id="w-building" onchange="updateWorkerApartmentsDropdown()">
-                            <option value="">-- بدون سكن (خارجي) --</option>
-                            ${housing.map(h => `<option value="${h.id}">عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>🚪 رقم الشقة بالسكن</label>
-                        <select id="w-apartment">
-                            <option value="">-- اختر العمارة أولاً --</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group"><label>ملاحظات</label><textarea id="w-notes" rows="2"></textarea></div>
-                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <section class="wr-sec"><h2 class="wr-sec-title">بيانات العامل</h2><div class="wr-panel">${identity}</div></section>
+                <section class="wr-sec"><h2 class="wr-sec-title">العمل</h2><div class="wr-panel">${work}</div></section>
+                <section class="wr-sec"><h2 class="wr-sec-title">السكن</h2><div class="wr-panel">${home}</div></section>
+                <section class="wr-sec" style="margin-bottom:0;"><h2 class="wr-sec-title">ملاحظات</h2><div class="wr-panel">${notes}</div></section>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
-                    <button class="btn btn-primary" onclick="saveWorkerData(null, ${preFacId})">💾 حفظ العامل</button>
+                    <button class="btn btn-primary" onclick="saveNewWorker(${preFacId ? Number(preFacId) : 'null'})">${WR_ICON.save}حفظ العامل</button>
                 </div>
-            `);
+            `, true);
             updateWorkerApartmentsDropdown();
+        }
+        function saveNewWorker(returnFacId = null) {
+            const g = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+            const name = g('w-name'), phone = g('w-phone'), natId = g('w-natid'), job = g('w-jobtitle');
+            const facId = Number(g('w-fac')) || null;
+            const start = g('w-start');
+            const errs = [];
+            if (!name) errs.push(['w-name', 'اكتب اسم العامل']);
+            if (!phone) errs.push(['w-phone', 'اكتب رقم الهاتف']);
+            if (!job) errs.push(['w-jobtitle', 'اكتب المسمى الوظيفي']);
+            if (!facId) errs.push(['w-fac', 'اختر المصنع']);
+            if (!start) errs.push(['w-start', 'اكتب تاريخ التعيين']);
+            if (natId && natId.length !== 14) errs.push(['w-natid', 'الرقم القومي 14 رقماً']);
+            wfClearErrors();
+            if (errs.length) { wfShowErrors(errs); return; }
+
+            const workers = DB.get('Workers');
+            const w = {
+                id: DB.nextId('Workers'),
+                code: nextWorkerCode(),
+                name: name,
+                mobile: phone,
+                nationalId: natId,
+                jobTitle: job,
+                factoryId: facId,
+                buildingId: g('w-building'),
+                apartment: g('w-apartment'),
+                startDate: start,
+                status: 'Active',
+                notes: g('w-notes')
+            };
+            workers.push(w);
+            DB.set('Workers', workers);
+            logAudit('Workers', 'ADD_WORKER', w.id, null, w, 'إضافة عامل جديد');
+            closeModal();
+            if (returnFacId) navigate('factories', { selectedFactoryId: returnFacId });
+            else navigate('workers');
+            alert('تم إضافة العامل «' + w.name + '» بكود ' + w.code + '.');
         }
 
                 // ==========================================
@@ -7707,7 +7784,7 @@ function openWorkerAddModal(preFacId = null) {
         function wrVal(id) { const el = document.getElementById(id); return el ? String(el.value).trim() : ''; }
         function wrOperator() { return (document.getElementById('current-user-display') || {}).textContent || DB.getCurrentUsername() || 'System'; }
         function wrModelString() {
-            return [wrVal('wr-f-code'), wrVal('wr-f-name'), wrVal('wr-f-phone'), wrVal('wr-f-natid'), wrVal('wr-f-job'),
+            return [wrVal('wr-f-name'), wrVal('wr-f-phone'), wrVal('wr-f-natid'), wrVal('wr-f-job'),
                 wrVal('wr-f-fac'), wrVal('wr-f-status'), wrVal('wr-f-start'), wrVal('wr-f-exit'),
                 wrVal('wr-f-building'), wrVal('wr-f-apartment'), wrVal('wr-f-notes')].join('\u0001');
         }
@@ -7846,7 +7923,7 @@ function openWorkerAddModal(preFacId = null) {
             const statusOpts = [{ v: 'Active', t: 'على قوته' }, { v: 'Left', t: 'مستقيل' }, { v: 'Terminated', t: 'منتهي الخدمة' }];
 
             const mainInner = '<div class="wr-defs">' +
-                wrFld('wr-f-code', 'كود العامل', wrIn('wr-f-code', w.code)) +
+                '<div class="wr-def"><span class="wr-def-k">كود العامل</span><div class="wr-def-in"><span class="wr-def-v wr-ro">' + wrEsc(w.code) + '</span></div></div>' +
                 wrFld('wr-f-fac', 'المصنع', wrSel('wr-f-fac', facOpts, w.factoryId)) +
                 wrFld('wr-f-natid', 'الرقم القومي', wrIn('wr-f-natid', w.nationalId || '')) +
                 wrFld('wr-f-job', 'المسمى الوظيفي', wrIn('wr-f-job', w.jobTitle || '')) +
@@ -7928,15 +8005,11 @@ function openWorkerAddModal(preFacId = null) {
             const workers = DB.get('Workers');
             const idx = workers.findIndex(x => Number(x.id) === Number(wid));
             if (idx === -1) return;
-            const code = wrVal('wr-f-code'), name = wrVal('wr-f-name'), phone = wrVal('wr-f-phone'), job = wrVal('wr-f-job');
+            const name = wrVal('wr-f-name'), phone = wrVal('wr-f-phone'), job = wrVal('wr-f-job');
             const fieldErrs = [];
-            if (!code) fieldErrs.push(['wr-f-code', 'اكتب كود العامل']);
             if (!name) fieldErrs.push(['wr-f-name', 'اكتب اسم العامل']);
             if (!phone) fieldErrs.push(['wr-f-phone', 'اكتب رقم الموبايل']);
             if (!job) fieldErrs.push(['wr-f-job', 'اكتب المسمى الوظيفي']);
-            if (code && workers.some(x => String(x.code).toLowerCase() === code.toLowerCase() && Number(x.id) !== Number(wid))) {
-                fieldErrs.push(['wr-f-code', 'هذا الكود مستخدم لعامل آخر']);
-            }
             wrClearFieldErrors();
             if (fieldErrs.length) { wrShowFieldErrors(fieldErrs); return; }
 
@@ -7944,7 +8017,6 @@ function openWorkerAddModal(preFacId = null) {
             const newStatus = wrVal('wr-f-status') || 'Active';
             const buildingId = wrVal('wr-f-building');
             const apartment = wrVal('wr-f-apartment');
-            workers[idx].code = code;
             workers[idx].name = name;
             workers[idx].mobile = phone;
             workers[idx].nationalId = wrVal('wr-f-natid');
@@ -8003,7 +8075,7 @@ function openWorkerAddModal(preFacId = null) {
             return `
                 ${worker.prevHousingText ? `<div class="alert alert-warning" style="margin-bottom:12px; font-size:0.9rem;">🏚️ <strong>السكن السابق قبل الاستقالة/ترك العمل:</strong> ${worker.prevHousingText}</div>` : ''}
                 <div class="form-row">
-                    <div class="form-group"><label>كود العامل *</label><input type="text" id="w-code" value="${worker.code}"></div>
+                    <div class="form-group"><label>كود العامل</label><input type="text" id="w-code" value="${worker.code}" readonly tabindex="-1" style="background:var(--bg); color:var(--text-secondary); font-weight:700; cursor:not-allowed;"></div>
                     <div class="form-group"><label>اسم العامل بالكامل *</label><input type="text" id="w-name" value="${worker.name}"></div>
                 </div>
                 <div class="form-row">
@@ -8011,7 +8083,7 @@ function openWorkerAddModal(preFacId = null) {
                     <div class="form-group"><label>الرقم القومي</label><input type="text" id="w-natid" value="${worker.nationalId || ''}"></div>
 </div>
                 <div class="form-row">
-                    <div class="form-group"><label>المسمى الوظيفي *</label><input type="text" id="w-jobtitle" placeholder="مثال: عامل إنتاج، ميكانيكي، حارس أمن..."></div>
+                    <div class="form-group"><label>المسمى الوظيفي *</label><input type="text" id="w-jobtitle" value="${worker.jobTitle || ''}" placeholder="مثال: عامل إنتاج، ميكانيكي، حارس أمن..."></div>
                     <div class="form-group">
                         <label>المصنع التابع له *</label>
                         <select id="w-fac">${factories.map(f => `<option value="${f.id}" ${Number(f.id)===Number(worker.factoryId)?'selected':''}>${f.name}</option>`).join('')}</select>
@@ -8074,7 +8146,6 @@ function openWorkerAddModal(preFacId = null) {
         }
 
         function saveWorkerData(workerId, returnFacId = null) {
-            const code = document.getElementById('w-code').value.trim();
             const name = document.getElementById('w-name').value.trim();
             const phone = document.getElementById('w-phone').value.trim();
             const natId = document.getElementById('w-natid').value.trim();
@@ -8084,16 +8155,14 @@ function openWorkerAddModal(preFacId = null) {
             const notes = document.getElementById('w-notes').value.trim();
 const jobTitle = document.getElementById('w-jobtitle').value.trim();
 
-            if (!code || !name || !phone || !jobTitle) { alert('يرجى كتابة كود العامل واسمه ورقم هاتفه والمسمى الوظيفي'); return; }
+            if (!name || !phone || !jobTitle) { alert('يرجى كتابة اسم العامل ورقم هاتفه والمسمى الوظيفي'); return; }
 
             const workers = DB.get('Workers');
-            const duplicate = workers.find(w => w.code.toLowerCase() === code.toLowerCase() && Number(w.id) !== Number(workerId));
-            if (duplicate) { alert('كود العامل مكرر، يرجى اختيار كود فريد'); return; }
 
             if (!workerId) {
                 const newW = {
                     id: DB.nextId('Workers'),
-                    code: code, name: name, mobile: phone, nationalId: natId,
+                    code: nextWorkerCode(), name: name, mobile: phone, nationalId: natId,
                     factoryId: facId, buildingId: buildingId, apartment: apartment,
                     startDate: document.getElementById('w-start').value,
                     jobTitle: jobTitle,
