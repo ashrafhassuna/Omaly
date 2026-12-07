@@ -695,7 +695,6 @@
         .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
         .badge-warning { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
         .badge-primary { background: rgba(var(--primary-rgb), 0.18); color: var(--primary-text); }
-        .badge-plain { background: transparent; color: var(--text); }
 
         .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; font-weight: bold; }
         .alert-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid var(--danger); }
@@ -3931,6 +3930,7 @@
                 const unsettled = getWorkerTotalUnsettled(w.id);
                 const custodySummary = getWorkerCustodySummaryString(w.id);
                 const facName = fac ? fac.name : '-';
+                const statusBadge = w.status === 'Active' ? 'badge-success' : 'badge-danger';
                 const statusLabel = w.status === 'Active' ? 'على قوته' : 'مستقيل';
                 
                 // Housing string
@@ -3950,7 +3950,7 @@
                         <td data-label="الاسم"><strong>${w.name}</strong></td>
                         <td data-label="المسمى الوظيفي">${w.jobTitle || '-'}</td>
                         <td data-label="المصنع">${facName}</td>
-                        <td data-label="الحالة"><span class="badge badge-plain">${statusLabel}</span></td>
+                        <td data-label="الحالة"><span class="badge ${statusBadge}">${statusLabel}</span></td>
                         <td class="no-print"><button type="button" class="btn btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="openWorkerRecord(${w.id})">${WR_ICON.eye}عرض</button></td>
                     </tr>
                 `;
