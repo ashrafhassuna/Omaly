@@ -8101,7 +8101,7 @@ function openWorkerAddModal(preFacId = null) {
             return `<span class="wr-sec-sum">
                     <span>الأصناف <b>${d.totals.items}</b></span>
                     <span>المصروف <b>${d.totals.issued}</b></span>
-                    <span>المسلَّم <b>${d.totals.returned}</b></span>
+                    <span>المرتجع <b>${d.totals.returned}</b></span>
                     <span>المتبقي <b class="${d.totals.open > 0 ? 'is-open' : ''}">${d.totals.open}</b></span>
                 </span>`;
         }
@@ -8119,13 +8119,13 @@ function openWorkerAddModal(preFacId = null) {
                 return `<tr>
                     <td class="wr-cust-name" data-label="الصنف"><span>${wrEsc(r.name)} <span class="wr-unit">${wrEsc(r.unit)}</span></span></td>
                     <td data-label="المصروف">${r.issued}</td>
-                    <td data-label="المسلَّم">${r.returned}</td>
+                    <td data-label="المرتجع">${r.returned}</td>
                     <td data-label="المتبقي عليه" class="wr-open${settled ? '' : ' is-open'}">${r.open}</td>
                     <td data-label="الحالة">${badge}${otherNote}</td>
                 </tr>`;
             }).join('');
             return `<table class="wr-cust wr-cust-ro"><thead><tr>
-                    <th>الصنف</th><th>المصروف</th><th>المسلَّم</th><th>المتبقي عليه</th><th>الحالة</th>
+                    <th>الصنف</th><th>المصروف</th><th>المرتجع</th><th>المتبقي عليه</th><th>الحالة</th>
                 </tr></thead><tbody>${body}</tbody></table>`;
         }
         function renderWorkerRecord() {
