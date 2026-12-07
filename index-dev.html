@@ -139,6 +139,30 @@
         .wr-cust td { padding: 13px 8px; border-bottom: 1px solid var(--border); font-size: 0.98rem; }
         .wr-cust tr:last-child td { border-bottom: none; }
         .wr-sub-title { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); padding: 16px 0 2px; }
+        .wr-name-in { font-size: 1.5rem; font-weight: 700; font-family: inherit; color: var(--primary-text); background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 2px 8px; margin-inline-start: -8px; min-width: 0; max-width: 100%; }
+        .wr-name-in:hover { border-color: var(--border); }
+        .wr-name-in:focus { outline: none; border-color: var(--secondary-text); background: var(--surface); }
+        .wr-in { width: 100%; font-family: inherit; font-size: 0.98rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-weight: 600; }
+        .wr-in:focus { outline: none; border-color: var(--secondary-text); }
+        .wr-def-in { flex: 1 1 auto; min-width: 0; }
+        .wr-ta { font-weight: 500; line-height: 1.8; resize: vertical; }
+        .wr-bad { border-color: var(--danger) !important; }
+        .wr-err-msg { display: block; color: var(--danger); font-size: 0.8rem; margin-top: 4px; }
+        .wr-err-msg:empty { display: none; }
+        .wr-saved { color: var(--secondary-text); font-size: 0.85rem; font-weight: 700; align-self: center; }
+        .wr-cust-top { display: flex; gap: 22px; padding: 14px 0 6px; color: var(--text-secondary); font-size: 0.92rem; }
+        .wr-cust-top b { color: var(--text); }
+        .wr-cust-edit td { padding: 8px 8px; }
+        .wr-cust-edit .wr-cust-q { width: 96px; }
+        .wr-cust-edit .wr-cust-unit { width: 90px; color: var(--text-secondary); font-size: 0.9rem; }
+        .wr-cust-edit .wr-cust-x { width: 44px; text-align: end; }
+        .wr-cust-edit .wr-qty { text-align: center; padding: 6px 8px; }
+        .wr-del { background: transparent; border: 1px solid var(--border); border-radius: 7px; padding: 6px; display: inline-flex; color: var(--danger); cursor: pointer; }
+        .wr-del:hover { border-color: var(--danger); }
+        .wr-add-row { display: flex; gap: 8px; align-items: center; padding: 14px 0 6px; flex-wrap: wrap; }
+        .wr-add-row select { flex: 1 1 220px; max-width: 360px; }
+        .wr-add-row input { width: 96px; text-align: center; }
+        .wr-cust-err { color: var(--danger); font-size: 0.85rem; padding: 4px 0 10px; line-height: 1.7; }
         @media (max-width: 900px) { .wr-defs { grid-template-columns: 1fr; column-gap: 0; } }
         @media (max-width: 640px) {
             .wr-top { position: static; }
@@ -147,12 +171,16 @@
             .wr-id { order: 1; flex: 1 1 100%; }
             .wr-name { font-size: 1.28rem; margin-top: 4px; }
             .wr-actions { order: 2; margin: 12px 0 0; width: 100%; padding-top: 0; }
-            .wr-actions .btn { flex: 1 1 auto; justify-content: center; }
+            .wr-actions { gap: 8px; }
+            .wr-actions .btn { flex: 0 0 auto; justify-content: center; }
             .wr-body { padding: 16px 14px 90px; }
             .wr-sec { margin-bottom: 20px; }
             .wr-sec-title { font-size: 0.95rem; }
             .wr-panel { padding: 2px 16px 8px; }
             .wr-def { padding: 13px 0; }
+            .wr-name-in { font-size: 1.28rem; margin-top: 4px; }
+            .wr-cust-edit .wr-cust-q { width: 76px; }
+            .wr-add-row select { flex: 1 1 100%; }
             /* جدول العمال على الموبايل: كل عامل في بطاقة صغيرة */
             #workers-table, #fac-workers-table, #workers-table tbody, #fac-workers-table tbody,
             #workers-table tr, #fac-workers-table tr, #workers-table td, #fac-workers-table td { display: block; width: 100%; }
@@ -7635,7 +7663,7 @@
             { n: 5, date: '6 ديسمبر', title: 'لوحة التحكم بسبع كروت وشكل موحد للشاشات', details: 'لوحة التحكم سبع كروت متساوية بأيقونة لكل كرت، وكل الشاشات بعرض كامل وأقسام بعناوين.' },
             { n: 6, date: '6 ديسمبر', title: 'كل الرموز أيقونات مرسومة', details: 'كل الإيموجي صارت أيقونات مرسومة، والشعار التالف يظهر بدله الشعار الافتراضي، والشريط العلوي للرئيسية فقط.' },
             { n: 7, date: '7 ديسمبر', title: 'زر EN والوضع الليلي في الشريط العلوي', details: 'زر اللغة والوضع الليلي رجعا إلى الشريط العلوي في لوحة التحكم، وتحت القائمة بقي تسجيل الخروج فقط.' },
-            { n: 9, date: '7 ديسمبر', title: 'جدول العمال المختصر وسجل العامل الكامل', details: 'جدول العمال في شاشة العمال وفي صفحة المصنع فيه الاسم والمسمى الوظيفي والمصنع والحالة وزر «عرض» فقط. «عرض» يفتح سجل العامل كاملاً في شاشة كبيرة: البيانات الأساسية والسكن والعهد، وفيه أزرار التعديل وتفاصيل العهد والإنهاء. التعديل يتم داخل نفس الشاشة. تقرير الطباعة يفضل بالبيانات الكاملة.' },
+            { n: 9, date: '7 ديسمبر', title: 'جدول العمال المختصر وسجل العامل الكامل', details: 'جدول العمال في شاشة العمال وفي صفحة المصنع فيه الاسم والمسمى الوظيفي والمصنع والحالة وزر «عرض» فقط. «عرض» يفتح سجل العامل كاملاً في شاشة واحدة قابلة للتعديل مباشرة: البيانات الأساسية والسكن والعهد والملاحظات، والعهد يُضاف ويُعدَّل ويُحذف من داخل الشاشة نفسها بدون أي نوافذ منفصلة. زر «حفظ التعديلات» يظهر فقط عند وجود تغيير، والخروج بتعديلات غير محفوظة يسأل قبل التجاهل. تقرير الطباعة يفضل بالبيانات الكاملة.' },
             { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' }
         ];
         function renderUpdatesTabHtml() {
@@ -7925,13 +7953,13 @@ function openWorkerAddModal(preFacId = null) {
         // سجل العامل: شاشة كاملة تُفتح من زر «عرض»
         // ==========================================
         let _workerRecordId = null;
-        let _workerRecordMode = 'view';
         const WR_ICON = {
             eye: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
             back: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
             edit: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
             box: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
             door: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+            trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>',
             save: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
         };
         function wrEsc(v) {
@@ -7957,7 +7985,6 @@ function openWorkerAddModal(preFacId = null) {
         }
         function openWorkerRecord(workerId) {
             _workerRecordId = Number(workerId);
-            _workerRecordMode = 'view';
             let ov = document.getElementById('worker-record');
             if (!ov) {
                 ov = document.createElement('div');
@@ -7975,28 +8002,145 @@ function openWorkerAddModal(preFacId = null) {
             if (ov) ov.style.display = 'none';
             document.body.style.overflow = '';
             _workerRecordId = null;
-            _workerRecordMode = 'view';
         }
-        function wrCustodySection(w) {
-            const items = DB.get('CustodyItems');
-            const custody = getWorkerCustody(w.id);
-            const held = Object.keys(custody).filter(id => custody[id].total > 0);
-            const unsettled = held.reduce((n, id) => n + Math.max(0, custody[id].total), 0);
-            let inner = '<div class="wr-defs">' +
-                wrDef('القطع المعلقة', unsettled > 0 ? `${unsettled} قطعة` : 'خالص') +
-                wrDef('الأصناف في العهدة', held.length ? held.length : 'لا يوجد') +
-                '</div>';
-            if (held.length) {
-                inner += '<div class="wr-sub-title">تفاصيل العهد الحالية</div><table class="wr-cust"><thead><tr><th>الصنف</th><th>الكمية</th><th>الحالة</th></tr></thead><tbody>';
-                held.forEach(id => {
-                    const itm = items.find(i => Number(i.id) === Number(id)) || { name: 'صنف #' + id, unit: 'قطعة' };
-                    inner += `<tr><td>${wrEsc(itm.name)}</td><td>${custody[id].total} ${wrEsc(itm.unit || 'قطعة')}</td><td>معلقة مع العامل</td></tr>`;
-                });
-                inner += '</tbody></table>';
+        // ===== سجل العامل: شاشة واحدة قابلة للتعديل مباشرة =====
+        let _wrBase = null;
+        function wrVal(id) { const el = document.getElementById(id); return el ? String(el.value).trim() : ''; }
+        function wrOperator() { return (document.getElementById('current-user-display') || {}).textContent || DB.getCurrentUsername() || 'System'; }
+        function wrCustodyRowsModel() {
+            const rows = [];
+            document.querySelectorAll('#wr-cust-body tr[data-item-id]').forEach(tr => {
+                const q = tr.querySelector('.wr-qty');
+                rows.push(Number(tr.getAttribute('data-item-id')) + ':' + (q ? Number(q.value || 0) : 0));
+            });
+            return rows.sort().join('|');
+        }
+        function wrModelString() {
+            return [wrVal('wr-f-code'), wrVal('wr-f-name'), wrVal('wr-f-phone'), wrVal('wr-f-natid'), wrVal('wr-f-job'),
+                wrVal('wr-f-fac'), wrVal('wr-f-status'), wrVal('wr-f-start'), wrVal('wr-f-exit'),
+                wrVal('wr-f-building'), wrVal('wr-f-apartment'), wrVal('wr-f-notes'), wrCustodyRowsModel()].join('\u0001');
+        }
+        function wrMarkBase() { _wrBase = wrModelString(); wrRefreshSave(); }
+        function wrIsDirty() { return _wrBase !== null && wrModelString() !== _wrBase; }
+        function wrRefreshSave() {
+            const btn = document.getElementById('wr-save-btn');
+            if (btn) btn.style.display = wrIsDirty() ? 'inline-flex' : 'none';
+        }
+        function wrBadgeFor(status) {
+            const active = status === 'Active';
+            return { cls: active ? 'badge-success' : 'badge-danger', label: active ? 'على قوته' : 'مستقيل' };
+        }
+        function wrOnFieldChange() { wrRefreshSave(); wrRefreshCustodyTotals(); }
+        function wrSizeName() {
+            const el = document.getElementById('wr-f-name');
+            if (!el) return;
+            const n = String(el.value || '').length + 2;
+            el.style.width = Math.max(6, Math.min(26, n)) + 'ch';
+        }
+        function wrOnNameInput() { wrSizeName(); wrOnFieldChange(); }
+        function wrOnStatusChange() {
+            const s = document.getElementById('wr-f-status');
+            const b = document.getElementById('wr-badge');
+            if (s && b) { const st = wrBadgeFor(s.value); b.className = 'badge ' + st.cls; b.textContent = st.label; }
+            wrRefreshSave();
+        }
+        function wrSyncApartments(selected) {
+            const bSel = document.getElementById('wr-f-building');
+            const aSel = document.getElementById('wr-f-apartment');
+            if (!bSel || !aSel) return;
+            const bId = Number(bSel.value);
+            if (!bId) { aSel.innerHTML = '<option value="">-- بدون شقة --</option>'; wrRefreshSave(); return; }
+            const building = DB.get('Housing').find(b => Number(b.id) === bId);
+            const apts = building ? (building.apartments || []) : [];
+            let html = '<option value="">-- بدون تحديد شقة --</option>';
+            let found = false;
+            apts.forEach(apt => {
+                const num = typeof apt === 'object' && apt !== null ? apt.number : apt;
+                const floor = typeof apt === 'object' && apt !== null && apt.floor ? ` (الدور ${apt.floor})` : '';
+                const isSel = selected && String(selected).trim() === String(num).trim();
+                if (isSel) found = true;
+                html += `<option value="${num}" ${isSel ? 'selected' : ''}>شقة ${num}${floor}</option>`;
+            });
+            if (selected && String(selected).trim() !== '' && !found) html += `<option value="${selected}" selected>شقة ${selected}</option>`;
+            aSel.innerHTML = html;
+            wrRefreshSave();
+        }
+        function wrCustodyItemName(id) {
+            const itm = DB.get('CustodyItems').find(i => Number(i.id) === Number(id));
+            return itm ? itm.name : ('صنف #' + id);
+        }
+        function wrCustodyRowHtml(itemId, qty) {
+            const itm = DB.get('CustodyItems').find(i => Number(i.id) === Number(itemId)) || { unit: 'قطعة' };
+            return `<tr data-item-id="${itemId}">
+                <td class="wr-cust-name">${wrEsc(itm.name || ('صنف #' + itemId))}</td>
+                <td class="wr-cust-q"><input type="number" class="wr-in wr-qty" min="0" step="1" value="${qty}" oninput="wrOnFieldChange()"></td>
+                <td class="wr-cust-unit">${wrEsc(itm.unit || 'قطعة')}</td>
+                <td class="wr-cust-x"><button type="button" class="wr-del" onclick="wrRemoveCustodyRow(this)" title="حذف الصنف" aria-label="حذف الصنف">${WR_ICON.trash}</button></td>
+            </tr>`;
+        }
+        function wrRemoveCustodyRow(btn) {
+            const tr = btn.closest('tr');
+            if (tr) tr.parentNode.removeChild(tr);
+            wrRefreshAddOptions();
+            wrRefreshCustodyTotals();
+            wrRefreshSave();
+        }
+        function wrAddCustodyRow() {
+            const sel = document.getElementById('wr-add-item');
+            const qtyEl = document.getElementById('wr-add-qty');
+            if (!sel || !sel.value) return;
+            const id = Number(sel.value);
+            const qty = Math.max(1, Number(qtyEl.value || 1));
+            const body = document.getElementById('wr-cust-body');
+            const existing = body.querySelector(`tr[data-item-id="${id}"]`);
+            if (existing) {
+                const q = existing.querySelector('.wr-qty');
+                q.value = Number(q.value || 0) + qty;
             } else {
-                inner += '<div class="wr-empty">لا توجد عهدة معلقة على هذا العامل.</div>';
+                body.insertAdjacentHTML('beforeend', wrCustodyRowHtml(id, qty));
             }
-            return { html: wrSection('custody', 'العهد', inner, unsettled || ''), unsettled: unsettled };
+            qtyEl.value = 1;
+            wrRefreshAddOptions();
+            wrRefreshCustodyTotals();
+            wrRefreshSave();
+        }
+        function wrRefreshAddOptions() {
+            const sel = document.getElementById('wr-add-item');
+            if (!sel) return;
+            const held = new Set([].slice.call(document.querySelectorAll('#wr-cust-body tr[data-item-id]')).map(tr => Number(tr.getAttribute('data-item-id'))));
+            const items = DB.get('CustodyItems').filter(i => !held.has(Number(i.id)));
+            sel.innerHTML = items.length
+                ? '<option value="">-- اختر صنفاً --</option>' + items.map(i => `<option value="${i.id}">${wrEsc(i.name)}</option>`).join('')
+                : '<option value="">كل الأصناف مضافة</option>';
+        }
+        function wrIn(id, value, opts) {
+            const o = opts || {};
+            const extra = o.attrs ? ' ' + o.attrs : '';
+            return `<input id="${id}" type="${o.type || 'text'}" class="wr-in" value="${wrEsc(value)}"${extra} oninput="wrOnFieldChange()">`;
+        }
+        function wrSel(id, options, selected, onchange) {
+            return `<select id="${id}" class="wr-in" onchange="${onchange || 'wrOnFieldChange()'}">` +
+                options.map(o => `<option value="${wrEsc(o.v)}" ${String(o.v) === String(selected) ? 'selected' : ''}>${wrEsc(o.t)}</option>`).join('') + '</select>';
+        }
+        function wrFld(id, label, control) {
+            return `<div class="wr-def"><label class="wr-def-k" for="${id}">${label}</label><div class="wr-def-in">${control}<span class="wr-err-msg" id="err-${id}"></span></div></div>`;
+        }
+        function wrRefreshCustodyTotals() {
+            let total = 0, count = 0;
+            document.querySelectorAll('#wr-cust-body tr[data-item-id]').forEach(tr => {
+                const q = tr.querySelector('.wr-qty');
+                const v = Math.max(0, Number(q && q.value ? q.value : 0) || 0);
+                if (v > 0) { total += v; count++; }
+            });
+            const t = document.getElementById('wr-cust-total');
+            const c = document.getElementById('wr-cust-count');
+            const em = document.getElementById('wr-cust-empty');
+            if (t) t.textContent = total;
+            if (c) c.textContent = count;
+            if (em) em.style.display = count ? 'none' : 'block';
+            const cnt = document.querySelector('#wr-sec-custody .wr-sec-title .cnt');
+            if (cnt) cnt.textContent = total || '';
+            if (cnt) cnt.style.display = total ? 'inline-block' : 'none';
         }
         function renderWorkerRecord() {
             const ov = document.getElementById('worker-record');
@@ -8006,95 +8150,277 @@ function openWorkerAddModal(preFacId = null) {
             const factories = DB.get('Factories');
             const housing = DB.get('Housing');
             const fac = factories.find(f => Number(f.id) === Number(w.factoryId));
+            const badge = wrBadgeFor(w.status);
             const active = w.status === 'Active';
-            const left = (w.status === 'Left' || w.status === 'Terminated');
-            const statusBadge = active ? 'badge-success' : 'badge-danger';
-            const statusLabel = active ? 'على قوته' : 'مستقيل';
-            const editing = _workerRecordMode === 'edit';
+            const custody = getWorkerCustody(w.id);
+            const heldIds = Object.keys(custody).filter(id => Math.max(0, custody[id].total) > 0);
+            const unsettled = heldIds.reduce((n, id) => n + Math.max(0, custody[id].total), 0);
 
-            const actions = editing
-                ? `<button type="button" class="btn btn-success" onclick="saveWorkerRecord(${w.id})">${WR_ICON.save}حفظ التعديلات</button>
-                   <button type="button" class="btn" onclick="cancelWorkerRecordEdit()">إلغاء</button>`
-                : `<button type="button" class="btn btn-primary" onclick="editWorkerRecord()">${WR_ICON.edit}تعديل</button>
-                   <button type="button" class="btn" onclick="openWorkerCustodyDetailsModal(${w.id})">${WR_ICON.box}تفاصيل العهد</button>
-                   ${active ? `<button type="button" class="btn btn-danger" onclick="openWorkerExitModal(${w.id})">${WR_ICON.door}إنهاء</button>` : ''}`;
-
-            const head = `
-                <div class="wr-top"><div class="wr-top-in">
-                    <button type="button" class="btn wr-back" onclick="${editing ? 'cancelWorkerRecordEdit()' : 'closeWorkerRecord()'}">${WR_ICON.back}رجوع</button>
-                    <div class="wr-id">
-                        <h1 class="wr-name">${wrEsc(w.name)}<span class="badge ${statusBadge}">${statusLabel}</span></h1>
-                        <div class="wr-meta">
-                            <span>${wrEsc(w.jobTitle || '')}</span>
-                            <span class="dot">•</span>
-                            <span>${fac ? wrEsc(fac.name) : '-'}</span>
-                            <span class="dot">•</span>
-                            <span>كود <b>${wrEsc(w.code)}</b></span>
-                        </div>
+            const head = `<div class="wr-top"><div class="wr-top-in">
+                <button type="button" class="btn wr-back" onclick="closeWorkerRecord()">${WR_ICON.back}رجوع</button>
+                <div class="wr-id">
+                    <div class="wr-name"><input id="wr-f-name" class="wr-name-in" value="${wrEsc(w.name)}" oninput="wrOnNameInput()" aria-label="اسم العامل"><span class="badge ${badge.cls}" id="wr-badge">${badge.label}</span></div>
+                    <span class="wr-err-msg" id="err-wr-f-name"></span>
+                    <div class="wr-meta">
+                        <span>${wrEsc(w.jobTitle || '')}</span><span class="dot">•</span>
+                        <span>${fac ? wrEsc(fac.name) : '-'}</span><span class="dot">•</span>
+                        <span>كود <b>${wrEsc(w.code)}</b></span>
                     </div>
-                    <div class="wr-actions">${actions}</div>
-                </div></div>`;
+                </div>
+                <div class="wr-actions">
+                    <button type="button" class="btn btn-success" id="wr-save-btn" style="display:none" onclick="wrSaveRecord()">${WR_ICON.save}حفظ التعديلات</button>
+                    <span class="wr-saved" id="wr-saved-note" style="display:none">تم الحفظ</span>
+                    ${active ? `<button type="button" class="btn btn-danger" onclick="openWorkerExitModal(${w.id})">${WR_ICON.door}إنهاء</button>` : ''}
+                </div>
+            </div></div>`;
 
-            if (editing) {
-                ov.innerHTML = head + `<div class="wr-body"><div class="wr-panel">${workerEditFieldsHtml(w, factories, housing)}</div></div>`;
-                return;
-            }
+            const facOpts = factories.map(f => ({ v: f.id, t: f.name }));
+            const bOpts = [{ v: '', t: 'بدون سكن (خارجي)' }].concat(housing.map(h => ({ v: h.id, t: ('عمارة ' + (h.number || '') + ' - ' + (h.name || '')).trim() })));
+            const statusOpts = [{ v: 'Active', t: 'على قوته' }, { v: 'Left', t: 'مستقيل' }, { v: 'Terminated', t: 'منتهي الخدمة' }];
 
-            const b = housing.find(h => Number(h.id) === Number(w.buildingId));
-            const buildingName = b ? (b.name || ('عمارة ' + (b.number || ''))) : '';
-            const housingInner = (buildingName || w.prevHousingText)
-                ? '<div class="wr-defs">' +
-                  wrDef('العمارة', wrEsc(buildingName)) +
-                  wrDef('رقم الشقة', wrEsc(w.apartment)) +
-                  wrDef('السكن السابق', w.prevHousingText ? wrEsc(w.prevHousingText) : '-') +
-                  '</div>'
-                : '<div class="wr-empty">لا يوجد سكن مسجل لهذا العامل.</div>';
-
-            const custodySec = wrCustodySection(w);
-
-            let mainInner = '<div class="wr-defs">' +
-                wrDef('كود العامل', wrEsc(w.code)) +
-                wrDef('الرقم القومي', wrEsc(w.nationalId)) +
-                wrDef('رقم الموبايل', wrEsc(w.mobile)) +
-                wrDef('المسمى الوظيفي', wrEsc(w.jobTitle)) +
-                wrDef('المصنع', fac ? wrEsc(fac.name) : '') +
-                wrDef('تاريخ التعيين', wrEsc(w.startDate)) +
-                (w.exitDate ? wrDef('تاريخ ترك العمل', wrEsc(w.exitDate)) : '') +
+            const mainInner = '<div class="wr-defs">' +
+                wrFld('wr-f-code', 'كود العامل', wrIn('wr-f-code', w.code)) +
+                wrFld('wr-f-phone', 'رقم الموبايل', wrIn('wr-f-phone', w.mobile)) +
+                wrFld('wr-f-natid', 'الرقم القومي', wrIn('wr-f-natid', w.nationalId || '')) +
+                wrFld('wr-f-job', 'المسمى الوظيفي', wrIn('wr-f-job', w.jobTitle || '')) +
+                wrFld('wr-f-fac', 'المصنع', wrSel('wr-f-fac', facOpts, w.factoryId)) +
+                wrFld('wr-f-status', 'الحالة', wrSel('wr-f-status', statusOpts, w.status, 'wrOnStatusChange()')) +
+                wrFld('wr-f-start', 'تاريخ التعيين', wrIn('wr-f-start', w.startDate || '', { type: 'date' })) +
+                wrFld('wr-f-exit', 'تاريخ ترك العمل', wrIn('wr-f-exit', w.exitDate || '', { type: 'date' })) +
                 '</div>';
-            if (left && custodySec.unsettled > 0) {
-                mainInner += '<div class="alert alert-danger" style="margin:16px 0 18px;">مستقيل بعهدة معلقة: ' + custodySec.unsettled + ' قطعة لم تُرد.</div>';
-            }
 
-            const notesInner = w.notes
-                ? `<div class="wr-note">${wrEsc(w.notes)}</div>`
-                : '<div class="wr-empty">لا توجد ملاحظات مسجلة.</div>';
+            const housingInner = '<div class="wr-defs">' +
+                wrFld('wr-f-building', 'عمارة السكن', wrSel('wr-f-building', bOpts, w.buildingId || '', 'wrSyncApartments()')) +
+                wrFld('wr-f-apartment', 'رقم الشقة', wrSel('wr-f-apartment', [], w.apartment || '')) +
+                (w.prevHousingText ? `<div class="wr-def"><span class="wr-def-k">السكن السابق</span><span class="wr-def-v">${wrEsc(w.prevHousingText)}</span></div>` : '') +
+                '</div>';
+
+            const custInner = `<div class="wr-cust-top">
+                    <span>القطع المعلقة: <b id="wr-cust-total">${unsettled}</b></span>
+                    <span>عدد الأصناف: <b id="wr-cust-count">${heldIds.length}</b></span>
+                </div>
+                <table class="wr-cust wr-cust-edit"><thead><tr><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th></th></tr></thead>
+                <tbody id="wr-cust-body">${heldIds.map(id => wrCustodyRowHtml(id, custody[id].total)).join('')}</tbody></table>
+                <div class="wr-empty" id="wr-cust-empty"${heldIds.length ? ' style="display:none"' : ''}>لا توجد عهدة على هذا العامل.</div>
+                <div class="wr-add-row">
+                    <select id="wr-add-item" class="wr-in" aria-label="صنف لإضافته"></select>
+                    <input type="number" id="wr-add-qty" class="wr-in" min="1" step="1" value="1" aria-label="الكمية">
+                    <button type="button" class="btn btn-sm" onclick="wrAddCustodyRow()">إضافة صنف</button>
+                </div>
+                <div class="wr-cust-err" id="wr-cust-err" style="display:none"></div>`;
+
+            const notesInner = `<textarea id="wr-f-notes" class="wr-in wr-ta" rows="4" oninput="wrOnFieldChange()" placeholder="لا توجد ملاحظات">${wrEsc(w.notes || '')}</textarea>`;
 
             ov.innerHTML = head + `<div class="wr-body">
                 ${wrSection('main', 'البيانات الأساسية', mainInner)}
                 ${wrSection('housing', 'السكن', housingInner)}
-                ${custodySec.html}
+                ${wrSection('custody', 'العهد', custInner)}
                 ${wrSection('notes', 'الملاحظات والمستندات', notesInner)}
             </div>`;
+            wrSyncApartments(w.apartment);
+            wrSizeName();
+            wrRefreshAddOptions();
+            wrRefreshCustodyTotals();
+            wrMarkBase();
+            wrMeasureHead();
         }
-        function editWorkerRecord() { _workerRecordMode = 'edit'; renderWorkerRecord(); const ov = document.getElementById('worker-record'); if (ov) ov.scrollTop = 0; }
-        function cancelWorkerRecordEdit() { _workerRecordMode = 'view'; renderWorkerRecord(); }
-        function saveWorkerRecord(workerId) {
-            const before = JSON.stringify((DB.get('Workers').find(x => Number(x.id) === Number(workerId))) || {});
-            saveWorkerData(workerId);
-            const after = JSON.stringify((DB.get('Workers').find(x => Number(x.id) === Number(workerId))) || {});
-            // لو البيانات اتحفظت بالفعل رجعنا لقائمة العمال، ولو فيه خطأ تحقق نفضل في وضع التعديل
-            if (before !== after) closeWorkerRecord();
+        let _wrSaved = false;
+        function openWorkerRecord(workerId) {
+            _workerRecordId = Number(workerId);
+            _wrSaved = false;
+            let ov = document.getElementById('worker-record');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'worker-record';
+                ov.className = 'wr-overlay';
+                document.body.appendChild(ov);
+            }
+            ov.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            renderWorkerRecord();
+            ov.scrollTop = 0;
         }
-        // بعد إغلاق أي نافذة (تفاصيل العهد، الإنهاء...) يتجدد السجل المفتوح
+        function closeWorkerRecord(force) {
+            if (!force && wrIsDirty() && !confirm('توجد تعديلات لم تُحفظ. هل تريد تجاهلها والخروج؟')) return;
+            const ov = document.getElementById('worker-record');
+            if (ov) ov.style.display = 'none';
+            document.body.style.overflow = '';
+            _workerRecordId = null;
+            _wrBase = null;
+            if (_wrSaved) {
+                _wrSaved = false;
+                const v = document.body.getAttribute('data-view') || 'workers';
+                navigate(v, currentFilterState || {});
+            }
+        }
+        function wrClearFieldErrors() {
+            document.querySelectorAll('#worker-record .wr-err-msg').forEach(e => { e.textContent = ''; });
+            document.querySelectorAll('#worker-record .wr-bad').forEach(e => e.classList.remove('wr-bad'));
+            const box = document.getElementById('wr-cust-err');
+            if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        }
+        function wrShowFieldErrors(list) {
+            let first = null;
+            list.forEach(item => {
+                const el = typeof item[0] === 'string' ? document.getElementById(item[0]) : item[0];
+                if (!el) return;
+                el.classList.add('wr-bad');
+                const msg = el.id ? document.getElementById('err-' + el.id) : null;
+                if (msg) msg.textContent = item[1];
+                if (!first) first = el;
+            });
+            if (first) {
+                if (first.focus) first.focus();
+                if (first.scrollIntoView) first.scrollIntoView({ block: 'center' });
+            }
+        }
+        function wrPickWarehouse(itemId, qty) {
+            const whs = DB.get('Warehouses') || [];
+            let best = null;
+            whs.forEach(wh => {
+                const n = getStock(wh.id, itemId, 'NEW');
+                if (n >= qty && (!best || n > best.n)) best = { warehouseId: wh.id, condition: 'NEW', n: n };
+            });
+            if (best) return best;
+            whs.forEach(wh => {
+                const u = getStock(wh.id, itemId, 'RETURNED_USED');
+                if (u >= qty && (!best || u > best.n)) best = { warehouseId: wh.id, condition: 'RETURNED_USED', n: u };
+            });
+            return best;
+        }
+        function wrLastIssueWarehouse(workerId, itemId) {
+            const txs = DB.get('Transactions') || [];
+            let wh = null;
+            txs.forEach(t => {
+                if (t.type === 'ISSUE' && Number(t.workerId) === Number(workerId) && Number(t.itemId) === Number(itemId)) wh = t.warehouseId;
+            });
+            return wh;
+        }
+        function wrSaveRecord() {
+            const wid = _workerRecordId;
+            const workers = DB.get('Workers');
+            const idx = workers.findIndex(x => Number(x.id) === Number(wid));
+            if (idx === -1) return;
+            const code = wrVal('wr-f-code'), name = wrVal('wr-f-name'), phone = wrVal('wr-f-phone'), job = wrVal('wr-f-job');
+            const fieldErrs = [];
+            if (!code) fieldErrs.push(['wr-f-code', 'اكتب كود العامل']);
+            if (!name) fieldErrs.push(['wr-f-name', 'اكتب اسم العامل']);
+            if (!phone) fieldErrs.push(['wr-f-phone', 'اكتب رقم الموبايل']);
+            if (!job) fieldErrs.push(['wr-f-job', 'اكتب المسمى الوظيفي']);
+            if (code && workers.some(x => String(x.code).toLowerCase() === code.toLowerCase() && Number(x.id) !== Number(wid))) {
+                fieldErrs.push(['wr-f-code', 'هذا الكود مستخدم لعامل آخر']);
+            }
+            wrClearFieldErrors();
+            const qtyErrs = [];
+            const target = {};
+            document.querySelectorAll('#wr-cust-body tr[data-item-id]').forEach(tr => {
+                const q = tr.querySelector('.wr-qty');
+                const raw = q ? String(q.value).trim() : '0';
+                const v = Number(raw);
+                if (raw === '' || isNaN(v) || v < 0 || Math.floor(v) !== v) {
+                    qtyErrs.push('كمية غير صحيحة في الصنف: ' + wrCustodyItemName(tr.getAttribute('data-item-id')));
+                    if (q) q.classList.add('wr-bad');
+                } else {
+                    target[Number(tr.getAttribute('data-item-id'))] = v;
+                }
+            });
+            if (fieldErrs.length || qtyErrs.length) {
+                wrShowFieldErrors(fieldErrs);
+                if (qtyErrs.length) {
+                    const box = document.getElementById('wr-cust-err');
+                    if (box) { box.style.display = 'block'; box.innerHTML = qtyErrs.map(e => '• ' + wrEsc(e)).join('<br>'); }
+                }
+                return;
+            }
+            const before = getWorkerCustody(wid);
+            const ids = new Set(Object.keys(before).concat(Object.keys(target)));
+            const plan = [];
+            ids.forEach(id => {
+                const b = Math.max(0, Number((before[id] || { total: 0 }).total) || 0);
+                const t = Math.max(0, Number(target[id] || 0));
+                if (t !== b) plan.push({ itemId: Number(id), delta: t - b });
+            });
+            const stockErrs = [];
+            const txPlan = [];
+            plan.forEach(p => {
+                if (p.delta > 0) {
+                    const pick = wrPickWarehouse(p.itemId, p.delta);
+                    if (!pick) stockErrs.push('لا يوجد رصيد متاح من «' + wrCustodyItemName(p.itemId) + '» في المخازن (' + p.delta + ')');
+                    else txPlan.push({ itemId: p.itemId, qty: p.delta, type: 'ISSUE', warehouseId: pick.warehouseId, condition: pick.condition });
+                } else {
+                    txPlan.push({ itemId: p.itemId, qty: -p.delta, type: 'RETURN_USED', warehouseId: wrLastIssueWarehouse(wid, p.itemId), condition: 'RETURNED_USED' });
+                }
+            });
+            if (stockErrs.length) {
+                const box = document.getElementById('wr-cust-err');
+                if (box) { box.style.display = 'block'; box.innerHTML = stockErrs.map(e => '• ' + wrEsc(e)).join('<br>'); }
+                const sec = document.getElementById('wr-sec-custody');
+                if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'center' });
+                return;
+            }
+            const old = Object.assign({}, workers[idx]);
+            const newStatus = wrVal('wr-f-status') || 'Active';
+            const buildingId = wrVal('wr-f-building');
+            const apartment = wrVal('wr-f-apartment');
+            workers[idx].code = code;
+            workers[idx].name = name;
+            workers[idx].mobile = phone;
+            workers[idx].nationalId = wrVal('wr-f-natid');
+            workers[idx].jobTitle = job;
+            workers[idx].factoryId = Number(wrVal('wr-f-fac')) || old.factoryId;
+            workers[idx].startDate = wrVal('wr-f-start');
+            workers[idx].exitDate = wrVal('wr-f-exit');
+            workers[idx].notes = wrVal('wr-f-notes');
+            if (newStatus === 'Left' || newStatus === 'Terminated') {
+                const curB = buildingId || old.buildingId;
+                const curA = apartment || old.apartment;
+                if (curB) {
+                    const b = DB.get('Housing').find(h => Number(h.id) === Number(curB));
+                    const bName = b ? ('عمارة ' + (b.number || '') + (b.name ? ' (' + b.name + ')' : '')).trim() : ('عمارة #' + curB);
+                    workers[idx].prevBuildingId = curB;
+                    workers[idx].prevApartment = curA;
+                    workers[idx].prevHousingText = (bName + (curA ? ' (شقة ' + curA + ')' : '')).trim();
+                }
+                workers[idx].buildingId = '';
+                workers[idx].apartment = '';
+            } else {
+                workers[idx].buildingId = buildingId;
+                workers[idx].apartment = apartment;
+            }
+            workers[idx].status = newStatus;
+            DB.set('Workers', workers);
+            logAudit('Workers', 'EDIT_WORKER', wid, old, workers[idx], 'تعديل بيانات العامل من سجله');
+            if (txPlan.length) {
+                const txs = DB.get('Transactions');
+                txPlan.forEach(t => {
+                    const tx = {
+                        id: nextTxId(txs), date: todayLocal(), type: t.type, targetType: 'WORKER',
+                        warehouseId: t.warehouseId || null, workerId: Number(wid), supervisorId: null,
+                        buildingId: null, apartment: null, itemId: t.itemId, quantity: t.qty,
+                        condition: t.condition, operator: wrOperator(), notes: 'تعديل من سجل العامل'
+                    };
+                    txs.push(tx);
+                    logAudit('Transactions', t.type, tx.id, null, tx, (t.type === 'ISSUE' ? 'صرف ' : 'رد ') + t.qty + ' ' + wrCustodyItemName(t.itemId));
+                });
+                DB.set('Transactions', txs);
+            }
+            _wrSaved = true;
+            renderWorkerRecord();
+            const note = document.getElementById('wr-saved-note');
+            if (note) {
+                note.style.display = 'inline-block';
+                setTimeout(() => { const n = document.getElementById('wr-saved-note'); if (n) n.style.display = 'none'; }, 2500);
+            }
+        }
         (function () {
             const orig = closeModal;
             closeModal = function () {
                 orig.apply(this, arguments);
-                if (_workerRecordId !== null && _workerRecordMode === 'view') renderWorkerRecord();
+                if (_workerRecordId !== null && !wrIsDirty()) renderWorkerRecord();
             };
             const origNav = navigate;
             navigate = function () {
-                if (_workerRecordId !== null) closeWorkerRecord();
+                if (_workerRecordId !== null) closeWorkerRecord(true);
                 return origNav.apply(this, arguments);
             };
         })();
@@ -8102,7 +8428,7 @@ function openWorkerAddModal(preFacId = null) {
             if (e.key !== 'Escape' || _workerRecordId === null) return;
             const m = document.getElementById('modal-overlay');
             if (m && m.classList.contains('active')) return;
-            if (_workerRecordMode === 'edit') cancelWorkerRecordEdit(); else closeWorkerRecord();
+            closeWorkerRecord();
         });
 
         function workerEditFieldsHtml(worker, factories, housing) {
