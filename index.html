@@ -119,11 +119,11 @@
         .wr-body { max-width: 1180px; margin: 0 auto; padding: 22px 26px 70px; }
         .wr-sec-title .cnt { font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(var(--secondary-rgb), 0.18); color: var(--secondary-text); }
         .wr-sec { margin-bottom: 26px; }
-        .wr-sec-title { margin: 0 0 10px; font-size: 1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
-        .wr-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 2px 26px 10px; }
+        .wr-sec-title { margin: 0; padding: 10px 16px; font-size: 1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; background: rgba(var(--secondary-rgb), 0.09); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; }
+        .wr-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 10px 10px; padding: 2px 26px 10px; }
         .wr-defs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
         .wr-def { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--border); }
-        .wr-def-k { color: var(--text-secondary); font-size: 0.9rem; flex: none; }
+        .wr-def-k { color: var(--text-secondary); font-size: 0.9rem; flex: 0 0 150px; width: 150px; }
         .wr-def-v { font-weight: 600; font-size: 1.02rem; text-align: start; word-break: break-word; }
         .wr-empty { padding: 26px 0; color: var(--text-secondary); }
         .wr-note { padding: 18px 0 22px; line-height: 1.95; white-space: pre-wrap; font-size: 1rem; color: var(--text); }
@@ -137,6 +137,7 @@
         .wr-name-in:focus { outline: none; border-color: var(--secondary-text); background: var(--surface); }
         .wr-in { width: 100%; font-family: inherit; font-size: 0.98rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-weight: 600; }
         .wr-in:focus { outline: none; border-color: var(--secondary-text); }
+        .wr-def .wr-in { height: 40px; padding-top: 0; padding-bottom: 0; }
         .wr-def-in { flex: 1 1 auto; min-width: 0; }
         .wr-ta { font-weight: 500; line-height: 1.8; resize: vertical; }
         .wr-bad { border-color: var(--danger) !important; }
@@ -168,9 +169,11 @@
             .wr-actions .btn { flex: 0 0 auto; justify-content: center; }
             .wr-body { padding: 16px 14px 90px; }
             .wr-sec { margin-bottom: 20px; }
-            .wr-sec-title { font-size: 0.95rem; }
+            .wr-sec-title { font-size: 0.95rem; padding: 9px 12px; }
             .wr-panel { padding: 2px 16px 8px; }
-            .wr-def { padding: 13px 0; }
+            .wr-def { padding: 13px 0; flex-direction: column; align-items: stretch; gap: 6px; }
+            .wr-def-k { flex: none; width: auto; }
+            .wr-def-in { width: 100%; }
             .wr-name-in { font-size: 1.28rem; margin-top: 4px; }
             .wr-cust-edit .wr-cust-q { width: 76px; }
             .wr-add-row select { flex: 1 1 100%; }
@@ -7368,6 +7371,7 @@
             { n: 6, date: '6 ديسمبر', title: 'كل الرموز أيقونات مرسومة', details: 'كل الإيموجي صارت أيقونات مرسومة، والشعار التالف يظهر بدله الشعار الافتراضي، والشريط العلوي للرئيسية فقط.' },
             { n: 7, date: '7 ديسمبر', title: 'زر EN والوضع الليلي في الشريط العلوي', details: 'زر اللغة والوضع الليلي رجعا إلى الشريط العلوي في لوحة التحكم، وتحت القائمة بقي تسجيل الخروج فقط.' },
             { n: 9, date: '7 ديسمبر', title: 'جدول العمال المختصر وسجل العامل الكامل', details: 'جدول العمال في شاشة العمال وفي صفحة المصنع فيه الاسم والمسمى الوظيفي والمصنع والحالة وزر «عرض» فقط. «عرض» يفتح سجل العامل كاملاً في شاشة واحدة قابلة للتعديل مباشرة: البيانات الأساسية والسكن والعهد والملاحظات، والعهد يُضاف ويُعدَّل ويُحذف من داخل الشاشة نفسها بدون أي نوافذ منفصلة. زر «حفظ التعديلات» يظهر فقط عند وجود تغيير، والخروج بتعديلات غير محفوظة يسأل قبل التجاهل. تقرير الطباعة يفضل بالبيانات الكاملة.' },
+            { n: 10, date: '7 ديسمبر', title: 'عناوين أقسام سجل العامل بشريط ملوّن', details: 'كل عنوان قسم في سجل العامل (البيانات الأساسية، السكن، العهد، الملاحظات والمستندات) بقى في شريط بلون خفيف من نفس ألوان البرنامج، عشان يبان بسرعة إن قسم جديد بدأ.' },
             { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' }
         ];
         function renderUpdatesTabHtml() {
