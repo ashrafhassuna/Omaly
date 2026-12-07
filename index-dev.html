@@ -1179,9 +1179,14 @@
         .wf-act { display: flex; align-items: flex-end; }
         .wf-add { height: 34px; padding: 0 14px; }
         .wf-menu-wrap { position: relative; display: flex; align-items: flex-end; }
-        .wf-kebab { width: 34px; height: 34px; padding: 0; justify-content: center; }
-        .wf-kebab:hover { background: var(--bg); }
-        .wf-kebab.is-open { background: var(--bg); border-color: var(--primary); color: var(--primary); }
+        .wf-kebab {
+            width: 34px; height: 34px; padding: 0; justify-content: center;
+            background: rgba(var(--primary-rgb), 0.08);
+            border-color: rgba(var(--primary-rgb), 0.30);
+            color: var(--primary);
+        }
+        .wf-kebab:hover { background: rgba(var(--primary-rgb), 0.16); border-color: rgba(var(--primary-rgb), 0.50); color: var(--primary); }
+        .wf-kebab.is-open, .wf-kebab:active { background: var(--primary); border-color: var(--primary); color: #fff; }
         .wf-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 80; min-width: 212px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
         .wf-menu.is-open { display: block; }
         .wf-menu.is-up { top: auto; bottom: calc(100% + 6px); }
@@ -4031,7 +4036,7 @@
                         </div>
                         <div class="wf-menu-wrap">
                             <button type="button" class="btn wf-kebab" id="worker-actions-btn" aria-haspopup="true" aria-expanded="false" aria-controls="worker-actions-menu" aria-label="أدوات العمال" title="أدوات العمال" onclick="toggleWorkerActions()" onkeydown="wfTriggerKey(event)">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.6" r="2.2"></circle><circle cx="12" cy="12" r="2.2"></circle><circle cx="12" cy="19.4" r="2.2"></circle></svg>
                             </button>
                             <div class="wf-menu" id="worker-actions-menu" role="menu" aria-labelledby="worker-actions-btn" onkeydown="wfMenuKey(event)">
                                 <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);exportWorkersExcel();">${t('export_data')}</button>
