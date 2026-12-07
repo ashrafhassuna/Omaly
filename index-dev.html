@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Omaly">
     <link rel="manifest" href="manifest-dev.webmanifest">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI3IiBmaWxsPSIjNDMzOGNhIi8+PHBhdGggZD0iTTE2IDMuNCAyNi42IDcuNXY3LjljMCA2LTQuNCAxMC42LTEwLjYgMTMuM0M5LjYgMjUuOSA1LjIgMjEuNCA1LjIgMTUuNFY3LjVaIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMTEuMiIgeT0iMTEuMiIgd2lkdGg9IjkuNiIgaGVpZ2h0PSI5LjIiIHJ4PSIxLjIiIGZpbGw9IiM0MzM4Y2EiLz48cmVjdCB4PSIxMS4yIiB5PSIxMy40IiB3aWR0aD0iOS42IiBoZWlnaHQ9IjEuMyIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI3IiBmaWxsPSIjNDMzOGNhIi8+PGNpcmNsZSBjeD0iOC4wIiBjeT0iMTEuMCIgcj0iMi43IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTQuNjAgMjYuMiB2LTguODAgYTMuNCAzLjQgMCAwIDEgNi44MCAwIHY4LjgwIFoiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjExLjAiIHI9IjIuNyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMi42MCAyNi4yIHYtOC44MCBhMy40IDMuNCAwIDAgMSA2LjgwIDAgdjguODAgWiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjI0LjAiIGN5PSIxMS4wIiByPSIyLjciIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjAuNjAgMjYuMiB2LTguODAgYTMuNCAzLjQgMCAwIDEgNi44MCAwIHY4LjgwIFoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=">
     <link rel="icon" type="image/png" sizes="180x180" href="omaly-180.png">
     <link rel="apple-touch-icon" href="omaly-180.png">
     <title>Omaly</title>
@@ -303,6 +303,9 @@
             font-size: 1.25rem;
             font-weight: bold;
         }
+        .product-name { direction: ltr; unicode-bidi: isolate; font-weight: 700; letter-spacing: 0.3px; }
+        .sidebar-header h2.product-name { font-size: 1.45rem; }
+        .auth-card h2.product-name { font-size: 1.85rem; margin-bottom: 8px; }
         .sidebar-header .company-sub {
             font-size: 0.85rem;
             color: var(--text-secondary);
@@ -1406,7 +1409,7 @@
     <div id="auth-screen" class="auth-overlay" style="display:none;">
         <div class="auth-card">
             <div id="auth-brand" class="auth-brand"></div>
-            <h2>نظام إدارة العهد والعاملين</h2>
+            <h2 class="product-name">Omaly</h2>
             <div id="auth-company" class="auth-company"></div>
             <div id="auth-error-msg"></div>
 
@@ -1499,7 +1502,7 @@
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <h2 id="app-title">نظام إدارة العهد والعاملين</h2>
+                <h2 id="app-title" class="product-name">Omaly</h2>
                 <div id="company-name-sub" class="company-sub"></div>
             </div>
             <div class="sidebar-header-actions">
@@ -3093,7 +3096,7 @@
             });
             const appTitle = document.getElementById('app-title');
             if (appTitle) {
-                appTitle.textContent = currentLang === 'ar' ? 'نظام إدارة العهد والعاملين' : 'Worker Custody System';
+                appTitle.textContent = 'Omaly';
             }
         }
 
