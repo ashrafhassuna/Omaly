@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Omaly">
     <link rel="manifest" href="manifest-dev.webmanifest">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzQzMzhjYSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwIDcgTDE2IDE1IE0yMiA3IEwxNiAxNSBNMTYgMTUgQzE2LjQgMTkgMTUgMjIuNiAxMi42IDI0LjQgQzEwLjQgMjYgOC40IDI0LjQgOS40IDIyIi8+PC9nPjwvc3ZnPg==">
+    <link rel="icon" type="image/png" sizes="32x32" href="omaly-favicon.png">
     <link rel="icon" type="image/png" sizes="180x180" href="omaly-180.png">
     <link rel="apple-touch-icon" href="omaly-180.png">
     <title>Omaly</title>
@@ -306,7 +306,8 @@
         .product-name { direction: ltr; unicode-bidi: isolate; font-weight: 700; letter-spacing: 0.3px; }
         .sidebar-header h2.product-name { font-size: 1.45rem; }
         .auth-card h2.product-name { font-size: 1.85rem; margin-bottom: 8px; }
-        .brand-wm{display:flex;align-items:center;direction:ltr;unicode-bidi:isolate;line-height:0}.brand-wm svg{display:block;height:1.36em;width:auto}.auth-card .brand-wm{justify-content:center}
+        @font-face{font-family:'OmalyInter';font-style:normal;font-weight:800;font-display:block;src:url('omaly-wordmark.woff2') format('woff2')}
+        h2.product-name.brand-type{display:block;line-height:1;direction:ltr;unicode-bidi:isolate;font-family:'OmalyInter',sans-serif;font-weight:800;letter-spacing:-0.035em;white-space:nowrap}
         .sidebar-header .company-sub {
             font-size: 0.85rem;
             color: var(--text-secondary);
@@ -1410,7 +1411,7 @@
     <div id="auth-screen" class="auth-overlay" style="display:none;">
         <div class="auth-card">
             <div id="auth-brand" class="auth-brand"></div>
-            <h2 class="product-name brand-wm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.00 -84 306.00 126"><g fill="none" stroke="#4338ca" stroke-width="9.00" stroke-linecap="round" stroke-linejoin="round"><path d="M67.50 -36.00 A31.50 31.50 0 1 1 4.50 -36.00 A31.50 31.50 0 1 1 67.50 -36.00"/><path d="M84.00 0.00 V-47.50 A15.50 15.50 0 0 1 115.00 -47.50 V0 M115.00 -47.50 A15.50 15.50 0 0 1 146.00 -47.50 V0"/><path d="M205.50 -26.00 A21.50 21.50 0 1 1 162.50 -26.00 A21.50 21.50 0 1 1 205.50 -26.00 M210.00 0.00 V-52.00"/><path d="M228.00 0.00 V-76.00"/><path d="M248.00 -47.50 L268.00 -26.00 M288.00 -47.50 L268.00 -26.00 M268.00 -26.00 V20.00 C274.00 26.00 262.00 29.00 234.00 29.00 C34.00 29.00 12.00 25.00 6.00 15.00 C3.40 10.60 4.40 7.40 8.00 7.40"/></g></svg></h2>
+            <h2 class="product-name brand-type"><span data-brand-word>Omaly</span></h2>
             <div id="auth-company" class="auth-company"></div>
             <div id="auth-error-msg"></div>
 
@@ -1503,7 +1504,7 @@
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <h2 id="app-title" class="product-name brand-wm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.00 -84 306.00 126"><g fill="none" stroke="#4338ca" stroke-width="9.00" stroke-linecap="round" stroke-linejoin="round"><path d="M67.50 -36.00 A31.50 31.50 0 1 1 4.50 -36.00 A31.50 31.50 0 1 1 67.50 -36.00"/><path d="M84.00 0.00 V-47.50 A15.50 15.50 0 0 1 115.00 -47.50 V0 M115.00 -47.50 A15.50 15.50 0 0 1 146.00 -47.50 V0"/><path d="M205.50 -26.00 A21.50 21.50 0 1 1 162.50 -26.00 A21.50 21.50 0 1 1 205.50 -26.00 M210.00 0.00 V-52.00"/><path d="M228.00 0.00 V-76.00"/><path d="M248.00 -47.50 L268.00 -26.00 M288.00 -47.50 L268.00 -26.00 M268.00 -26.00 V20.00 C274.00 26.00 262.00 29.00 234.00 29.00 C34.00 29.00 12.00 25.00 6.00 15.00 C3.40 10.60 4.40 7.40 8.00 7.40"/></g></svg></h2>
+                <h2 id="app-title" class="product-name brand-type"><span data-brand-word>Omaly</span></h2>
                 <div id="company-name-sub" class="company-sub"></div>
             </div>
             <div class="sidebar-header-actions">
@@ -3097,7 +3098,7 @@
             });
             const appTitle = document.getElementById('app-title');
             if (appTitle) {
-                if (!appTitle.querySelector('svg')) appTitle.textContent = 'Omaly';
+                if (!appTitle.querySelector('[data-brand-word]')) appTitle.textContent = 'Omaly';
             }
         }
 
