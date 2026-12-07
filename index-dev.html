@@ -205,10 +205,6 @@
         .mr-f > input, .mr-f > select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 600; }
         .mr-f > input:focus, .mr-f > select:focus { outline: none; border-color: var(--primary); }
         .mr-f > input.mr-num { text-align: center; }
-        .mr-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-        .mr-opt { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--text); white-space: nowrap; }
-        .mr-opt input { margin: 0; flex: none; }
-        .mr-opt.is-on { border-color: var(--primary); background: rgba(var(--primary-rgb), 0.07); color: var(--primary-text); }
         .mr-pick { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
         .mr-pick-name { font-weight: 700; font-size: 1rem; color: var(--text); }
         .mr-pick-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--text-secondary); }
@@ -226,7 +222,6 @@
         .mr-sum.is-over { color: var(--danger); font-weight: 700; }
         .mr-sum.is-open b { color: var(--danger); }
         @media (max-width: 700px) {
-            .mr-target { grid-template-columns: 1fr; }
             .mr-flds.is-2, .mr-flds.is-3 { grid-template-columns: 1fr; }
             .mr-flds.is-3 .mr-f { flex-direction: row; align-items: center; gap: 12px; }
             .mr-flds.is-3 .mr-f > label { flex: 0 0 110px; white-space: normal; }
@@ -3635,7 +3630,7 @@
                         <button class="view-toggle-btn ${viewMode==='list'?'active':''}" onclick="renderWarehousesViewMode('list')">${t('view_mode_list')}</button>
                         <button class="btn btn-primary" onclick="openWarehouseAddModal()">${t('add_warehouse')}</button>
                         <button class="btn" onclick="openAllItemsManageModal()">${t('manage_items')}</button>
-                        <button class="btn" onclick="openReturnModal()">${t('return_custody')}</button>
+                        <button class="btn" onclick="openReturnModal('WORKER')">${t('return_custody')}</button>
                         <button class="btn btn-danger" onclick="openScrapModal()">🔥 إعدام مخزون</button>
                     </div>
                 </div>
@@ -5276,7 +5271,7 @@
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
                     <button class="btn" onclick="closeModal()">إغلاق</button>
                     <button class="btn" onclick="closeModal(); openSupervisorEditModal(${supervisorId});">✏️ تعديل بيانات الإداري</button>
-                    ${totalHeld > 0 ? `<button class="btn btn-primary" onclick="closeModal(); openReturnModal();">📥 رد وتسوية العهدة</button>` : ''}
+                    ${totalHeld > 0 ? `<button class="btn btn-primary" onclick="closeModal(); openReturnModal('SUPERVISOR', ${supervisorId});">📥 رد وتسوية العهدة</button>` : ''}
                 </div>
             `);
         }
@@ -5349,6 +5344,7 @@
                         </div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:10px; margin-top:10px;">
                             <button class="btn btn-sm btn-primary" onclick="openAssignWorkerToHousingModal(${currentBuilding.id}, '${apt.number}')">➕ تسكين عامل</button>
+                            <button class="btn btn-sm" onclick="openReturnModal('HOUSING', ${currentBuilding.id}, '${apt.number}')">رد عهدة</button>
                             <button class="btn btn-sm" onclick="openApartmentEditModal(${currentBuilding.id}, '${apt.number}')">✏️ تعديل الشقة</button>
                             <button class="btn btn-sm btn-danger" onclick="deleteApartment(${currentBuilding.id}, '${apt.number}')">🗑️ حذف الشقة</button>
                         </div>
@@ -5402,6 +5398,7 @@
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button class="btn btn-primary" onclick="openApartmentAddModal(${currentBuilding.id})">➕ إضافة شقة للعمارة</button>
+                            <button class="btn" onclick="openReturnModal('HOUSING', ${currentBuilding.id})">رد عهدة</button>
                             <button class="btn" onclick="openBuildingEditModal(${currentBuilding.id})">✏️ تعديل العمارة</button>
                             <button class="btn btn-danger" onclick="deleteBuilding(${currentBuilding.id})">🗑️ حذف العمارة</button>
                         </div>
@@ -9622,6 +9619,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }
         }
 
+        let _retTargetType = 'WORKER';
+
         function updateItemReturnSummary(itemId) {
             const card = document.querySelector(`.m-ret-card[data-item-id="${itemId}"]`);
             if (!card) return;
@@ -9678,30 +9677,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div class="mr-pick-meta">${code ? `<span>الكود <b>${wrEsc(code)}</b></span>` : ''}${job ? `<span>${wrEsc(job)}</span>` : ''}${status ? `<span>الحالة <b>${wrEsc(status)}</b></span>` : ''}</div>`;
         }
 
-        function openReturnModal(preTargetType = 'WORKER', preTargetId = null) {
+        function openReturnModal(targetType = 'WORKER', targetId = null, targetApt = null) {
+            _retTargetType = (targetType === 'SUPERVISOR' || targetType === 'HOUSING') ? targetType : 'WORKER';
             const workers = DB.get('Workers');
             const supervisors = DB.get('Supervisors');
             const housing = DB.get('Housing');
             const warehouses = DB.get('Warehouses').filter(w => w.status === 'Active');
-            const retOpt = (val, label) => `<label class="mr-opt ${preTargetType === val ? 'is-on' : ''}">
-                            <input type="radio" name="ret-target-type" value="${val}" ${preTargetType === val ? 'checked' : ''} onchange="toggleReturnTargetFields()">
-                            <span>${label}</span>
-                        </label>`;
+            const hasId = targetId !== null && targetId !== undefined && String(targetId) !== '';
+            const partyHead = _retTargetType === 'SUPERVISOR' ? 'المشرف' : (_retTargetType === 'HOUSING' ? 'العمارة السكنية' : 'العامل');
 
-            openModal(`
-                <div class="modal-header"><h3>رد وتسوية عهدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-                <div id="m-ret-alert"></div>
-
-                <section class="mr-sec">
-                    <h4 class="mr-sec-h">جهة الرد</h4>
-                    <div class="mr-body">
-                        <div class="mr-target">
-                            ${retOpt('WORKER', 'رد عهدة عامل')}
-                            ${retOpt('SUPERVISOR', 'رد عهدة إدارية لمشرف')}
-                            ${retOpt('HOUSING', 'رد عهدة سكن')}
-                        </div>
-
-                        <div id="ret-container-worker" style="${preTargetType === 'WORKER' ? '' : 'display:none;'}">
+            let partyHtml = '';
+            if (_retTargetType === 'WORKER') {
+                partyHtml = `
                             <div class="mr-pick" id="m-ret-worker-picked"><span class="mr-pick-empty">لم يتم اختيار عامل بعد</span></div>
                             <div class="mr-flds is-2" style="margin-top:12px;">
                                 <div class="mr-f">
@@ -9712,40 +9699,46 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                                     <label for="m-ret-worker">العامل</label>
                                     <select id="m-ret-worker" onchange="loadModalReturnList()">
                                         <option value="">-- اختر العامل --</option>
-                                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle || ''}" data-phone="${w.mobile || ''}" data-status="${w.status === 'Active' ? 'نشط' : 'مستقيل'}" ${preTargetId && Number(preTargetId) === Number(w.id) ? 'selected' : ''}>${w.code} - ${w.name} (${w.status === 'Active' ? 'نشط' : 'مستقيل'})</option>`).join('')}
+                                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle || ''}" data-phone="${w.mobile || ''}" data-status="${w.status === 'Active' ? 'نشط' : 'مستقيل'}" ${hasId && Number(targetId) === Number(w.id) ? 'selected' : ''}>${w.code} - ${w.name} (${w.status === 'Active' ? 'نشط' : 'مستقيل'})</option>`).join('')}
                                     </select>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div id="ret-container-supervisor" style="${preTargetType === 'SUPERVISOR' ? '' : 'display:none;'}">
+                            </div>`;
+            } else if (_retTargetType === 'SUPERVISOR') {
+                partyHtml = `
                             <div class="mr-flds is-2">
                                 <div class="mr-f">
                                     <label for="m-ret-supervisor">المشرف</label>
                                     <select id="m-ret-supervisor" onchange="loadModalReturnList()">
                                         <option value="">-- اختر المشرف --</option>
-                                        ${supervisors.map(sp => `<option value="${sp.id}" ${preTargetId && Number(preTargetId) === Number(sp.id) ? 'selected' : ''}>${sp.code} - ${sp.name} (${sp.mobile})</option>`).join('')}
+                                        ${supervisors.map(sp => `<option value="${sp.id}" ${hasId && Number(targetId) === Number(sp.id) ? 'selected' : ''}>${sp.code} - ${sp.name} (${sp.mobile})</option>`).join('')}
                                     </select>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div id="ret-container-housing" style="${preTargetType === 'HOUSING' ? '' : 'display:none;'}">
+                            </div>`;
+            } else {
+                partyHtml = `
                             <div class="mr-flds is-2">
                                 <div class="mr-f">
-                                    <label for="m-ret-building">العمارة السكنية</label>
+                                    <label for="m-ret-building">العمارة</label>
                                     <select id="m-ret-building" onchange="loadModalReturnList()">
                                         <option value="">-- اختر العمارة --</option>
-                                        ${housing.map(h => `<option value="${h.id}" ${preTargetId && Number(preTargetId) === Number(h.id) ? 'selected' : ''}>عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
+                                        ${housing.map(h => `<option value="${h.id}" ${hasId && Number(targetId) === Number(h.id) ? 'selected' : ''}>عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
                                     </select>
                                 </div>
                                 <div class="mr-f">
                                     <label for="m-ret-apt">رقم الشقة</label>
-                                    <input type="text" id="m-ret-apt" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
+                                    <input type="text" id="m-ret-apt" value="${targetApt === null || targetApt === undefined ? '' : wrEsc(String(targetApt))}" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
                                 </div>
-                            </div>
-                        </div>
+                            </div>`;
+            }
 
+            openModal(`
+                <div class="modal-header"><h3>رد وتسوية عهدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div id="m-ret-alert"></div>
+
+                <section class="mr-sec">
+                    <h4 class="mr-sec-h">${partyHead}</h4>
+                    <div class="mr-body">
+                        ${partyHtml}
                         <div class="mr-flds is-2">
                             <div class="mr-f">
                                 <label for="m-ret-wh">المخزن المستلم</label>
@@ -9762,24 +9755,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div id="m-ret-foot"></div>
             `, true);
             updateReturnWorkerPicked();
-            if (preTargetId) loadModalReturnList();
-        }
-
-        function toggleReturnTargetFields() {
-            const targetType = document.querySelector('input[name="ret-target-type"]:checked')?.value || 'WORKER';
-            document.querySelectorAll('.mr-opt').forEach(el => {
-                const inp = el.querySelector('input[name="ret-target-type"]');
-                el.classList.toggle('is-on', !!inp && inp.checked && inp.value === targetType);
-            });
-            document.getElementById('ret-container-worker').style.display = targetType === 'WORKER' ? 'block' : 'none';
-            document.getElementById('ret-container-supervisor').style.display = targetType === 'SUPERVISOR' ? 'block' : 'none';
-            document.getElementById('ret-container-housing').style.display = targetType === 'HOUSING' ? 'block' : 'none';
             loadModalReturnList();
         }
 
         function loadModalReturnList() {
             updateReturnWorkerPicked();
-            const targetType = document.querySelector('input[name="ret-target-type"]:checked')?.value || 'WORKER';
+            const targetType = _retTargetType;
             const container = document.getElementById('m-ret-items-list');
             const foot = document.getElementById('m-ret-foot');
             const cnt = document.getElementById('m-ret-cnt');
@@ -9863,7 +9844,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
 
         function submitModalReturn() {
-            const targetType = document.querySelector('input[name="ret-target-type"]:checked')?.value || 'WORKER';
+            const targetType = _retTargetType;
             const whId = Number(document.getElementById('m-ret-wh').value);
             const alertBox = document.getElementById('m-ret-alert');
             const op = document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System';
@@ -10031,7 +10012,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
                     <button class="btn" onclick="closeModal()">إغلاق</button>
                     <button class="btn" onclick="closeModal(); openWorkerEditModal(${workerId});">✏️ تعديل بيانات العامل</button>
-                    ${totalHeld > 0 ? `<button class="btn btn-primary" onclick="closeModal(); openReturnModal();">📥 رد وتسوية العهدة</button>` : ''}
+                    ${totalHeld > 0 ? `<button class="btn btn-primary" onclick="closeModal(); openReturnModal('WORKER', ${workerId});">📥 رد وتسوية العهدة</button>` : ''}
                 </div>
             `);
         }
