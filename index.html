@@ -4,7 +4,16 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة العهد والعاملين | Worker Custody Management System</title>
+    <meta name="theme-color" content="#4338ca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Omaly">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="omaly-favicon.png">
+    <link rel="icon" type="image/png" sizes="180x180" href="omaly-180.png">
+    <link rel="apple-touch-icon" href="omaly-180.png">
+    <title>Omaly</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -85,6 +94,10 @@
         .auth-brand img { max-height:64px; max-width:200px; object-fit:contain; }
         .auth-brand svg { width:56px; height:56px; }
         .auth-card h2 { margin-bottom: 4px; }
+        @font-face{font-family:'OmalyInter';font-style:normal;font-weight:800;font-display:block;src:url('omaly-wordmark.woff2') format('woff2')}
+        h2.product-name.brand-type{display:block;line-height:1;direction:ltr;unicode-bidi:isolate;font-family:'OmalyInter',sans-serif;font-weight:800;letter-spacing:-0.035em;white-space:nowrap}
+        .sidebar-header h2.product-name{font-size:1.45rem}
+        .auth-card h2.product-name{font-size:1.85rem;margin-bottom:8px}
         .auth-company { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 18px; min-height: 0; }
         .auth-company:empty { display:none; }
         .auth-card .form-group { margin-bottom: 14px; }
@@ -1231,7 +1244,7 @@
     <div id="auth-screen" class="auth-overlay" style="display:none;">
         <div class="auth-card">
             <div id="auth-brand" class="auth-brand"></div>
-            <h2>نظام إدارة العهد والعاملين</h2>
+            <h2 class="product-name brand-type"><span data-brand-word>Omaly</span></h2>
             <div id="auth-company" class="auth-company"></div>
             <div id="auth-error-msg"></div>
 
@@ -1324,7 +1337,7 @@
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <h2 id="app-title">نظام إدارة العهد والعاملين</h2>
+                <h2 id="app-title" class="product-name brand-type"><span data-brand-word>Omaly</span></h2>
                 <div id="company-name-sub" class="company-sub"></div>
             </div>
             <div class="sidebar-header-actions">
@@ -2797,7 +2810,7 @@
             });
             const appTitle = document.getElementById('app-title');
             if (appTitle) {
-                appTitle.textContent = currentLang === 'ar' ? 'نظام إدارة العهد والعاملين' : 'Worker Custody System';
+                if (!appTitle.querySelector('[data-brand-word]')) appTitle.textContent = 'Omaly';
             }
         }
 

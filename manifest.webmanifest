@@ -1,6 +1,6 @@
 {
-  "name": "نظام إدارة العهد والعاملين",
-  "short_name": "العهد والعاملين",
+  "name": "Omaly",
+  "short_name": "Omaly",
   "lang": "ar",
   "dir": "rtl",
   "display": "standalone",
@@ -9,8 +9,8 @@
   "theme_color": "#4338ca",
   "scope": "./",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "omaly-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "omaly-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "omaly-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
