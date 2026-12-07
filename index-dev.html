@@ -8161,11 +8161,6 @@ function openWorkerAddModal(preFacId = null) {
                 <div class="wr-id">
                     <div class="wr-name"><input id="wr-f-name" class="wr-name-in" value="${wrEsc(w.name)}" oninput="wrOnNameInput()" aria-label="اسم العامل"><span class="badge ${badge.cls}" id="wr-badge">${badge.label}</span></div>
                     <span class="wr-err-msg" id="err-wr-f-name"></span>
-                    <div class="wr-meta">
-                        <span>${wrEsc(w.jobTitle || '')}</span><span class="dot">•</span>
-                        <span>${fac ? wrEsc(fac.name) : '-'}</span><span class="dot">•</span>
-                        <span>كود <b>${wrEsc(w.code)}</b></span>
-                    </div>
                 </div>
                 <div class="wr-actions">
                     <button type="button" class="btn btn-success" id="wr-save-btn" style="display:none" onclick="wrSaveRecord()">${WR_ICON.save}حفظ التعديلات</button>
