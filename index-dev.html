@@ -1176,9 +1176,10 @@
             padding-bottom: 5px !important;
         }
         /* ===== شريط أدوات وبحث العمال ===== */
-        .wf-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-        .wf-menu-wrap { position: relative; display: inline-flex; }
-        .wf-kebab { width: 40px; height: 40px; padding: 0; justify-content: center; }
+        .wf-act { display: flex; align-items: flex-end; }
+        .wf-add { height: 34px; padding: 0 14px; }
+        .wf-menu-wrap { position: relative; display: flex; align-items: flex-end; }
+        .wf-kebab { width: 34px; height: 34px; padding: 0; justify-content: center; }
         .wf-kebab:hover { background: var(--bg); }
         .wf-kebab.is-open { background: var(--bg); border-color: var(--primary); color: var(--primary); }
         .wf-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 80; min-width: 212px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
@@ -1187,7 +1188,7 @@
         .wf-mi { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; background: transparent; border-radius: 6px; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text); text-align: right; cursor: pointer; white-space: nowrap; }
         .wf-mi:hover, .wf-mi:focus { background: var(--bg); outline: none; }
         .wf-grid {
-            grid-template-columns: minmax(160px, 1.05fr) repeat(3, minmax(140px, 1fr)) minmax(168px, 1.18fr) auto;
+            grid-template-columns: auto auto minmax(110px, 1.15fr) repeat(3, minmax(105px, 1.2fr)) minmax(100px, 1.05fr) auto;
             gap: 8px;
         }
         .wf-grid > div > label {
@@ -1224,8 +1225,11 @@
         .wf-clear-cell.is-on { display: flex; }
         .wf-clear { height: 34px; white-space: nowrap; padding: 0 10px; font-size: 0.82rem; }
         @media (max-width: 1100px) {
-            .wf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .wf-search { grid-column: 1 / -1; }
+            .wf-grid { display: flex; flex-wrap: wrap; }
+            .wf-act, .wf-menu-wrap { flex: 0 0 auto; }
+            .wf-grid > div { flex: 1 1 170px; }
+            .wf-grid > .wf-act, .wf-grid > .wf-menu-wrap, .wf-grid > .wf-clear-cell { flex: 0 0 auto; }
+            .wf-search { flex: 1 1 240px; }
         }
         .wf-tb-right { display: flex; align-items: center; gap: 12px; }
         /* مسافات رأسية أضيق في شاشة العمال */
@@ -3965,26 +3969,23 @@
             return `
                 <div class="shell-section wf-sec no-print">
                     <div class="no-print">
-                    <div class="wf-toolbar">
-                        <div class="wf-tb-right">
-                            <button class="btn btn-primary" onclick="openWorkerAddModal()">${t('add_worker')}</button>
-                            <div class="wf-menu-wrap">
-                                <button type="button" class="btn wf-kebab" id="worker-actions-btn" aria-haspopup="true" aria-expanded="false" aria-controls="worker-actions-menu" aria-label="أدوات العمال" title="أدوات العمال" onclick="toggleWorkerActions()" onkeydown="wfTriggerKey(event)">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg>
-                                </button>
-                                <div class="wf-menu" id="worker-actions-menu" role="menu" aria-labelledby="worker-actions-btn" onkeydown="wfMenuKey(event)">
-                                    <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);exportWorkersExcel();">${t('export_data')}</button>
-                                    <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);document.getElementById('worker-import-input').click();">${t('import_data')}</button>
-                                    <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);downloadWorkersTemplateExcel();">${t('download_template')}</button>
-                                    <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);printReport('${t('workers')}');">${t('print_workers')}</button>
-                                </div>
+                    <!-- Workers Filter Panel -->
+                    <div class="filter-grid wf-grid">
+                        <div class="wf-act">
+                            <button class="btn btn-primary wf-add" onclick="openWorkerAddModal()">${t('add_worker')}</button>
+                        </div>
+                        <div class="wf-menu-wrap">
+                            <button type="button" class="btn wf-kebab" id="worker-actions-btn" aria-haspopup="true" aria-expanded="false" aria-controls="worker-actions-menu" aria-label="أدوات العمال" title="أدوات العمال" onclick="toggleWorkerActions()" onkeydown="wfTriggerKey(event)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg>
+                            </button>
+                            <div class="wf-menu" id="worker-actions-menu" role="menu" aria-labelledby="worker-actions-btn" onkeydown="wfMenuKey(event)">
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);exportWorkersExcel();">${t('export_data')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);document.getElementById('worker-import-input').click();">${t('import_data')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);downloadWorkersTemplateExcel();">${t('download_template')}</button>
+                                <button type="button" class="wf-mi" role="menuitem" tabindex="-1" onclick="toggleWorkerActions(false);printReport('${t('workers')}');">${t('print_workers')}</button>
                             </div>
                         </div>
                         <input type="file" id="worker-import-input" accept=".xlsx, .xls" style="display:none;" onchange="handleExcelImportFile(this, 'workers')">
-                    </div>
-
-                    <!-- Workers Filter Panel -->
-                    <div class="filter-grid wf-grid">
                         <!-- Live Search Input -->
                         <div class="wf-search">
                             <label>🔍 بحث حي:</label>
