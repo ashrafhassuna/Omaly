@@ -158,7 +158,6 @@
         .wr-cust-ro td { font-size: 1rem; }
         .wr-cust-ro .wr-open { font-weight: 700; }
         .wr-cust-ro .wr-open.is-open { color: var(--danger); }
-        .wr-unit { color: var(--text-secondary); font-size: 0.82rem; font-weight: 500; }
         .wr-note-sm { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
         @media (max-width: 900px) { .wr-defs { grid-template-columns: 1fr; column-gap: 0; } }
         @media (max-width: 640px) {
@@ -8117,7 +8116,7 @@ function openWorkerAddModal(preFacId = null) {
                     : '<span class="badge badge-warning">عهدة معلقة</span>';
                 const otherNote = r.other > 0 ? `<span class="wr-note-sm">تالف/مفقود: ${r.other}</span>` : '';
                 return `<tr>
-                    <td class="wr-cust-name" data-label="الصنف"><span>${wrEsc(r.name)} <span class="wr-unit">${wrEsc(r.unit)}</span></span></td>
+                    <td class="wr-cust-name" data-label="الصنف"><span>${wrEsc(r.name)}</span></td>
                     <td data-label="المصروف">${r.issued}</td>
                     <td data-label="المرتجع">${r.returned}</td>
                     <td data-label="المتبقي عليه" class="wr-open${settled ? '' : ' is-open'}">${r.open}</td>
