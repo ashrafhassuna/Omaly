@@ -306,6 +306,7 @@
         .product-name { direction: ltr; unicode-bidi: isolate; font-weight: 700; letter-spacing: 0.3px; }
         .sidebar-header h2.product-name { font-size: 1.45rem; }
         .auth-card h2.product-name { font-size: 1.85rem; margin-bottom: 8px; }
+        .brand-lockup{display:inline-flex;align-items:center;gap:.44em;direction:ltr;unicode-bidi:isolate;line-height:1;letter-spacing:.3px;font-weight:700}.brand-lockup .brand-mark{display:block;flex:0 0 auto}.brand-lockup .brand-mark svg{display:block;width:1.12em;height:1.12em}.auth-card .brand-lockup{justify-content:center}
         .sidebar-header .company-sub {
             font-size: 0.85rem;
             color: var(--text-secondary);
@@ -1409,7 +1410,7 @@
     <div id="auth-screen" class="auth-overlay" style="display:none;">
         <div class="auth-card">
             <div id="auth-brand" class="auth-brand"></div>
-            <h2 class="product-name">Omaly</h2>
+            <h2 id="app-title" class="product-name brand-lockup"><span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="7" fill="#4338ca"/><circle cx="8" cy="11.4" r="3" fill="#fff"/><circle cx="16" cy="11.4" r="3" fill="#fff"/><circle cx="24" cy="11.4" r="3" fill="#fff"/><path d="M3.00 26.20 V22.20 A4.40 4.40 0 0 1 7.40 17.80 H24.60 A4.40 4.40 0 0 1 29.00 22.20 V26.20 Z" fill="#fff"/></svg></span><span class="brand-word" data-brand-word>Omaly</span></h2>
             <div id="auth-company" class="auth-company"></div>
             <div id="auth-error-msg"></div>
 
@@ -1502,7 +1503,7 @@
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <h2 id="app-title" class="product-name">Omaly</h2>
+                <h2 class="product-name brand-lockup"><span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="7" fill="#4338ca"/><circle cx="8" cy="11.4" r="3" fill="#fff"/><circle cx="16" cy="11.4" r="3" fill="#fff"/><circle cx="24" cy="11.4" r="3" fill="#fff"/><path d="M3.00 26.20 V22.20 A4.40 4.40 0 0 1 7.40 17.80 H24.60 A4.40 4.40 0 0 1 29.00 22.20 V26.20 Z" fill="#fff"/></svg></span><span class="brand-word" data-brand-word>Omaly</span></h2>
                 <div id="company-name-sub" class="company-sub"></div>
             </div>
             <div class="sidebar-header-actions">
@@ -3096,7 +3097,7 @@
             });
             const appTitle = document.getElementById('app-title');
             if (appTitle) {
-                appTitle.textContent = 'Omaly';
+                if (!appTitle.querySelector('[data-brand-word]')) appTitle.textContent = 'Omaly';
             }
         }
 
