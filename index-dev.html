@@ -16,7 +16,7 @@
     <title>Omaly</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Almarai:wght@400;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600&family=Rubik:wght@400;600;700&family=Changa:wght@400;600&family=El+Messiri:wght@400;600&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #4338ca;
@@ -1075,40 +1075,47 @@
         .palette-card.is-selected .palette-check, .palette-card:has(input:checked) .palette-check { opacity:1; transform: scale(1); }
 
         /* معاينة الخط وحجم الخط */
-        .disp-preview { margin-top:12px; padding:12px 14px; border-radius:10px; border:1px dashed var(--border); background: var(--surface); color: var(--text); }
-        .disp-preview-cap { font-size:0.75rem; font-weight:700; color: var(--text-secondary); margin-bottom:6px; }
         /* إعدادات الشاشة: ثلاث أعمدة بعرض المحتوى، والفراغ يفضل على الشمال */
         .disp-cols { display:flex; align-items:flex-start; gap:14px; justify-content:flex-start; flex-wrap:nowrap; }
         .disp-col { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:14px; flex:0 0 auto; }
-        .disp-col-size { flex:0 0 430px; }
-        .disp-col-fonts { flex:0 0 300px; }
-        .disp-col-fonts .font-list { max-height:468px; }
-        #disp-font-size { accent-color: var(--primary); }
+        .disp-col-type { flex:0 0 300px; }
+        /* شريط زي إكسل: صندوق اسم الخط وجنبه صندوق الحجم */
+        .disp-toolbar { display:flex; align-items:center; gap:10px; }
+        .disp-field { position:relative; display:inline-block; }
+        .disp-field-font { flex:1 1 auto; min-width:0; }
+        .disp-field-size { flex:0 0 auto; }
+        .disp-box { display:inline-flex; align-items:center; justify-content:space-between; gap:6px; width:100%;
+            padding:5px 9px; border:1.5px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text);
+            cursor:pointer; font-family:inherit; font-size:0.85rem; font-weight:600; line-height:1.5;
+            transition:border-color .15s ease, box-shadow .15s ease; }
+        .disp-box:hover, .disp-box.is-open { border-color:var(--primary); }
+        .disp-box.is-open { box-shadow:0 0 0 3px rgba(var(--primary-rgb),0.12); }
+        .disp-box-size { min-width:74px; justify-content:space-between; font-weight:700; font-variant-numeric:tabular-nums; }
+        .disp-box-font span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .disp-list { position:absolute; top:calc(100% + 6px); inset-inline-start:0; min-width:100%; max-height:320px; overflow-y:auto;
+            background:var(--surface); border:1.5px solid var(--border); border-radius:10px; padding:4px; z-index:60;
+            display:flex; flex-direction:column; gap:1px; }
+        .disp-list[hidden] { display:none; }
+        .disp-size-list { min-width:88px; max-height:330px; }
+        .disp-font-list { min-width:196px; }
+        .font-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:5px 8px; border:0; border-radius:6px;
+            background:transparent; color:var(--text); cursor:pointer; font-size:0.95rem; font-weight:400; line-height:1.7; text-align:start;
+            white-space:nowrap; }
+        .font-item:hover { background:rgba(var(--primary-rgb),0.10); }
+        .font-item.is-cur { font-weight:700; color:var(--primary-text); }
+        .font-item .font-tick { width:13px; height:13px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:var(--primary); }
+        .size-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 8px; border:0; border-radius:6px;
+            background:transparent; color:var(--text); cursor:pointer; font-family:inherit; font-size:0.82rem; font-weight:600;
+            font-variant-numeric:tabular-nums; text-align:start; }
+        .size-item:hover { background:rgba(var(--primary-rgb),0.10); }
+        .size-item.is-cur { color:var(--primary-text); font-weight:700; }
+        .size-item .size-tick { width:12px; height:12px; display:flex; align-items:center; justify-content:center; color:var(--primary); }
         .disp-save-row { display:flex; justify-content:flex-start; margin-top:14px; }
         .disp-col-head { font-weight:bold; display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.95rem; color:var(--text); }
         .disp-col-colors .palette-grid { grid-template-columns: repeat(2, 132px); gap:8px; }
         .disp-col-colors .palette-card { padding:8px; gap:6px; border-radius:10px; }
         .disp-col-colors .palette-swatch { height:20px; }
         .disp-col-colors .palette-name { font-size:0.74rem; }
-        .font-list { display:flex; flex-direction:column; gap:6px; max-height:352px; overflow-y:auto; padding-inline-end:2px; }
-        .font-card { display:flex; align-items:center; justify-content:space-between; gap:10px; width:190px;
-            padding:8px 10px; border:1.5px solid var(--border); border-radius:9px; background:var(--surface);
-            color:var(--text); cursor:pointer; text-align:start; font-size:0.95rem; line-height:1.5;
-            transition: border-color .15s ease, box-shadow .15s ease; }
-        .font-card:hover { border-color:var(--primary); }
-        .font-card.is-picked { border-color:var(--primary); box-shadow:0 0 0 3px rgba(var(--primary-rgb),0.12); }
-        .font-card .fc-name { font-weight:600; }
-        .font-card .fc-tick { flex:0 0 auto; width:16px; height:16px; border-radius:50%; background:var(--primary); color:#fff;
-            display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.6); transition:opacity .15s ease, transform .15s ease; }
-        .font-card.is-picked .fc-tick { opacity:1; transform:scale(1); }
-        .size-val { margin-inline-start:auto; color:var(--primary-text); font-weight:700; font-variant-numeric:tabular-nums; }
-        .size-scale { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-secondary); margin:2px 2px 10px; font-variant-numeric:tabular-nums; }
-        .size-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; direction:rtl; }
-        .size-chip { padding:5px 10px; text-align:center; border:1.5px solid var(--border); border-radius:8px; background:var(--surface);
-            color:var(--text); cursor:pointer; font-size:0.82rem; font-weight:600; font-variant-numeric:tabular-nums;
-            transition:border-color .15s ease, box-shadow .15s ease; }
-        .size-chip:hover { border-color:var(--primary); }
-        .size-chip.is-picked { border-color:var(--primary); box-shadow:0 0 0 3px rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
         /* حالة المزامنة مع السحابة */
         .sync-status { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border-radius:10px;
             border:1px solid var(--border); background:var(--bg); font-size:0.9rem; line-height:1.7; }
@@ -1775,7 +1782,7 @@
                 address_label: 'العنوان', comm_reg: 'السجل التجاري', tax_card: 'البطاقة الضريبية',
                 save_company: 'حفظ إعدادات وشعار الشركة', backup_section: 'النسخ الاحتياطي لقاعدة بيانات هذا الحساب',
                 backup_desc: 'يمكنك تنزيل نسخة من بياناتك أو استعادتها بأمان', export_json: 'تصدير نسخة JSON', restore_json: 'استعادة نسخة',
-                display_colors: 'ألوان النظام', display_font: 'نوع الخط', display_font_size: 'حجم الخط',
+                display_colors: 'ألوان النظام', display_font: 'نوع الخط', display_font_size: 'حجم الخط', display_font_block: 'الخط وحجمه',
                 pal_indigo: 'نيلي + تركواز (موصى به)', pal_blue: 'أزرق ملكي + أخضر زمردي', pal_teal: 'تركواز + عنبري', pal_purple: 'بنفسجي + وردي', pal_orange: 'برتقالي محروق + تركواز', pal_forest: 'أخضر غابي + أزرق سماوي',
                 pal_rose: 'وردي + تركواز', pal_slate: 'رمادي مزرق + تركواز', pal_amber: 'عنبري + أزرق', pal_cyan: 'سماوي غامق + عنبري', pal_olive: 'زيتوني + بنفسجي', pal_fuchsia: 'فوشيا + تركواز',
                 disp_preview_cap: 'معاينة مباشرة', disp_preview_text: 'نموذج معاينة: إدارة العهد والعاملين — العمال والمصانع ١٢٣٤٥',
@@ -1863,7 +1870,7 @@
                 address_label: 'Address', comm_reg: 'Commercial Registration', tax_card: 'Tax Card',
                 save_company: 'Save Company Settings & Logo', backup_section: 'Database Backup for This Account',
                 backup_desc: 'You can download a copy of your data or restore it safely', export_json: 'Export JSON Backup', restore_json: 'Restore Backup',
-                display_colors: 'System Colors', display_font: 'Font Type', display_font_size: 'Font Size',
+                display_colors: 'System Colors', display_font: 'Font Type', display_font_size: 'Font Size', display_font_block: 'Font & size',
                 pal_indigo: 'Indigo + Teal (recommended)', pal_blue: 'Royal Blue + Emerald', pal_teal: 'Teal + Amber', pal_purple: 'Purple + Rose', pal_orange: 'Burnt Orange + Teal', pal_forest: 'Forest Green + Sky Blue',
                 pal_rose: 'Rose + Teal', pal_slate: 'Slate + Teal', pal_amber: 'Amber + Blue', pal_cyan: 'Deep Cyan + Amber', pal_olive: 'Olive + Violet', pal_fuchsia: 'Fuchsia + Teal',
                 disp_preview_cap: 'Live preview', disp_preview_text: 'Preview sample: Worker Custody Management — 12345',
@@ -7898,21 +7905,26 @@
                                 <div class="palette-grid">${dispPaletteCards(disp.palette)}</div>
                             </section>
 
-                            <section class="disp-col disp-col-fonts">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>${t('display_font')}</div>
-                                <div class="font-list">${dispFontCards(disp.font)}</div>
-                            </section>
-
-                            <section class="disp-col disp-col-size">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>${t('display_font_size')}<span class="size-val" id="disp-font-size-val">${disp.fontSize || 100}%</span></div>
-                                <input type="range" id="disp-font-size" min="70" max="200" step="5" value="${disp.fontSize || 100}" oninput="dispPreviewSize(this.value)" onchange="dispPickSize(this.value)" onmouseleave="dispRestore()" style="width:100%;">
-                                <div class="size-scale"><span>70%</span><span>85%</span><span>100%</span><span>115%</span><span>130%</span><span>150%</span><span>175%</span><span>200%</span></div>
-                                <div class="size-chips">${dispSizeChips(disp.fontSize)}</div>
-                                <div class="disp-preview">
-                                    <div class="disp-preview-cap">${t('disp_preview_cap')}</div>
-                                    <div id="disp-preview-text" style="font-family:${dispFontStack(disp.font)}; font-size:${dispPreviewPx(disp.fontSize)}px; line-height:1.8;">${t('disp_preview_text')}</div>
+                            <section class="disp-col disp-col-type">
+                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>${t('display_font_block')}</div>
+                                <div class="disp-toolbar">
+                                    <span class="disp-field disp-field-font">
+                                        <button type="button" class="disp-box disp-box-font" id="disp-font-box" style="font-family:${dispFontStack(disp.font)};" onclick="dispToggleFontList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font')}">
+                                            <span id="disp-font-val">${dispFontLabel(disp.font)}</span>
+                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                        </button>
+                                        <div class="disp-list disp-font-list" id="disp-font-list" role="listbox" aria-label="${t('display_font')}" hidden>${dispFontList(disp.font)}</div>
+                                    </span>
+                                    <span class="disp-field disp-field-size">
+                                        <button type="button" class="disp-box disp-box-size" id="disp-size-box" onclick="dispToggleSizeList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font_size')}">
+                                            <span id="disp-font-size-val">${disp.fontSize || 100}%</span>
+                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                        </button>
+                                        <div class="disp-list disp-size-list" id="disp-size-list" role="listbox" aria-label="${t('display_font_size')}" hidden>${dispSizeList(disp.fontSize)}</div>
+                                    </span>
                                 </div>
                             </section>
+
                         </div>
 
                         <div class="disp-save-row">
@@ -11131,24 +11143,45 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         // خطوط عربية جاهزة (بدون أي مكتبة جديدة) + معاينة مباشرة
         const DISP_DEFAULT_PALETTE = 'indigo';
         const DISP_PALETTES = {"indigo": {"p": "#4338ca", "ph": "#3a30ae", "s": "#0f766e", "sh": "#0d655f", "pr": "67,56,202", "sr": "15,118,110", "ptl": "#4338ca", "ptd": "#aaa5e7", "stl": "#0e7068", "std": "#7db5b1"}, "blue": {"p": "#2563eb", "ph": "#2055ca", "s": "#047857", "sh": "#03674b", "pr": "37,99,235", "sr": "4,120,87", "ptl": "#225bd8", "ptd": "#89abf4", "stl": "#047354", "std": "#7cb9a8"}, "teal": {"p": "#0f766e", "ph": "#0d655f", "s": "#b45309", "sh": "#9b4708", "pr": "15,118,110", "sr": "180,83,9", "ptl": "#0e7068", "ptd": "#7db5b1", "stl": "#a24b08", "std": "#d59f75"}, "purple": {"p": "#7c3aed", "ph": "#6b32cc", "s": "#be185d", "sh": "#a31550", "pr": "124,58,237", "sr": "190,24,93", "ptl": "#7838e6", "ptd": "#bc9bf6", "stl": "#bc185c", "std": "#e195b4"}, "orange": {"p": "#c2410c", "ph": "#a7380a", "s": "#0e7490", "sh": "#0c647c", "pr": "194,65,12", "sr": "14,116,144", "ptl": "#b13b0b", "ptd": "#df9a7e", "stl": "#0d6d87", "std": "#7db4c3"}, "forest": {"p": "#15803d", "ph": "#126e34", "s": "#0369a1", "sh": "#035a8a", "pr": "21,128,61", "sr": "3,105,161", "ptl": "#137438", "ptd": "#7cb892", "stl": "#0369a1", "std": "#7cb1ce"},"rose": {"p": "#be123c", "ph": "#a30f33", "s": "#0f766e", "sh": "#0d655f", "pr": "190,18,60", "sr": "15,118,110", "ptl": "#be123c", "ptd": "#f0a3b4", "stl": "#0f766e", "std": "#7db5b1"},"slate": {"p": "#334155", "ph": "#2a3647", "s": "#0f766e", "sh": "#0d655f", "pr": "51,65,85", "sr": "15,118,110", "ptl": "#334155", "ptd": "#b7c0cd", "stl": "#0f766e", "std": "#7db5b1"},"amber": {"p": "#b45309", "ph": "#9b4708", "s": "#1d4ed8", "sh": "#1a44bb", "pr": "180,83,9", "sr": "29,78,216", "ptl": "#b45309", "ptd": "#e5bd8e", "stl": "#1d4ed8", "std": "#a8bdf3"},"cyan": {"p": "#0e7490", "ph": "#0c647c", "s": "#b45309", "sh": "#9b4708", "pr": "14,116,144", "sr": "180,83,9", "ptl": "#0e7490", "ptd": "#93c6d3", "stl": "#b45309", "std": "#e5bd8e"},"olive": {"p": "#4d7c0f", "ph": "#436c0d", "s": "#7c3aed", "sh": "#6b32cc", "pr": "77,124,15", "sr": "124,58,237", "ptl": "#4d7c0f", "ptd": "#bcd391", "stl": "#7c3aed", "std": "#c3aaf6"},"fuchsia": {"p": "#a21caf", "ph": "#8d1899", "s": "#0f766e", "sh": "#0d655f", "pr": "162,28,175", "sr": "15,118,110", "ptl": "#a21caf", "ptd": "#e0a6e7", "stl": "#0f766e", "std": "#7db5b1"}};
-        const DISP_FONT_STACKS = {
-            plex: "'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            cairo: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            tajawal: "'Tajawal', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            system: "'Segoe UI', Tahoma, 'Cairo', Arial, sans-serif",
-            times: "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            arial: "'Segoe UI', Tahoma, Arial, sans-serif",
-            almarai: "'Almarai', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            noto_kufi: "'Noto Kufi Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            readex: "'Readex Pro', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            rubik: "'Rubik', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            changa: "'Changa', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            messiri: "'El Messiri', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            amiri: "'Amiri', 'Cairo', 'Segoe UI', Tahoma, Arial, serif",
-            naskh: "'Noto Naskh Arabic', 'Cairo', 'Segoe UI', Tahoma, serif"
-        };
-        const DISP_FONT_ORDER = ['plex', 'cairo', 'tajawal', 'almarai', 'noto_kufi', 'readex', 'rubik', 'changa', 'messiri', 'amiri', 'naskh', 'system'];
-        const DISP_SIZE_STEPS = [70, 80, 90, 100, 110, 125, 150, 175, 200];
+        // كل خطوط القايمة: الاسم بلغتين، مجموعة الخطوط، ومجموعة جوجل (اللي بتتحمّل عند الطلب بس)
+        const DISP_FONTS = [
+            { k:'plex',        ar:'آي بي إم بلكس',  en:'IBM Plex Sans Arabic', stack:"'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'IBM+Plex+Sans+Arabic:wght@400;600;700' },
+            { k:'cairo',       ar:'كايرو',          en:'Cairo',               stack:"'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Cairo:wght@400;600;700' },
+            { k:'tajawal',     ar:'تجوّل',          en:'Tajawal',             stack:"'Tajawal', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Tajawal:wght@400;500;700' },
+            { k:'almarai',     ar:'المراعي',        en:'Almarai',             stack:"'Almarai', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Almarai:wght@400;700' },
+            { k:'noto_kufi',   ar:'نوتو كوفي',      en:'Noto Kufi Arabic',    stack:"'Noto Kufi Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Noto+Kufi+Arabic:wght@400;600;700' },
+            { k:'readex',      ar:'ريدكس برو',      en:'Readex Pro',          stack:"'Readex Pro', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Readex+Pro:wght@400;600' },
+            { k:'rubik',       ar:'روبيك',          en:'Rubik',               stack:"'Rubik', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Rubik:wght@400;600;700' },
+            { k:'changa',      ar:'تشانجا',         en:'Changa',              stack:"'Changa', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Changa:wght@400;600' },
+            { k:'messiri',     ar:'المصري',         en:'El Messiri',          stack:"'El Messiri', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'El+Messiri:wght@400;600' },
+            { k:'amiri',       ar:'أميري',          en:'Amiri',               stack:"'Amiri', 'Cairo', 'Segoe UI', Tahoma, Arial, serif", g:'Amiri:wght@400;700' },
+            { k:'naskh',       ar:'نوتو نسخ',       en:'Noto Naskh Arabic',   stack:"'Noto Naskh Arabic', 'Cairo', 'Segoe UI', Tahoma, serif", g:'Noto+Naskh+Arabic:wght@400;600' },
+            { k:'reem_kufi',   ar:'ريم كوفي',       en:'Reem Kufi',           stack:"'Reem Kufi', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Reem+Kufi:wght@400;600' },
+            { k:'aref',        ar:'عارف رقعة',      en:'Aref Ruqaa',          stack:"'Aref Ruqaa', 'Amiri', 'Traditional Arabic', serif", g:'Aref+Ruqaa:wght@400;700' },
+            { k:'scheherazade',ar:'شهرزاد',         en:'Scheherazade New',    stack:"'Scheherazade New', 'Amiri', 'Traditional Arabic', serif", g:'Scheherazade+New:wght@400;700' },
+            { k:'alexandria',  ar:'الإسكندرية',     en:'Alexandria',          stack:"'Alexandria', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif", g:'Alexandria:wght@400;600' },
+            { k:'system',      ar:'خط النظام',      en:'System font',         stack:"'Segoe UI', Tahoma, 'Cairo', Arial, sans-serif" },
+            { k:'tahoma',      ar:'تاهوما',         en:'Tahoma',              stack:"Tahoma, 'Segoe UI', Arial, sans-serif" },
+            { k:'arial',       ar:'أريال',          en:'Arial',               stack:"Arial, Tahoma, 'Segoe UI', sans-serif" },
+            { k:'verdana',     ar:'فيردانا',        en:'Verdana',             stack:"Verdana, Tahoma, Arial, sans-serif" },
+            { k:'trebuchet',   ar:'تريكبوت',        en:'Trebuchet MS',        stack:"'Trebuchet MS', Tahoma, Arial, sans-serif" },
+            { k:'georgia',     ar:'جورجيا',         en:'Georgia',             stack:"Georgia, 'Times New Roman', serif" },
+            { k:'times',       ar:'تايمز نيو رومان', en:'Times New Roman',    stack:"'Times New Roman', Times, serif" },
+            { k:'courier',     ar:'كوريير',         en:'Courier New',         stack:"'Courier New', Courier, monospace" },
+            { k:'traditional', ar:'تراثي',          en:'Traditional Arabic',  stack:"'Traditional Arabic', 'Simplified Arabic', 'Times New Roman', serif" },
+            { k:'simplified',  ar:'مبسط',           en:'Simplified Arabic',   stack:"'Simplified Arabic', 'Traditional Arabic', Tahoma, serif" },
+            { k:'sakkal',      ar:'سكّال مجلة',     en:'Sakkal Majalla',      stack:"'Sakkal Majalla', 'Traditional Arabic', Tahoma, serif" },
+            { k:'typesetting', ar:'طباعة عربية',    en:'Arabic Typesetting',  stack:"'Arabic Typesetting', 'Traditional Arabic', 'Times New Roman', serif" },
+            { k:'andalus',     ar:'أندلس',          en:'Andalus',             stack:"Andalus, 'Traditional Arabic', 'Times New Roman', serif" }
+        ];
+        const DISP_FONT_STACKS = {}, DISP_FONT_LABELS = {}, DISP_FONT_GOOGLE = {}, DISP_FONT_ORDER = [];
+        DISP_FONTS.forEach(function (f) {
+            DISP_FONT_STACKS[f.k] = f.stack;
+            DISP_FONT_LABELS[f.k] = { ar: f.ar, en: f.en };
+            if (f.g) DISP_FONT_GOOGLE[f.k] = f.g;
+            DISP_FONT_ORDER.push(f.k);
+        });
+        const DISP_SIZE_STEPS = [70, 80, 90, 100, 110, 120, 135, 150, 175, 200];
 
         // كروت الألوان والخطوط والمقاسات (تتولد من نفس البيانات المحفوظة)
         function dispPaletteCards(selected) {
@@ -11163,33 +11196,87 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     + '</span></span></label>';
             }).join('');
         }
-        function dispFontCards(selected) {
+        function dispFontLabel(k) {
+            var l = DISP_FONT_LABELS[k];
+            if (!l) return k;
+            return l[currentLang] || l.ar || k;
+        }
+        // تحميل خطوط جوجل عند الحاجة بس (فتح القايمة أو المرور بالماوس عليها)
+        var dispLoadedFonts = { 'Cairo:wght@400;600;700': 1, 'IBM+Plex+Sans+Arabic:wght@400;600;700': 1, 'Tajawal:wght@400;500;700': 1 };
+        function dispEnsureFonts(keys) {
+            var fresh = [];
+            (keys || []).forEach(function (k) {
+                var g = DISP_FONT_GOOGLE[k];
+                if (g && !dispLoadedFonts[g]) { dispLoadedFonts[g] = 1; fresh.push(g); }
+            });
+            if (!fresh.length) return;
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=' + fresh.join('&family=') + '&display=swap';
+            document.head.appendChild(link);
+        }
+        function dispFontList(current) {
+            var tick = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
             return DISP_FONT_ORDER.map(function (k) {
-                var on = selected === k ? ' is-picked' : '';
-                return '<button type="button" class="font-card' + on + '" data-font="' + k + '" style="font-family:' + dispFontStack(k) + ';"'
+                var on = (k === current);
+                return '<button type="button" class="font-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-font="' + k + '"'
+                    + ' style="font-family:' + dispFontStack(k) + ';"'
                     + ' onmouseenter="dispPreviewFont(\'' + k + '\')" onmouseleave="dispRestore()" onclick="dispPickFont(\'' + k + '\')">'
-                    + '<span class="fc-name">' + t('font_' + k) + '</span>'
-                    + '<span class="fc-tick"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>'
-                    + '</button>';
+                    + '<span>' + dispFontLabel(k) + '</span><span class="font-tick">' + (on ? tick : '') + '</span></button>';
             }).join('');
         }
-        function dispSizeChips(current) {
+        function dispToggleFontList(e) {
+            if (e) e.stopPropagation();
+            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
+            if (!list || !box) return;
+            if (list.hasAttribute('hidden')) {
+                dispCloseSizeList();
+                dispEnsureFonts(DISP_FONT_ORDER);
+                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
+            } else {
+                dispCloseFontList();
+            }
+        }
+        function dispCloseFontList() {
+            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
+            if (list) list.setAttribute('hidden', '');
+            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
+        }
+        function dispSizeList(current) {
             var cur = Number(current) || 100;
+            var tick = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
             return DISP_SIZE_STEPS.map(function (v) {
-                return '<button type="button" class="size-chip' + (cur === v ? ' is-picked' : '') + '" data-size="' + v + '"'
-                    + ' onmouseenter="dispPreviewSize(' + v + ')" onmouseleave="dispRestore()" onclick="dispPickSize(' + v + ')">' + v + '%</button>';
+                var on = (v === cur);
+                return '<button type="button" class="size-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-size="' + v + '"'
+                    + ' onmouseenter="dispPreviewSize(' + v + ')" onmouseleave="dispRestore()" onclick="dispPickSize(' + v + ')">'
+                    + '<span>' + v + '%</span><span class="size-tick">' + (on ? tick : '') + '</span></button>';
             }).join('');
         }
+        function dispToggleSizeList(e) {
+            if (e) e.stopPropagation();
+            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
+            if (!list || !box) return;
+            if (list.hasAttribute('hidden')) {
+                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
+            } else {
+                dispCloseSizeList();
+            }
+        }
+        function dispCloseSizeList() {
+            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
+            if (list) list.setAttribute('hidden', '');
+            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
+        }
+        document.addEventListener('click', function (e) {
+            var sb = document.getElementById('disp-size-box'), sl = document.getElementById('disp-size-list');
+            if (sb && sl && !sb.contains(e.target) && !sl.contains(e.target)) dispCloseSizeList();
+            var fb = document.getElementById('disp-font-box'), fl = document.getElementById('disp-font-list');
+            if (fb && fl && !fb.contains(e.target) && !fl.contains(e.target)) dispCloseFontList();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dispCloseSizeList(); dispCloseFontList(); } });
         function dispFontStack(key) { return DISP_FONT_STACKS[key] || DISP_FONT_STACKS.plex; }
         function dispPreviewPx(pct) { return Math.round(16 * (Number(pct) || 100) / 100); }
-        function updateDispPreview() {
-            const box = document.getElementById('disp-preview-text');
-            if (!box) return;
-            const sel = document.getElementById('disp-font');
-            const rng = document.getElementById('disp-font-size');
-            box.style.fontFamily = dispFontStack(sel ? sel.value : 'plex');
-            box.style.fontSize = dispPreviewPx(rng ? rng.value : 100) + 'px';
-        }
+        function updateDispPreview() { dispSyncPreviewBox(); }
 
         function getDisplaySettings() {
             try {
@@ -11229,6 +11316,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var dispPending = null;
         function dispApply(s) {
             var root = document.documentElement;
+            dispEnsureFonts([s.font]);
             var pal = DISP_PALETTES[s.palette] || DISP_PALETTES[DISP_DEFAULT_PALETTE];
             root.style.setProperty('--primary', pal.p);
             root.style.setProperty('--primary-hover', pal.ph);
@@ -11263,7 +11351,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             if (val) val.textContent = (Number(e.fontSize) || 100) + '%';
         }
         function dispPreviewPalette(k) { var e = dispEffective(); e.palette = k; dispApply(e); dispSyncPreviewBox(e); }
-        function dispPreviewFont(k) { var e = dispEffective(); e.font = k; dispApply(e); dispSyncPreviewBox(e); }
+        function dispPreviewFont(k) { dispEnsureFonts([k]); var e = dispEffective(); e.font = k; dispApply(e); dispSyncPreviewBox(e); }
         function dispPreviewSize(v) { var e = dispEffective(); e.fontSize = v; dispApply(e); dispSyncPreviewBox(e); }
         function dispRestore() { dispApply(dispEffective()); dispSyncPreviewBox(); }
         function dispPickPalette(k) {
@@ -11274,14 +11362,23 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
         function dispPickFont(k) {
             dispPending = dispPending || {}; dispPending.font = k;
-            document.querySelectorAll('.font-card').forEach(function (c) { c.classList.toggle('is-picked', c.getAttribute('data-font') === k); });
+            dispEnsureFonts([k]);
+            var val = document.getElementById('disp-font-val');
+            if (val) val.textContent = dispFontLabel(k);
+            var box = document.getElementById('disp-font-box');
+            if (box) box.style.fontFamily = dispFontStack(k);
+            var list = document.getElementById('disp-font-list');
+            if (list) list.innerHTML = dispFontList(k);
+            dispCloseFontList();
             dispRestore();
         }
         function dispPickSize(v) {
             dispPending = dispPending || {}; dispPending.fontSize = Number(v);
-            var rng = document.getElementById('disp-font-size');
-            if (rng) rng.value = v;
-            document.querySelectorAll('.size-chip').forEach(function (c) { c.classList.toggle('is-picked', Number(c.getAttribute('data-size')) === Number(v)); });
+            var val = document.getElementById('disp-font-size-val');
+            if (val) val.textContent = Number(v) + '%';
+            var list = document.getElementById('disp-size-list');
+            if (list) list.innerHTML = dispSizeList(v);
+            dispCloseSizeList();
             dispRestore();
         }
 
