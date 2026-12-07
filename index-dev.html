@@ -126,7 +126,7 @@
         .wr-body { max-width: 1180px; margin: 0 auto; padding: 22px 26px 70px; }
         .wr-sec-title .cnt { font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(var(--secondary-rgb), 0.18); color: var(--secondary-text); }
         .wr-sec { margin-bottom: 26px; }
-        .wr-sec-title { margin: 0; padding: 10px 16px; font-size: 1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; background: rgba(var(--secondary-rgb), 0.09); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; }
+        .wr-sec-title { margin: 0; padding: 10px 16px; font-size: 1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; background: rgba(var(--secondary-rgb), 0.09); border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; }
         .wr-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 10px 10px; padding: 2px 26px 10px; }
         .wr-defs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
         .wr-def { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--border); }
@@ -151,11 +151,9 @@
         .wr-err-msg { display: block; color: var(--danger); font-size: 0.8rem; margin-top: 4px; }
         .wr-err-msg:empty { display: none; }
         .wr-saved { color: var(--secondary-text); font-size: 0.85rem; font-weight: 700; align-self: center; }
-        .wr-totals { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 0 6px; }
-        .wr-total { flex: 1 1 0; min-width: 128px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: var(--bg); }
-        .wr-total b { display: block; font-size: 1.15rem; color: var(--text); line-height: 1.3; }
-        .wr-total b.is-open { color: var(--danger); }
-        .wr-total span { font-size: 0.8rem; color: var(--text-secondary); }
+        .wr-sec-sum { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+        .wr-sec-sum b { color: var(--text); font-weight: 700; margin-inline-start: 3px; }
+        .wr-sec-sum b.is-open { color: var(--danger); }
         .wr-cust-ro th, .wr-cust-ro td { padding: 12px 10px; }
         .wr-cust-ro td { font-size: 1rem; }
         .wr-cust-ro .wr-open { font-weight: 700; }
@@ -188,8 +186,6 @@
             .wr-cust-ro td::before { content: attr(data-label); color: var(--text-secondary); font-size: 0.85rem; flex: none; }
             .wr-cust-ro td.wr-cust-name { font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
             .wr-cust-ro td.wr-cust-name::before { content: none; }
-            .wr-totals { gap: 8px; }
-            .wr-total { flex: 1 1 calc(50% - 4px); min-width: 0; }
             /* جدول العمال على الموبايل: كل عامل في بطاقة صغيرة */
             #workers-table, #fac-workers-table, #workers-table tbody, #fac-workers-table tbody,
             #workers-table tr, #fac-workers-table tr, #workers-table td, #fac-workers-table td { display: block; width: 100%; }
@@ -7979,9 +7975,10 @@ function openWorkerAddModal(preFacId = null) {
         function wrDef(label, value) {
             return `<div class="wr-def"><span class="wr-def-k">${label}</span><span class="wr-def-v">${value || '-'}</span></div>`;
         }
-        function wrSection(id, title, inner, count) {
+        function wrSection(id, title, inner, count, extra) {
             const cnt = count ? `<span class="cnt">${count}</span>` : '';
-            return `<section class="wr-sec" id="wr-sec-${id}"><h2 class="wr-sec-title">${title}${cnt}</h2><div class="wr-panel">${inner}</div></section>`;
+            const ex = extra || '';
+            return `<section class="wr-sec" id="wr-sec-${id}"><h2 class="wr-sec-title">${title}${cnt}${ex}</h2><div class="wr-panel">${inner}</div></section>`;
         }
         function wrUnsettledCount(w) {
             const custody = getWorkerCustody(w.id);
@@ -8098,17 +8095,21 @@ function openWorkerAddModal(preFacId = null) {
             t.items = rows.length;
             return { rows: rows, totals: t };
         }
+        function wrCustodySummaryHtml(w) {
+            const d = wrCustodyData(w);
+            if (!d.rows.length) return '';
+            return `<span class="wr-sec-sum">
+                    <span>الأصناف <b>${d.totals.items}</b></span>
+                    <span>المصروف <b>${d.totals.issued}</b></span>
+                    <span>المسلَّم <b>${d.totals.returned}</b></span>
+                    <span>المتبقي <b class="${d.totals.open > 0 ? 'is-open' : ''}">${d.totals.open}</b></span>
+                </span>`;
+        }
         function wrCustodySectionHtml(w) {
             const d = wrCustodyData(w);
             if (!d.rows.length) {
                 return '<div class="wr-empty">لا توجد عهدة مسجلة على هذا العامل.</div>';
             }
-            const totals = `<div class="wr-totals">
-                    <div class="wr-total"><b>${d.totals.items}</b><span>عدد الأصناف</span></div>
-                    <div class="wr-total"><b>${d.totals.issued}</b><span>إجمالي المصروف</span></div>
-                    <div class="wr-total"><b>${d.totals.returned}</b><span>إجمالي المسلَّم</span></div>
-                    <div class="wr-total"><b class="${d.totals.open > 0 ? 'is-open' : ''}">${d.totals.open}</b><span>إجمالي المتبقي عليه</span></div>
-                </div>`;
             const body = d.rows.map(r => {
                 const settled = r.open === 0;
                 const badge = settled
@@ -8123,7 +8124,7 @@ function openWorkerAddModal(preFacId = null) {
                     <td data-label="الحالة">${badge}${otherNote}</td>
                 </tr>`;
             }).join('');
-            return totals + `<table class="wr-cust wr-cust-ro"><thead><tr>
+            return `<table class="wr-cust wr-cust-ro"><thead><tr>
                     <th>الصنف</th><th>المصروف</th><th>المسلَّم</th><th>المتبقي عليه</th><th>الحالة</th>
                 </tr></thead><tbody>${body}</tbody></table>`;
         }
@@ -8175,7 +8176,7 @@ function openWorkerAddModal(preFacId = null) {
             ov.innerHTML = head + `<div class="wr-body">
                 ${wrSection('main', 'البيانات الأساسية', mainInner)}
                 ${wrSection('housing', 'السكن', housingInner)}
-                ${wrSection('custody', 'العهد', wrCustodySectionHtml(w))}
+                ${wrSection('custody', 'العهد', wrCustodySectionHtml(w), '', wrCustodySummaryHtml(w))}
                 ${wrSection('notes', 'الملاحظات والمستندات', notesInner)}
             </div>`;
             wrSyncApartments(w.apartment);
