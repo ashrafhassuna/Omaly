@@ -8537,9 +8537,9 @@ function nextWorkerCode(reserved) {
         }
         function wrDaysBetween(from, to) {
             const a = wrDayMs(from);
-            if (a === null) return 0;
+            if (a === null) return null;
             const b = to ? wrDayMs(to) : wrDayMs(todayLocal());
-            if (b === null) return 0;
+            if (b === null) return null;
             return Math.max(0, Math.round((b - a) / 86400000));
         }
         function wrDateLabel(s) {
@@ -8551,27 +8551,43 @@ function nextWorkerCode(reserved) {
         }
         // فترات العمل: من البيانات المحفوظة، أو فترة واحدة مبنية من بيانات العامل الحالية من غير أي تعديل على البيانات
         function wrAssignmentsOf(w) {
-            if (w && Array.isArray(w.assignments) && w.assignments.length) {
-                return w.assignments.filter(a => a && typeof a === 'object').map(a => ({
-                    factoryId: (a.factoryId === 0 || a.factoryId) ? a.factoryId : null,
-                    jobTitle: a.jobTitle || '',
-                    from: a.from || '',
-                    to: a.to || null
-                }));
+            const out = [];
+            if (w && Array.isArray(w.assignments)) {
+                w.assignments.forEach(a => {
+                    if (!a || typeof a !== 'object') return;
+                    if (wrDayMs(a.from) === null) return;
+                    out.push({
+                        factoryId: (a.factoryId === 0 || a.factoryId) ? a.factoryId : null,
+                        jobTitle: (typeof a.jobTitle === 'string') ? a.jobTitle : (a.jobTitle ? String(a.jobTitle) : ''),
+                        from: (typeof a.from === 'string') ? a.from : '',
+                        to: (typeof a.to === 'string' && a.to) ? a.to : null
+                    });
+                });
             }
+            if (out.length) return out;
             const exited = !!(w && w.status && w.status !== 'Active');
+            const sd = (w && typeof w.startDate === 'string' && w.startDate) ? w.startDate : '';
             return [{
                 factoryId: (w && (w.factoryId === 0 || w.factoryId)) ? w.factoryId : null,
-                jobTitle: (w && w.jobTitle) || '',
-                from: (w && w.startDate) || todayLocal(),
-                to: exited ? ((w && w.exitDate) || null) : null
+                jobTitle: (w && typeof w.jobTitle === 'string') ? w.jobTitle : '',
+                from: sd || todayLocal(),
+                to: exited ? ((w && typeof w.exitDate === 'string' && w.exitDate) ? w.exitDate : null) : null,
+                estimated: !sd
             }];
         }
         function wrExitsOf(w) {
             if (w && Array.isArray(w.exits)) {
-                return w.exits.filter(x => x && typeof x === 'object').map(x => ({
-                    from: x.from || '', to: x.to || null, type: x.type || 'Left', notes: x.notes || ''
-                }));
+                const out = [];
+                w.exits.forEach(x => {
+                    if (!x || typeof x !== 'object') return;
+                    out.push({
+                        from: (typeof x.from === 'string') ? x.from : '',
+                        to: (typeof x.to === 'string' && x.to) ? x.to : null,
+                        type: (typeof x.type === 'string' && x.type) ? x.type : 'Left',
+                        notes: (typeof x.notes === 'string') ? x.notes : ''
+                    });
+                });
+                if (out.length) return out;
             }
             if (w && w.status && w.status !== 'Active' && w.exitDate) {
                 return [{ from: w.exitDate, to: null, type: w.status, notes: w.exitNotes || '' }];
@@ -8586,10 +8602,12 @@ function nextWorkerCode(reserved) {
             };
             const rows = [];
             wrAssignmentsOf(w).forEach(a => {
-                rows.push({ kind: 'work', factory: facName(a.factoryId), jobTitle: a.jobTitle || '-', from: a.from, to: a.to || null, days: wrDaysBetween(a.from, a.to) });
+                const bad = !!(a.to && wrDayMs(a.from) !== null && wrDayMs(a.to) !== null && wrDayMs(a.to) < wrDayMs(a.from));
+                rows.push({ kind: 'work', factory: facName(a.factoryId), jobTitle: a.jobTitle || '-', from: a.from, to: a.to || null, days: wrDaysBetween(a.from, a.to), estimated: !!a.estimated || bad });
             });
             wrExitsOf(w).forEach(x => {
-                rows.push({ kind: 'exit', factory: 'خارج الخدمة', jobTitle: wrExitTypeLabel(x.type) + (x.notes ? ' — ' + x.notes : ''), from: x.from, to: x.to || null, days: wrDaysBetween(x.from, x.to) });
+                const badX = !!(x.to && wrDayMs(x.from) !== null && wrDayMs(x.to) !== null && wrDayMs(x.to) < wrDayMs(x.from));
+                rows.push({ kind: 'exit', factory: 'خارج الخدمة', jobTitle: wrExitTypeLabel(x.type) + (x.notes ? ' — ' + x.notes : ''), from: x.from, to: x.to || null, days: wrDaysBetween(x.from, x.to), estimated: badX });
             });
             rows.sort((a, b) => (wrDayMs(a.from) || 0) - (wrDayMs(b.from) || 0));
             return rows;
@@ -8602,9 +8620,9 @@ function nextWorkerCode(reserved) {
                     </tr></thead><tbody>${rows.map(r => `<tr class="${r.kind === 'exit' ? 'is-exit' : ''}">
                         <td class="wr-hist-fac" data-label="المصنع">${wrEsc(r.factory)}</td>
                         <td data-label="المسمى الوظيفي">${wrEsc(r.jobTitle)}</td>
-                        <td data-label="من">${wrEsc(wrDateLabel(r.from))}</td>
+                        <td data-label="من">${(r.estimated || r.days === null) ? '-' : wrEsc(wrDateLabel(r.from))}</td>
                         <td data-label="إلى">${r.to ? wrEsc(wrDateLabel(r.to)) : 'حتى الآن'}</td>
-                        <td data-label="المدة">${r.days} يوم</td>
+                        <td data-label="المدة">${(r.estimated || r.days === null) ? '-' : r.days + ' يوم'}</td>
                     </tr>`).join('')}</tbody></table>`
                 : '<div class="wr-empty">لا توجد فترات مسجلة لهذا العامل.</div>';
             return table + `<div class="wr-hist-notes">
@@ -8621,6 +8639,46 @@ function nextWorkerCode(reserved) {
             const days = works.reduce((a, r) => a + (Number(r.days) || 0), 0);
             const facTxt = n === 1 ? 'مصنع واحد' : (n === 2 ? 'مصنعان' : n + ' مصانع');
             return `<span class="wr-hist-sum"><b>${facTxt}</b> · <b>${days}</b> يوم</span>`;
+        }
+        // إضافة الفترات عند الحفظ: تبنى من البيانات الحالية ولا تحذف أو تعيد كتابة أي حقل قديم
+        function wrSyncHistory(old, patch) {
+            const p = patch || {};
+            const asg = wrAssignmentsOf(old).map(a => ({ factoryId: a.factoryId, jobTitle: a.jobTitle, from: a.from, to: a.to || null }));
+            const exits = wrExitsOf(old).map(x => Object.assign({}, x));
+            const openAt = arr => { let k = -1; arr.forEach((a, i) => { if (!a.to) k = i; }); return k; };
+            const fac = (p.factoryId === 0 || p.factoryId) ? p.factoryId : (old ? old.factoryId : null);
+            const job = p.jobTitle || (old && old.jobTitle) || '';
+            if (Number(fac) !== Number(old && old.factoryId)) {
+                const k = openAt(asg);
+                if (k >= 0) asg[k].to = todayLocal();
+                asg.push({ factoryId: fac, jobTitle: job, from: todayLocal(), to: null });
+            } else {
+                const k = openAt(asg);
+                if (k >= 0) {
+                    asg[k].jobTitle = job;
+                    if (p.startDate) asg[k].from = p.startDate;
+                }
+            }
+            const st = p.status || (old && old.status) || 'Active';
+            if (st !== 'Active') {
+                const day = p.exitDate || todayLocal();
+                asg.forEach(a => { if (!a.to) a.to = day; });
+                const kx = openAt(exits);
+                if (kx >= 0) { exits[kx].type = st; exits[kx].notes = p.exitNotes || ''; }
+                else exits.push({ from: day, to: null, type: st, notes: p.exitNotes || '' });
+            } else if (exits.length) {
+                const kx = openAt(exits);
+                if (kx >= 0) exits[kx].to = todayLocal();
+                if (openAt(asg) < 0) asg.push({ factoryId: fac, jobTitle: job, from: todayLocal(), to: null });
+            }
+            return { assignments: asg, exits: exits };
+        }
+        // الملاحظات القديمة (وممكن تكون متعددة السطور) تفضل زي ما هي لو المستخدم ما غيّرهاش
+        function wrNotesValue(prev, val) {
+            const p = String(prev == null ? '' : prev).replace(/\r/g, '');
+            const v = String(val == null ? '' : val);
+            const norm = t => t.replace(/\s+/g, ' ').trim();
+            return (norm(p) === norm(v)) ? p : v;
         }
         function wrMenuToggle(force) {
             const btn = document.getElementById('wr-more-btn');
@@ -8935,34 +8993,18 @@ function nextWorkerCode(reserved) {
                 workers[idx].apartment = apartment;
             }
             workers[idx].status = newStatus;
-            // سجل العامل: مزامنة فترات العمل مع تعديل المصنع/المسمى/تاريخ التعيين/الخروج
-            const asgS = wrAssignmentsOf(old).map(a => Object.assign({}, a));
-            const exitsS = wrExitsOf(old).map(x => Object.assign({}, x));
-            const openAt = arr => { let k = -1; arr.forEach((a, i) => { if (!a.to) k = i; }); return k; };
-            if (Number(workers[idx].factoryId) !== Number(old.factoryId)) {
-                const k = openAt(asgS);
-                if (k >= 0) asgS[k].to = todayLocal();
-                asgS.push({ factoryId: workers[idx].factoryId, jobTitle: workers[idx].jobTitle, from: todayLocal(), to: null });
-            } else {
-                const k = openAt(asgS);
-                if (k >= 0) {
-                    asgS[k].jobTitle = workers[idx].jobTitle;
-                    if (workers[idx].startDate) asgS[k].from = workers[idx].startDate;
-                }
-            }
-            if (newStatus !== 'Active') {
-                const day = workers[idx].exitDate || todayLocal();
-                asgS.forEach(a => { if (!a.to) a.to = day; });
-                const kx = openAt(exitsS);
-                if (kx >= 0) { exitsS[kx].type = newStatus; exitsS[kx].notes = workers[idx].exitNotes || ''; }
-                else exitsS.push({ from: day, to: null, type: newStatus, notes: workers[idx].exitNotes || '' });
-            } else if (exitsS.length) {
-                const kx = openAt(exitsS);
-                if (kx >= 0) exitsS[kx].to = todayLocal();
-                if (openAt(asgS) < 0) asgS.push({ factoryId: workers[idx].factoryId, jobTitle: workers[idx].jobTitle, from: todayLocal(), to: null });
-            }
-            workers[idx].assignments = asgS;
-            workers[idx].exits = exitsS;
+            workers[idx].notes = wrNotesValue(old.notes, workers[idx].notes);
+            // سجل العامل: مزامنة الفترات — إضافة فقط، ولا يُحذف أو يُعاد كتابة أي حقل قديم
+            const histS = wrSyncHistory(old, {
+                factoryId: workers[idx].factoryId,
+                jobTitle: workers[idx].jobTitle,
+                startDate: workers[idx].startDate,
+                status: newStatus,
+                exitDate: workers[idx].exitDate,
+                exitNotes: workers[idx].exitNotes
+            });
+            workers[idx].assignments = histS.assignments;
+            workers[idx].exits = histS.exits;
             DB.set('Workers', workers);
             wrEpochCacheReset();
             logAudit('Workers', 'EDIT_WORKER', wid, old, workers[idx], 'تعديل بيانات العامل من سجله');
@@ -10713,14 +10755,17 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 workers[idx].apartment = '';
             }
 
-            // سجل العامل: إغلاق فترة العمل الحالية وتسجيل فترة الخروج
-            const exitDay = workers[idx].exitDate || todayLocal();
-            const asgE = wrAssignmentsOf(oldVal).map(a => Object.assign({}, a));
-            const exitsE = wrExitsOf(oldVal).map(x => Object.assign({}, x));
-            asgE.forEach(a => { if (!a.to) a.to = exitDay; });
-            exitsE.push({ from: exitDay, to: null, type: workers[idx].status, notes: workers[idx].exitNotes || '' });
-            workers[idx].assignments = asgE;
-            workers[idx].exits = exitsE;
+            // سجل العامل: إغلاق فترة العمل الحالية وتسجيل فترة الخروج — إضافة فقط
+            const histE = wrSyncHistory(oldVal, {
+                factoryId: workers[idx].factoryId,
+                jobTitle: workers[idx].jobTitle,
+                startDate: workers[idx].startDate,
+                status: workers[idx].status,
+                exitDate: workers[idx].exitDate,
+                exitNotes: workers[idx].exitNotes
+            });
+            workers[idx].assignments = histE.assignments;
+            workers[idx].exits = histE.exits;
             DB.set('Workers', workers);
             wrEpochCacheReset();
             const noteMsg = unsettled > 0 ? `إنهاء خدمة مع بقاء عهدة معلقة (${wrPieces(unsettled)})` : 'إنهاء خدمة - عهد مسواة';
