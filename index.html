@@ -102,6 +102,45 @@
         .verify-banner { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; margin:0 0 14px; padding:10px 14px; border-radius:8px; border:1px solid var(--warning); background:rgba(245,158,11,0.12); color:var(--text-primary, inherit); font-size:0.95rem; }
         .verify-banner-actions { display:flex; gap:8px; flex-wrap:wrap; }
 
+
+        /* ===== سجل العامل (شاشة كاملة) ===== */
+        .wr-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 1500; overflow-y: auto; }
+        .wr-wrap { max-width: 980px; margin: 0 auto; padding: 28px 24px 72px; }
+        .wr-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 26px; }
+        .wr-back { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
+        .wr-actions { margin-inline-start: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+        .wr-actions .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; }
+        .wr-head { margin-bottom: 26px; }
+        .wr-head h2 { margin: 0 0 10px; font-size: 1.7rem; color: var(--primary-text); line-height: 1.4; }
+        .wr-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: var(--text-secondary); font-size: 1rem; }
+        .wr-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px 26px; margin-bottom: 20px; }
+        .wr-card h3 { margin: 0 0 20px; font-size: 1rem; font-weight: 600; color: var(--text-secondary); }
+        .wr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px 32px; }
+        .wr-k { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .wr-v { font-size: 1.08rem; font-weight: 600; line-height: 1.6; word-break: break-word; }
+        .wr-note { line-height: 1.9; white-space: pre-wrap; }
+        @media (max-width: 640px) {
+            .wr-wrap { padding: 18px 14px 80px; }
+            .wr-head h2 { font-size: 1.4rem; }
+            .wr-card { padding: 20px 18px; }
+            .wr-wrap { display: flex; flex-direction: column; }
+            .wr-top { display: contents; }
+            .wr-back { order: 0; align-self: flex-start; }
+            .wr-head { order: 1; margin-top: 16px; }
+            .wr-actions { order: 2; margin-inline-start: 0; width: 100%; margin-bottom: 22px; }
+            .wr-actions .btn { flex: 1 1 auto; justify-content: center; }
+            .wr-card { order: 3; }
+            /* جدول العمال على الموبايل: كل عامل في بطاقة صغيرة */
+            #workers-table, #workers-table tbody, #workers-table tr, #workers-table td { display: block; width: 100%; }
+            #workers-table thead { display: none; }
+            #workers-table tbody tr { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+            #workers-table tbody tr td { border: none; padding: 5px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: start; }
+            #workers-table tbody tr td::before { content: attr(data-label); color: var(--text-secondary); font-size: 0.85rem; flex: none; }
+            #workers-table tbody tr td:last-child { padding-top: 12px; }
+            #workers-table tbody tr td:last-child .btn { width: 100%; justify-content: center; padding: 9px 14px; }
+            #workers-table tbody tr td:first-child { font-size: 1.05rem; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+            #workers-table tbody tr td:first-child::before { content: none; }
+        }
         /* Sidebar - Clean 6 items */
         .sidebar {
             width: 250px;
@@ -663,6 +702,8 @@
             .sidebar-icon-btn { display: none; }
             html.sb-collapsed .sidebar-hover-zone { display: none; }
             .top-bar-actions { width: 100%; justify-content: flex-end; }
+            .main-content { margin-right: 0; max-width: 100%; padding: 16px; }
+            [dir="ltr"] .main-content { margin-left: 0; }
             .sidebar {
                 transform: translateX(100%);
                 transition: transform 0.3s ease;
@@ -923,6 +964,7 @@
         .shell-section-title { margin-bottom: 9px; }
         .cards-grid { gap: 12px; margin-top: 12px; }
         .grid-card { padding: 14px; }
+        @media (max-width: 640px) { .filter-grid { grid-template-columns: 1fr; } .filter-grid > div[style*="span 2"] { grid-column: auto; } }
         .filter-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -3411,7 +3453,7 @@
                 const custodySummary = getWorkerCustodySummaryString(w.id);
                 const facName = fac ? fac.name : '-';
                 const statusBadge = w.status === 'Active' ? 'badge-success' : 'badge-danger';
-                const statusLabel = w.status === 'Active' ? 'ما زال يعمل' : 'مستقيل / مغادر';
+                const statusLabel = w.status === 'Active' ? 'على قوته' : 'مستقيل';
                 
                 // Housing string
                 let housingText = '-';
@@ -3426,31 +3468,12 @@
                 }
                 
                 return `
-                    <tr data-worker-id="${w.id}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}" style="${(w.status==='Left'||w.status==='Terminated') && unsettled>0 ? 'background:rgba(239, 68, 68, 0.07);' : ''}">
-                        <td><strong>${w.code}</strong></td>
-                        <td><strong>${w.name}</strong></td>
-                        <td>${w.mobile}</td>
-                        <td>${w.nationalId || '-'}</td>
-                        <td><strong>${w.jobTitle || '-'}</strong></td>
-                        <td>${facName}</td>
-                        <td><span style="font-size:0.85rem; color:var(--primary-text);">${housingText}</span></td>
-                        <td><div style="font-size:0.85rem; max-width:180px;">${custodySummary}</div></td>
-                        <td>${w.startDate || '-'}</td>
-                        <td><span class="badge ${statusBadge}">${statusLabel}</span></td>
-                        <td>
-                            ${unsettled > 0 ? 
-                                `<span class="badge badge-warning" title="${custodySummary}">${unsettled} قطعة معلقة</span>` : 
-                                `<span class="badge badge-success">خالص</span>`
-                            }
-                            ${(w.status==='Left'||w.status==='Terminated') && unsettled>0 ? '<div style="color:var(--danger); font-size:0.75rem; font-weight:bold; margin-top:2px;">🚨 مستقيل بعهدة!</div>' : ''}
-                        </td>
-                        <td class="no-print">
-                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                <button class="btn btn-sm btn-primary" onclick="openWorkerCustodyDetailsModal(${w.id})" title="عرض كافة تفاصيل العهد التي استلمها العامل">📦 تفاصيل العهد</button>
-                                <button class="btn btn-sm" onclick="openWorkerEditModal(${w.id})">✏️ تعديل شامل</button>
-                                ${w.status === 'Active' ? `<button class="btn btn-sm btn-danger" onclick="openWorkerExitModal(${w.id})">🚪 إنهاء</button>` : ''}
-                            </div>
-                        </td>
+                    <tr data-worker-id="${w.id}" data-search="${wrEsc([w.code, w.name, w.mobile, w.nationalId, w.jobTitle, facName, statusLabel].join(' '))}" data-factory-id="${w.factoryId || ''}" data-job-title="${w.jobTitle || ''}" data-status="${w.status || ''}" data-unsettled="${unsettled > 0}" data-start-date="${w.startDate || ''}" style="${(w.status==='Left'||w.status==='Terminated') && unsettled>0 ? 'background:rgba(239, 68, 68, 0.07);' : ''}">
+                        <td data-label="الاسم"><strong>${w.name}</strong></td>
+                        <td data-label="المسمى الوظيفي">${w.jobTitle || '-'}</td>
+                        <td data-label="المصنع">${facName}</td>
+                        <td data-label="الحالة"><span class="badge ${statusBadge}">${statusLabel}</span></td>
+                        <td class="no-print"><button type="button" class="btn btn-sm" style="display:inline-flex; align-items:center; gap:6px;" onclick="openWorkerRecord(${w.id})">${WR_ICON.eye}عرض</button></td>
                     </tr>
                 `;
             }).join('');
@@ -3538,21 +3561,14 @@
                     <table id="workers-table">
                         <thead>
                             <tr>
-                                <th>${t('code')}</th>
                                 <th>${t('name')}</th>
-                                <th>${t('mobile')}</th>
-                                <th>${t('national_id')}</th>
                                 <th>المسمى الوظيفي</th>
                                 <th>${t('factory')}</th>
-                                <th>السكن</th>
-                                <th>${t('custody_items')}</th>
-                                <th>${t('start_date')}</th>
-                                <th>${t('work_status')}</th>
-                                <th>${t('unsettled_count')}</th>
-                                <th class="no-print">${t('actions')}</th>
+                                <th>الحالة</th>
+                                <th class="no-print"></th>
                             </tr>
                         </thead>
-                        <tbody>${rows || `<tr><td colspan="12" style="text-align:center">${t('no_workers_match')}</td></tr>`}</tbody>
+                        <tbody>${rows || `<tr><td colspan="5" style="text-align:center">${t('no_workers_match')}</td></tr>`}</tbody>
                     </table>
                 </div>
                 </div>
@@ -3587,7 +3603,7 @@
                 const status = r.getAttribute('data-status');
                 const hasUnsettled = r.getAttribute('data-unsettled') === 'true';
                 const startDate = r.getAttribute('data-start-date') || '';
-                const textContent = r.textContent.toLowerCase();
+                const textContent = ((r.getAttribute('data-search') || '') + ' ' + r.textContent).toLowerCase();
 
                 // 1. Factory Filter
                 let matchesFactory = (facFilter === 'all') || (String(facId) === String(facFilter));
@@ -7281,6 +7297,7 @@
             { n: 5, date: '6 ديسمبر', title: 'لوحة التحكم بسبع كروت وشكل موحد للشاشات', details: 'لوحة التحكم سبع كروت متساوية بأيقونة لكل كرت، وكل الشاشات بعرض كامل وأقسام بعناوين.' },
             { n: 6, date: '6 ديسمبر', title: 'كل الرموز أيقونات مرسومة', details: 'كل الإيموجي صارت أيقونات مرسومة، والشعار التالف يظهر بدله الشعار الافتراضي، والشريط العلوي للرئيسية فقط.' },
             { n: 7, date: '7 ديسمبر', title: 'زر EN والوضع الليلي في الشريط العلوي', details: 'زر اللغة والوضع الليلي رجعا إلى الشريط العلوي في لوحة التحكم، وتحت القائمة بقي تسجيل الخروج فقط.' },
+            { n: 9, date: '7 ديسمبر', title: 'جدول العمال المختصر وسجل العامل الكامل', details: 'الجدول فيه الاسم والمسمى الوظيفي والمصنع والحالة وزر «عرض» فقط. «عرض» يفتح سجل العامل كاملاً في شاشة كبيرة: البيانات الأساسية والسكن والعهد، وفيه أزرار التعديل وتفاصيل العهد والإنهاء. التعديل يتم داخل نفس الشاشة.' },
             { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' }
         ];
         function renderUpdatesTabHtml() {
@@ -7554,22 +7571,158 @@ function openWorkerAddModal(preFacId = null) {
             updateWorkerApartmentsDropdown();
         }
 
-        function openWorkerEditModal(workerId) {
-            // بحث آمن بالـ ID فقط — لا نعتمد على index أو ترتيب الصفوف
-            const wid = Number(workerId);
-            const allWorkers = DB.get('Workers');
-            const worker = allWorkers.find(w => Number(w.id) === wid);
+                // ==========================================
+        // سجل العامل: شاشة كاملة تُفتح من زر «عرض»
+        // ==========================================
+        let _workerRecordId = null;
+        let _workerRecordMode = 'view';
+        const WR_ICON = {
+            eye: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+            back: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+            edit: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+            box: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+            door: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+            save: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
+        };
+        function wrEsc(v) {
+            return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function wrField(label, value) {
+            return `<div><div class="wr-k">${label}</div><div class="wr-v">${value || '-'}</div></div>`;
+        }
+        function openWorkerRecord(workerId) {
+            _workerRecordId = Number(workerId);
+            _workerRecordMode = 'view';
+            let ov = document.getElementById('worker-record');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'worker-record';
+                ov.className = 'wr-overlay';
+                document.body.appendChild(ov);
+            }
+            ov.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            renderWorkerRecord();
+            ov.scrollTop = 0;
+        }
+        function closeWorkerRecord() {
+            const ov = document.getElementById('worker-record');
+            if (ov) ov.style.display = 'none';
+            document.body.style.overflow = '';
+            _workerRecordId = null;
+            _workerRecordMode = 'view';
+        }
+        function renderWorkerRecord() {
+            const ov = document.getElementById('worker-record');
+            if (!ov || _workerRecordId === null) return;
+            const w = DB.get('Workers').find(x => Number(x.id) === Number(_workerRecordId));
+            if (!w) { closeWorkerRecord(); return; }
+            const fac = DB.get('Factories').find(f => Number(f.id) === Number(w.factoryId));
+            const housing = DB.get('Housing');
+            const active = w.status === 'Active';
+            const left = (w.status === 'Left' || w.status === 'Terminated');
+            const unsettled = getWorkerTotalUnsettled(w.id);
+            const custodySummary = getWorkerCustodySummaryString(w.id);
+            const statusBadge = active ? 'badge-success' : 'badge-danger';
+            const statusLabel = active ? 'على قوته' : 'مستقيل';
 
-            if (!worker) {
-                alert('❌ لم يتم العثور على العامل (ID: ' + wid + ').\nيرجى تحديث الصفحة والمحاولة مرة أخرى.');
+            let housingText = '';
+            if (w.buildingId) {
+                const b = housing.find(h => Number(h.id) === Number(w.buildingId));
+                if (b) housingText = 'عمارة: ' + wrEsc(b.name || b.number) + (w.apartment ? ' (شقة ' + wrEsc(w.apartment) + ')' : '');
+            } else if (w.prevHousingText) {
+                housingText = '<span style="color:var(--text-secondary);">سابقاً: ' + w.prevHousingText + '</span>';
+            }
+
+            if (_workerRecordMode === 'edit') {
+                ov.innerHTML = `
+                    <div class="wr-wrap">
+                        <div class="wr-top">
+                            <button type="button" class="btn wr-back" onclick="cancelWorkerRecordEdit()">${WR_ICON.back}رجوع</button>
+                            <div class="wr-actions">
+                                <button type="button" class="btn btn-success" onclick="saveWorkerRecord(${w.id})">${WR_ICON.save}حفظ التعديلات</button>
+                                <button type="button" class="btn" onclick="cancelWorkerRecordEdit()">إلغاء</button>
+                            </div>
+                        </div>
+                        <div class="wr-head"><h2>تعديل بيانات العامل</h2><div class="wr-sub"><span>${wrEsc(w.name)}</span></div></div>
+                        <div class="wr-card">${workerEditFieldsHtml(w, DB.get('Factories'), housing)}</div>
+                    </div>`;
+                updateWorkerApartmentsDropdown(w.apartment);
                 return;
             }
 
-            const factories = DB.get('Factories');
-            const housing = DB.get('Housing');
+            ov.innerHTML = `
+                <div class="wr-wrap">
+                    <div class="wr-top">
+                        <button type="button" class="btn wr-back" onclick="closeWorkerRecord()">${WR_ICON.back}رجوع</button>
+                        <div class="wr-actions">
+                            <button type="button" class="btn btn-primary" onclick="editWorkerRecord()">${WR_ICON.edit}تعديل</button>
+                            <button type="button" class="btn" onclick="openWorkerCustodyDetailsModal(${w.id})">${WR_ICON.box}تفاصيل العهد</button>
+                            ${active ? `<button type="button" class="btn btn-danger" onclick="openWorkerExitModal(${w.id})">${WR_ICON.door}إنهاء</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="wr-head">
+                        <h2>${wrEsc(w.name)}</h2>
+                        <div class="wr-sub"><span class="badge ${statusBadge}">${statusLabel}</span><span>${wrEsc(w.jobTitle || '')}</span>${fac ? `<span>${wrEsc(fac.name)}</span>` : ''}</div>
+                    </div>
+                    <div class="wr-card">
+                        <h3>البيانات الأساسية</h3>
+                        <div class="wr-grid">
+                            ${wrField('الكود', wrEsc(w.code))}
+                            ${wrField('الرقم القومي', wrEsc(w.nationalId))}
+                            ${wrField('رقم الموبايل', wrEsc(w.mobile))}
+                            ${wrField('المسمى الوظيفي', wrEsc(w.jobTitle))}
+                            ${wrField('المصنع', fac ? wrEsc(fac.name) : '')}
+                            ${wrField('تاريخ التعيين', wrEsc(w.startDate))}
+                            ${w.exitDate ? wrField('تاريخ ترك العمل', wrEsc(w.exitDate)) : ''}
+                        </div>
+                    </div>
+                    <div class="wr-card">
+                        <h3>السكن</h3>
+                        <div class="wr-v">${housingText || '-'}</div>
+                    </div>
+                    <div class="wr-card">
+                        <h3>العهد</h3>
+                        <div class="wr-grid">
+                            ${wrField('المعلق', unsettled > 0 ? `<span class="badge badge-warning">${unsettled} قطعة معلقة</span>` : '<span class="badge badge-success">خالص</span>')}
+                            ${wrField('ما بحوزته', custodySummary)}
+                        </div>
+                        ${left && unsettled > 0 ? '<div class="alert alert-danger" style="margin:20px 0 0;">مستقيل بعهدة معلقة</div>' : ''}
+                    </div>
+                    ${w.notes ? `<div class="wr-card"><h3>ملاحظات</h3><div class="wr-v wr-note" style="font-weight:400;">${wrEsc(w.notes)}</div></div>` : ''}
+                </div>`;
+        }
+        function editWorkerRecord() { _workerRecordMode = 'edit'; renderWorkerRecord(); const ov = document.getElementById('worker-record'); if (ov) ov.scrollTop = 0; }
+        function cancelWorkerRecordEdit() { _workerRecordMode = 'view'; renderWorkerRecord(); }
+        function saveWorkerRecord(workerId) {
+            const before = JSON.stringify((DB.get('Workers').find(x => Number(x.id) === Number(workerId))) || {});
+            saveWorkerData(workerId);
+            const after = JSON.stringify((DB.get('Workers').find(x => Number(x.id) === Number(workerId))) || {});
+            // لو البيانات اتحفظت بالفعل رجعنا لقائمة العمال، ولو فيه خطأ تحقق نفضل في وضع التعديل
+            if (before !== after) closeWorkerRecord();
+        }
+        // بعد إغلاق أي نافذة (تفاصيل العهد، الإنهاء...) يتجدد السجل المفتوح
+        (function () {
+            const orig = closeModal;
+            closeModal = function () {
+                orig.apply(this, arguments);
+                if (_workerRecordId !== null && _workerRecordMode === 'view') renderWorkerRecord();
+            };
+            const origNav = navigate;
+            navigate = function () {
+                if (_workerRecordId !== null) closeWorkerRecord();
+                return origNav.apply(this, arguments);
+            };
+        })();
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || _workerRecordId === null) return;
+            const m = document.getElementById('modal-overlay');
+            if (m && m.classList.contains('active')) return;
+            if (_workerRecordMode === 'edit') cancelWorkerRecordEdit(); else closeWorkerRecord();
+        });
 
-            openModal(`
-                <div class="modal-header"><h3>✏️ تعديل شامل لبيانات العامل</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+        function workerEditFieldsHtml(worker, factories, housing) {
+            return `
                 ${worker.prevHousingText ? `<div class="alert alert-warning" style="margin-bottom:12px; font-size:0.9rem;">🏚️ <strong>السكن السابق قبل الاستقالة/ترك العمل:</strong> ${worker.prevHousingText}</div>` : ''}
                 <div class="form-row">
                     <div class="form-group"><label>كود العامل *</label><input type="text" id="w-code" value="${worker.code}"></div>
@@ -7614,6 +7767,26 @@ function openWorkerAddModal(preFacId = null) {
                     <div class="form-group"><label>تاريخ ترك العمل (إن وجد)</label><input type="date" id="w-exit-date" value="${worker.exitDate || ''}"></div>
                 </div>
                 <div class="form-group"><label>ملاحظات إضافية</label><textarea id="w-notes" rows="2">${worker.notes || ''}</textarea></div>
+            `;
+        }
+
+        function openWorkerEditModal(workerId) {
+            // بحث آمن بالـ ID فقط — لا نعتمد على index أو ترتيب الصفوف
+            const wid = Number(workerId);
+            const allWorkers = DB.get('Workers');
+            const worker = allWorkers.find(w => Number(w.id) === wid);
+
+            if (!worker) {
+                alert('❌ لم يتم العثور على العامل (ID: ' + wid + ').\nيرجى تحديث الصفحة والمحاولة مرة أخرى.');
+                return;
+            }
+
+            const factories = DB.get('Factories');
+            const housing = DB.get('Housing');
+
+            openModal(`
+                <div class="modal-header"><h3>✏️ تعديل شامل لبيانات العامل</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                ${workerEditFieldsHtml(worker, factories, housing)}
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
                     <button class="btn btn-success" onclick="saveWorkerData(${workerId})">💾 حفظ التعديلات</button>
