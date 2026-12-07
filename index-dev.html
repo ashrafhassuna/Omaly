@@ -9750,7 +9750,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
                 <section class="mr-sec">
                     <h4 class="mr-sec-h">أصناف العهدة <span class="mr-cnt" id="m-ret-cnt"></span></h4>
-                    <div class="mr-body" id="m-ret-items-list"><p class="mr-empty">اختر الجهة أولاً لعرض العهد المسجلة طرفها</p></div>
+                    <div class="mr-body" id="m-ret-items-list"></div>
                 </section>
                 <div id="m-ret-foot"></div>
             `, true);
@@ -9774,16 +9774,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             let custody = {};
             if (targetType === 'WORKER') {
                 const wId = document.getElementById('m-ret-worker')?.value;
-                if (!wId) { container.innerHTML = '<p class="mr-empty">اختر العامل أولاً لعرض العهد المسجلة طرفه</p>'; clearFoot(); return; }
+                if (!wId) { container.innerHTML = '<p class="mr-empty">اختر العامل أولاً لعرض العهد المسجلة عليه</p>'; clearFoot(); return; }
                 custody = getWorkerCustody(wId);
             } else if (targetType === 'SUPERVISOR') {
                 const supId = document.getElementById('m-ret-supervisor')?.value;
-                if (!supId) { container.innerHTML = '<p class="mr-empty">اختر المشرف أولاً لعرض العهد المسجلة طرفه</p>'; clearFoot(); return; }
+                if (!supId) { container.innerHTML = '<p class="mr-empty">اختر المشرف أولاً لعرض العهد المسجلة عليه</p>'; clearFoot(); return; }
                 custody = getSupervisorCustody(supId);
             } else if (targetType === 'HOUSING') {
                 const bId = document.getElementById('m-ret-building')?.value;
                 const apt = document.getElementById('m-ret-apt')?.value.trim() || null;
-                if (!bId) { container.innerHTML = '<p class="mr-empty">اختر العمارة أولاً لعرض العهد المسجلة طرفها</p>'; clearFoot(); return; }
+                if (!bId) { container.innerHTML = '<p class="mr-empty">اختر العمارة أولاً لعرض العهد المسجلة عليها</p>'; clearFoot(); return; }
                 custody = getHousingCustody(bId, apt);
             }
 
@@ -9831,7 +9831,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
             if (cnt) cnt.textContent = hasItems ? String(count) : '';
             if (!hasItems) {
-                container.innerHTML = `<div class="alert alert-success">الجهة المختارة لا تحمل أي عهد مسجلة طرفها حالياً (خالصة).</div>`;
+                container.innerHTML = `<div class="alert alert-success">لا توجد عهد مسجلة حالياً (خالصة).</div>`;
                 clearFoot();
                 return;
             }
