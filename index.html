@@ -409,6 +409,9 @@
         .btn-success:hover { background: var(--secondary-hover); }
         .btn-danger { background: var(--danger); color: white; border-color: var(--danger); }
         .btn-danger:hover { opacity: 0.9; }
+        .btn-danger-outline { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+        .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.08); color: var(--danger); }
+        .wr-end { display: flex; justify-content: flex-start; margin-top: 18px; }
         .btn-sm { padding: 5px 11px; font-size: 0.85rem; border-radius: 6px; }
 
         .view-container {
@@ -8199,7 +8202,6 @@ function nextWorkerCode(reserved) {
                 <div class="wr-actions">
                     <button type="button" class="btn btn-success" id="wr-save-btn" style="display:none" onclick="wrSaveRecord()">${WR_ICON.save}حفظ التعديلات</button>
                     <span class="wr-saved" id="wr-saved-note" style="display:none">تم الحفظ</span>
-                    ${active ? `<button type="button" class="btn btn-danger" onclick="openWorkerExitModal(${w.id})">${WR_ICON.door}إنهاء</button>` : ''}
                 </div>
             </div></div>`;
 
@@ -8232,6 +8234,7 @@ function nextWorkerCode(reserved) {
                 ${wrSection('housing', 'السكن', housingInner)}
                 ${wrSection('custody', 'العهد', wrCustodySectionHtml(w), '', wrCustodySummaryHtml(w))}
                 ${wrSection('notes', 'الملاحظات والمستندات', notesInner)}
+                ${active ? `<div class="wr-end"><button type="button" class="btn btn-danger-outline" onclick="openWorkerExitModal(${w.id})">${WR_ICON.door}إنهاء خدمة</button></div>` : ''}
             </div>`;
             wrSyncApartments(w.apartment);
             wrSizeName();
@@ -10024,8 +10027,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
             const primaryBtn = unsettled > 0
                 ? `<button type="button" class="btn btn-primary" onclick="closeModal(); openReturnModal('WORKER', ${workerId})">رد وتسوية العهدة أولاً</button>
-                   <button type="button" class="btn" id="exit-confirm-btn" disabled onclick="confirmWorkerExit(${workerId})">تأكيد الخروج مع بقاء العهدة</button>`
-                : `<button type="button" class="btn btn-primary" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة</button>`;
+                   <button type="button" class="btn btn-danger" id="exit-confirm-btn" disabled onclick="confirmWorkerExit(${workerId})">تأكيد الخروج مع بقاء العهدة</button>`
+                : `<button type="button" class="btn btn-danger" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة</button>`;
 
             openModal(`
                 <div class="modal-header"><h3>إنهاء خدمة العامل: ${wrEsc(worker.name)}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
