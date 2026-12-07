@@ -191,43 +191,52 @@
         .wr-note-sm { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
 
         /* ===== نافذة رد وتسوية العهدة ===== */
-        .mr-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; background: var(--surface); }
-        .mr-sec-h { margin: 0; padding: 9px 14px; font-size: 0.95rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; background: rgba(var(--secondary-rgb), 0.09); border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; }
+        .mr-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: var(--surface); }
+        .mr-sec-h { margin: 0; padding: 8px 14px; font-size: 0.93rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; background: rgba(var(--secondary-rgb), 0.09); border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; }
         .mr-cnt { font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(var(--secondary-rgb), 0.18); color: var(--secondary-text); }
         .mr-cnt:empty { display: none; }
-        .mr-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .mr-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
         .mr-empty { margin: 0; color: var(--text-secondary); text-align: center; }
-        .mr-flds { display: grid; gap: 12px; }
-        .mr-flds.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .mr-flds.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .mr-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-        .mr-f > label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
-        .mr-f > input, .mr-f > select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 600; }
-        .mr-f > input:focus, .mr-f > select:focus { outline: none; border-color: var(--primary); }
-        .mr-f > input.mr-num { text-align: center; }
-        .mr-pick { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
-        .mr-pick-name { font-weight: 700; font-size: 1rem; color: var(--text); }
-        .mr-pick-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--text-secondary); }
+        .mr-bar { display: flex; align-items: center; gap: 12px; }
+        .mr-bar .mr-pick { flex: 1 1 auto; min-width: 0; }
+        .mr-bar-f { display: flex; align-items: center; gap: 8px; flex: none; }
+        .mr-bar-f > label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+        .mr-bar-f > select, .mr-bar-f > input, .mr-search, .mr-wsel { height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem; font-weight: 600; }
+        .mr-bar-f > select { width: 180px; }
+        .mr-bar-f > input { width: 110px; }
+        .mr-search { flex: 1 1 200px; min-width: 0; font-weight: 500; }
+        .mr-wsel { flex: 1 1 240px; min-width: 0; }
+        .mr-bar-f > select:focus, .mr-bar-f > input:focus, .mr-search:focus, .mr-wsel:focus { outline: none; border-color: var(--primary); }
+        .mr-pick { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+        .mr-pick-name { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+        .mr-pick-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.83rem; color: var(--text-secondary); }
         .mr-pick-meta b { color: var(--text); font-weight: 600; }
         .mr-pick-empty { color: var(--text-secondary); font-size: 0.92rem; }
-        .mr-item { border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
-        .mr-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 12px; }
-        .mr-item-name { font-weight: 700; font-size: 1rem; color: var(--primary-text); }
-        .mr-item-total { font-size: 0.85rem; color: var(--text-secondary); }
+        .mr-item { border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; }
+        .mr-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 7px; }
+        .mr-item-name { font-weight: 700; font-size: 0.95rem; color: var(--primary-text); }
+        .mr-item-total { font-size: 0.82rem; color: var(--text-secondary); }
         .mr-item-total b { color: var(--text); font-weight: 700; }
-        .mr-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-        .mr-sum { font-size: 0.88rem; color: var(--text-secondary); }
+        .mr-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
+        .mr-sum { font-size: 0.84rem; color: var(--text-secondary); }
         .mr-sum b { color: var(--text); font-weight: 700; }
         .mr-sum.is-ok { color: var(--secondary-text); }
         .mr-sum.is-over { color: var(--danger); font-weight: 700; }
         .mr-sum.is-open b { color: var(--danger); }
+        .mr-flds.is-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .mr-flds.is-3 .mr-f { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
+        .mr-flds.is-3 .mr-f > label { flex: 0 0 auto; color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+        .mr-flds.is-3 .mr-f > input { flex: 1 1 auto; width: auto; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem; font-weight: 700; text-align: center; }
+        .mr-flds.is-3 .mr-f > input:focus { outline: none; border-color: var(--primary); }
         @media (max-width: 700px) {
-            .mr-flds.is-2, .mr-flds.is-3 { grid-template-columns: 1fr; }
-            .mr-flds.is-3 .mr-f { flex-direction: row; align-items: center; gap: 12px; }
+            .mr-bar { flex-wrap: wrap; }
+            .mr-bar .mr-pick { flex: 1 1 100%; }
+            .mr-bar-f { flex: 1 1 100%; }
+            .mr-bar-f > select { flex: 1 1 auto; width: auto; }
+            .mr-search, .mr-wsel { flex: 1 1 100%; }
+            .mr-flds.is-3 { grid-template-columns: 1fr; }
             .mr-flds.is-3 .mr-f > label { flex: 0 0 110px; white-space: normal; }
-            .mr-flds.is-3 .mr-f > input { flex: 1 1 auto; width: auto; min-width: 0; }
-            .mr-body { padding: 12px; }
-            .mr-item-top { flex-direction: column; align-items: flex-start; }
+            .mr-body { padding: 10px; }
         }
         @media (max-width: 900px) { .wr-defs { grid-template-columns: 1fr; column-gap: 0; } }
         @media (max-width: 640px) {
@@ -9695,71 +9704,40 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                             <div class="mr-pick-name">${wrEsc(name)}</div>
                             <div class="mr-pick-meta">${metas.filter(Boolean).join('')}</div>
                         </div>`;
-            const aptField = `
-                                <div class="mr-f">
-                                    <label for="m-ret-apt">رقم الشقة</label>
-                                    <input type="text" id="m-ret-apt" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
-                                </div>`;
+            const aptInput = `<div class="mr-bar-f"><input type="text" id="m-ret-apt" placeholder="رقم الشقة" onkeyup="loadModalReturnList()"></div>`;
 
-            let partyHtml = '';
-            let extraFields = '';
-
+            let barHtml = '';
             if (_retTargetType === 'WORKER') {
                 const w = hasId ? workers.find(x => Number(x.id) === Number(targetId)) : null;
                 if (w) {
-                    partyHtml = partyCard(w.name, [meta('الكود', w.code), w.jobTitle ? `<span>${wrEsc(w.jobTitle)}</span>` : '', meta('الحالة', statusWord(w.status))]);
+                    barHtml = partyCard(w.name, [meta('الكود', w.code), w.jobTitle ? `<span>${wrEsc(w.jobTitle)}</span>` : '', meta('الحالة', statusWord(w.status))]);
                 } else {
-                    partyHtml = `<div class="mr-pick" id="m-ret-worker-picked"><span class="mr-pick-empty">لم يتم اختيار عامل بعد</span></div>`;
-                    extraFields = `
-                            <div class="mr-flds is-2" style="margin-top:12px;">
-                                <div class="mr-f">
-                                    <label for="m-ret-worker-search">بحث عن عامل</label>
-                                    <input type="text" id="m-ret-worker-search" placeholder="الاسم أو الكود أو الوظيفة أو الهاتف" oninput="filterReturnWorkerOptions()">
-                                </div>
-                                <div class="mr-f">
-                                    <label for="m-ret-worker">العامل</label>
-                                    <select id="m-ret-worker" onchange="loadModalReturnList()">
-                                        <option value="">-- اختر العامل --</option>
-                                        ${workers.map(w2 => `<option value="${w2.id}" data-name="${w2.name}" data-code="${w2.code}" data-job="${w2.jobTitle || ''}" data-phone="${w2.mobile || ''}" data-status="${statusWord(w2.status)}">${w2.code} - ${w2.name} (${statusWord(w2.status)})</option>`).join('')}
-                                    </select>
-                                </div>
-                            </div>`;
+                    barHtml = `<input type="text" class="mr-search" id="m-ret-worker-search" placeholder="بحث بالاسم أو الكود أو الوظيفة أو الهاتف" oninput="filterReturnWorkerOptions()">
+                            <select class="mr-wsel" id="m-ret-worker" onchange="loadModalReturnList()">
+                                <option value="">-- اختر العامل --</option>
+                                ${workers.map(w2 => `<option value="${w2.id}" data-name="${w2.name}" data-code="${w2.code}" data-job="${w2.jobTitle || ''}" data-phone="${w2.mobile || ''}" data-status="${statusWord(w2.status)}">${w2.code} - ${w2.name} (${statusWord(w2.status)})</option>`).join('')}
+                            </select>`;
                 }
             } else if (_retTargetType === 'SUPERVISOR') {
                 const sp = hasId ? supervisors.find(x => Number(x.id) === Number(targetId)) : null;
                 if (sp) {
-                    partyHtml = partyCard(sp.name, [meta('الكود', sp.code), meta('الموبايل', sp.mobile)]);
+                    barHtml = partyCard(sp.name, [meta('الكود', sp.code), meta('الموبايل', sp.mobile)]);
                 } else {
-                    partyHtml = `
-                            <div class="mr-flds is-2">
-                                <div class="mr-f">
-                                    <label for="m-ret-supervisor">المشرف</label>
-                                    <select id="m-ret-supervisor" onchange="loadModalReturnList()">
-                                        <option value="">-- اختر المشرف --</option>
-                                        ${supervisors.map(sp2 => `<option value="${sp2.id}">${sp2.code} - ${sp2.name} (${sp2.mobile})</option>`).join('')}
-                                    </select>
-                                </div>
-                            </div>`;
+                    barHtml = `<select class="mr-wsel" id="m-ret-supervisor" onchange="loadModalReturnList()">
+                                <option value="">-- اختر المشرف --</option>
+                                ${supervisors.map(sp2 => `<option value="${sp2.id}">${sp2.code} - ${sp2.name} (${sp2.mobile})</option>`).join('')}
+                            </select>`;
                 }
             } else {
                 const b = hasId ? housing.find(x => Number(x.id) === Number(targetId)) : null;
                 if (b) {
-                    partyHtml = partyCard(`عمارة ${b.number || ''} - ${b.name}`, [_retTargetApt ? meta('الشقة', _retTargetApt) : '']);
-                    if (!_retTargetApt) {
-                        extraFields = `<div class="mr-flds is-2" style="margin-top:12px;">${aptField}</div>`;
-                    }
+                    barHtml = partyCard(`عمارة ${b.number || ''} - ${b.name}`, [_retTargetApt ? meta('الشقة', _retTargetApt) : '']);
+                    if (!_retTargetApt) barHtml += aptInput;
                 } else {
-                    partyHtml = `
-                            <div class="mr-flds is-2">
-                                <div class="mr-f">
-                                    <label for="m-ret-building">العمارة</label>
-                                    <select id="m-ret-building" onchange="loadModalReturnList()">
-                                        <option value="">-- اختر العمارة --</option>
-                                        ${housing.map(h => `<option value="${h.id}">عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
-                                    </select>
-                                </div>
-                                ${aptField}
-                            </div>`;
+                    barHtml = `<select class="mr-wsel" id="m-ret-building" onchange="loadModalReturnList()">
+                                <option value="">-- اختر العمارة --</option>
+                                ${housing.map(h => `<option value="${h.id}">عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
+                            </select>${aptInput}`;
                 }
             }
 
@@ -9770,10 +9748,9 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <section class="mr-sec">
                     <h4 class="mr-sec-h">${partyHead}</h4>
                     <div class="mr-body">
-                        ${partyHtml}
-                        ${extraFields}
-                        <div class="mr-flds is-2">
-                            <div class="mr-f">
+                        <div class="mr-bar">
+                            ${barHtml}
+                            <div class="mr-bar-f">
                                 <label for="m-ret-wh">المخزن المستلم</label>
                                 <select id="m-ret-wh">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select>
                             </div>
