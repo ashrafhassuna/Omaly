@@ -70,7 +70,6 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 14px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
             width: 100%; max-width: 440px;
             padding: 30px;
             text-align: center;
@@ -88,6 +87,27 @@
         .auth-tab-btn.active {
             color: var(--primary-text); border-bottom-color: var(--primary);
         }
+
+        .auth-brand { display:flex; justify-content:center; margin-bottom:10px; min-height:56px; align-items:center; }
+        .auth-brand img { max-height:64px; max-width:200px; object-fit:contain; }
+        .auth-brand svg { width:56px; height:56px; }
+        .auth-card h2 { margin-bottom: 4px; }
+        .auth-company { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 18px; min-height: 0; }
+        .auth-company:empty { display:none; }
+        .auth-card .form-group { margin-bottom: 14px; }
+        .auth-submit { width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold; }
+        .auth-h3 { color: var(--primary-text); margin: 4px 0 14px; font-size: 1.15rem; }
+        .auth-link-row { display:flex; justify-content:flex-start; align-items:center; margin: 0 0 14px; }
+        .auth-link { background:transparent; border:none; padding:0; font-family:inherit; font-size:0.9rem; color:var(--primary-text); cursor:pointer; text-decoration:underline; }
+        .auth-link:disabled { opacity:0.5; cursor:default; text-decoration:none; }
+        .pw-wrap { position:relative; }
+        .pw-wrap input { width:100%; padding-inline-end:42px; }
+        .pw-eye { position:absolute; inset-inline-end:6px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--text-secondary); cursor:pointer; padding:6px; display:flex; }
+        .pw-eye:hover { color:var(--primary-text); }
+        .auth-verify-text { color:var(--text-primary, inherit); margin:0 0 8px; line-height:1.8; word-break:break-word; }
+        .auth-verify-hint { color:var(--text-secondary); font-size:0.88rem; margin:0 0 16px; }
+        .verify-banner { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; margin:0 0 14px; padding:10px 14px; border-radius:8px; border:1px solid var(--warning); background:rgba(245,158,11,0.12); color:var(--text-primary, inherit); font-size:0.95rem; }
+        .verify-banner-actions { display:flex; gap:8px; flex-wrap:wrap; }
 
         /* Sidebar - Clean 6 items */
         .sidebar {
@@ -468,7 +488,7 @@
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center;
-            z-index: 1000; display: none; backdrop-filter: blur(3px);
+            z-index: 2100; display: none; backdrop-filter: blur(3px);
         }
         .modal-overlay.active { display: flex; }
         .modal {
@@ -1014,20 +1034,69 @@
         orderByChild: function () { return devRefStub; }
       };
 
+      var devAuthListeners = [];
+      var devUsers = (function () {
+        try { var v = JSON.parse(localStorage.getItem('SistymDEV_authUsers') || 'null'); if (v) return v; } catch (e) {}
+        return [{ uid: 'dev-demo', email: 'demo@example.test', password: '123456', displayName: 'مستخدم تجريبي', emailVerified: false, createdAt: '2026-01-15T10:00:00Z', pendingEmail: null, mail: [] }];
+      })();
+      function devSaveUsers() { try { localStorage.setItem('SistymDEV_authUsers', JSON.stringify(devUsers)); } catch (e) {} }
+      function devErr(code) { var e = new Error(code); e.code = code; return Promise.reject(e); }
+      function devMakeUser(rec) {
+        return {
+          get uid() { return rec.uid; }, get email() { return rec.email; }, get displayName() { return rec.displayName; },
+          get emailVerified() { return rec.emailVerified; }, metadata: { creationTime: rec.createdAt },
+          updateProfile: function (p) { if (p && p.displayName) rec.displayName = p.displayName; devSaveUsers(); return Promise.resolve(); },
+          reload: function () { return Promise.resolve(); },
+          getIdToken: function () { return Promise.resolve('dev'); },
+          sendEmailVerification: function () { rec.mail.push({ kind: 'verify', to: rec.email }); devSaveUsers(); return Promise.resolve(); },
+          reauthenticateWithCredential: function (c) { return c && c.password === rec.password ? Promise.resolve() : devErr('auth/invalid-credential'); },
+          verifyBeforeUpdateEmail: function (ne) {
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)) return devErr('auth/invalid-email');
+            if (devUsers.some(function (u) { return u.email.toLowerCase() === ne.toLowerCase(); })) return devErr('auth/email-already-in-use');
+            rec.pendingEmail = ne; rec.mail.push({ kind: 'change', to: ne }); devSaveUsers(); return Promise.resolve();
+          },
+          updatePassword: function (p) { rec.password = p; devSaveUsers(); return Promise.resolve(); }
+        };
+      }
+      function devNotify() { var u = devAuthStub.currentUser; devAuthListeners.forEach(function (cb) { setTimeout(function () { cb(u); }, 0); }); }
+      function devSession(rec) { try { if (rec) sessionStorage.setItem('SistymDEV_authSession', rec.uid); else sessionStorage.removeItem('SistymDEV_authSession'); } catch (e) {} }
       var devAuthStub = {
         currentUser: null,
-        onAuthStateChanged: function (cb) { setTimeout(function () { cb(null); }, 0); return function () {}; },
-        signInWithEmailAndPassword: function () { return devReject('تسجيل الدخول'); },
-        createUserWithEmailAndPassword: function () { return devReject('إنشاء حساب جديد'); },
-        sendPasswordResetEmail: function () { return devReject('إرسال رابط إعادة تعيين كلمة المرور'); },
-        signOut: function () { return Promise.resolve(); }
+        onAuthStateChanged: function (cb) { devAuthListeners.push(cb); setTimeout(function () { cb(devAuthStub.currentUser); }, 0); return function () {}; },
+        signInWithEmailAndPassword: function (email, pw) {
+          var rec = devUsers.filter(function (u) { return u.email.toLowerCase() === String(email).toLowerCase() && u.password === pw; })[0];
+          if (!rec) return devErr('auth/invalid-credential');
+          devAuthStub.currentUser = devMakeUser(rec); devSession(rec); devNotify();
+          return Promise.resolve({ user: devAuthStub.currentUser });
+        },
+        createUserWithEmailAndPassword: function (email, pw) {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return devErr('auth/invalid-email');
+          if (pw.length < 6) return devErr('auth/weak-password');
+          if (devUsers.some(function (u) { return u.email.toLowerCase() === email.toLowerCase(); })) return devErr('auth/email-already-in-use');
+          var rec = { uid: 'dev-' + Date.now(), email: email, password: pw, displayName: '', emailVerified: false, createdAt: new Date().toISOString(), pendingEmail: null, mail: [] };
+          devUsers.push(rec); devSaveUsers();
+          devAuthStub.currentUser = devMakeUser(rec); devSession(rec); devNotify();
+          return Promise.resolve({ user: devAuthStub.currentUser });
+        },
+        sendPasswordResetEmail: function (email) { return Promise.resolve(); },
+        signOut: function () { devAuthStub.currentUser = null; devSession(null); devNotify(); return Promise.resolve(); }
       };
+      // محاكاة الضغط على رابط الإيميل: تأكيد البريد، أو تطبيق البريد الجديد (للتجربة فقط)
+      window.devSimulateEmailLink = function () {
+        var cu = devAuthStub.currentUser; if (!cu) return;
+        var rec = devUsers.filter(function (u) { return u.uid === cu.uid; })[0]; if (!rec) return;
+        if (rec.pendingEmail) { rec.email = rec.pendingEmail; rec.pendingEmail = null; rec.emailVerified = true; devSaveUsers(); devAuthStub.signOut(); alert('تم تأكيد البريد الجديد. سجّل الدخول به.'); return; }
+        rec.emailVerified = true; devSaveUsers(); alert('تم تأكيد البريد.');
+        if (typeof updateVerifyBanner === 'function') updateVerifyBanner();
+      };
+      (function () { try { var uid = sessionStorage.getItem('SistymDEV_authSession'); var rec = devUsers.filter(function (u) { return u.uid === (uid || 'dev-demo'); })[0]; if (rec && (uid || !sessionStorage.getItem('SistymDEV_loggedOut'))) devAuthStub.currentUser = devMakeUser(rec); } catch (e) {} })();
 
       var firebase = {
         initializeApp: function () { return {}; },
         auth: function () { return devAuthStub; },
         database: function () { return { ref: function () { return devRefStub; } }; }
       };
+      firebase.auth.EmailAuthProvider = { credential: function (email, pw) { return { email: email, password: pw }; } };
       window.firebase = firebase;
 
       // إعدادات وهمية صريحة: لا يوجد أي مشروع حقيقي هنا
@@ -1072,18 +1141,19 @@
     <!-- ====== شريط النسخة التجريبية (لا يُطبع) ====== -->
     <div id="dev-banner" class="no-print" style="position:fixed; left:0; right:0; bottom:0; z-index:9999; background:#7a3d00; color:#fff; font-family:inherit; font-size:0.85rem; line-height:1.6; padding:8px 14px; text-align:center; direction:rtl; box-shadow:0 -2px 8px rgba(0,0,0,0.25);">
       🧪 <strong>نسخة تجريبية للمراجعة</strong> — كل البيانات هنا وهمية ومحفوظة على هذا الجهاز فقط. لا يوجد اتصال بـ Firebase، ولا يمكن قراءة أو كتابة أي بيانات حقيقية.
+      <button type="button" onclick="devSimulateEmailLink()" style="margin-inline-start:10px; background:transparent; border:1px solid #fff; color:#fff; border-radius:6px; padding:2px 10px; cursor:pointer; font-family:inherit;">محاكاة الضغط على رابط الإيميل</button>
       <button type="button" onclick="document.getElementById('dev-banner').style.display='none'" style="margin-inline-start:10px; background:transparent; border:1px solid #fff; color:#fff; border-radius:6px; padding:2px 8px; cursor:pointer; font-family:inherit;">إخفاء</button>
     </div>
 
-    <!-- Authentication Overlay (Login / Register Screen) -->
+    <!-- Authentication Overlay (Login / Register / Verify) -->
     <div id="auth-screen" class="auth-overlay" style="display:none;">
         <div class="auth-card">
-            <div style="font-size:3rem; margin-bottom:10px;">🏢</div>
+            <div id="auth-brand" class="auth-brand"></div>
             <h2>نظام إدارة العهد والعاملين</h2>
-            <p>سجل الدخول أو أنشئ حساباً جديداً للوصول لبياناتك الخاصة</p>
+            <div id="auth-company" class="auth-company"></div>
             <div id="auth-error-msg"></div>
 
-            <div class="auth-tabs">
+            <div class="auth-tabs" id="auth-tabs">
                 <button type="button" class="auth-tab-btn active" id="tab-btn-login" onclick="switchAuthTab('login')">تسجيل الدخول</button>
                 <button type="button" class="auth-tab-btn" id="tab-btn-register" onclick="switchAuthTab('register')">حساب جديد</button>
             </div>
@@ -1091,73 +1161,74 @@
             <!-- Login Form -->
             <form id="form-login" onsubmit="handleLoginSubmit(event)">
                 <div class="form-group" style="text-align:right;">
-                    <label>البريد الإلكتروني أو اسم المستخدم *</label>
-                    <input type="text" id="login-identifier" name="username" autocomplete="username email" required placeholder="أدخل البريد الإلكتروني أو اسم المستخدم">
+                    <label for="login-identifier">البريد الإلكتروني *</label>
+                    <input type="email" id="login-identifier" name="email" autocomplete="username" required>
                 </div>
                 <div class="form-group" style="text-align:right;">
-                    <label>كلمة المرور *</label>
-                    <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور">
+                    <label for="login-password">كلمة المرور *</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+                        <button type="button" class="pw-eye" onclick="togglePw('login-password')" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:0.9rem;">
-                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-secondary);">
-                        <input type="checkbox" id="login-remember" checked>
-                        <span>تذكرني وحفظ تسجيل الدخول</span>
-                    </label>
-                    <button type="button" class="btn" style="font-size:0.85rem; background:transparent; border:none; color:var(--primary-text); text-decoration:underline; cursor:pointer; padding:0;" onclick="showForgotPasswordForm()">🔑 نسيت كلمة المرور؟</button>
+                <div class="auth-link-row">
+                    <button type="button" class="auth-link" onclick="showForgotPasswordForm()">نسيت كلمة المرور؟</button>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;">🚀 تسجيل الدخول</button>
+                <button type="submit" class="btn btn-primary auth-submit">تسجيل الدخول</button>
             </form>
 
             <!-- Forgot Password Form -->
             <div id="form-forgot" style="display:none;">
-                <h3 style="color:var(--primary-text); margin-bottom:15px; font-size:1.1rem;">🔑 استعادة كلمة المرور</h3>
-                <div>
-                    <div class="form-group" style="text-align:right;">
-                        <label>البريد الإلكتروني المسجل في النظام *</label>
-                        <input type="email" id="forgot-email" placeholder="أدخل بريدك الإلكتروني">
-                    </div>
-                    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-weight:bold;" onclick="sendForgotPasswordCode()">📧 إرسال رابط استعادة كلمة المرور</button>
+                <h3 class="auth-h3">استعادة كلمة المرور</h3>
+                <div class="form-group" style="text-align:right;">
+                    <label for="forgot-email">البريد الإلكتروني المسجل في النظام *</label>
+                    <input type="email" id="forgot-email">
                 </div>
-                <div style="margin-top:14px; text-align:center;">
-                    <button type="button" class="btn" style="font-size:0.9rem; background:transparent; border:none; color:var(--primary-text); text-decoration:underline;" onclick="showLoginForm()">← رجوع لتسجيل الدخول</button>
+                <button type="button" class="btn btn-primary auth-submit" onclick="sendForgotPasswordCode()">إرسال رابط استعادة كلمة المرور</button>
+                <div class="auth-link-row" style="justify-content:center; margin-top:14px;">
+                    <button type="button" class="auth-link" onclick="showLoginForm()">رجوع لتسجيل الدخول</button>
                 </div>
             </div>
 
             <!-- Register Form -->
             <form id="form-register" style="display:none;" onsubmit="handleRegisterSubmit(event)">
                 <div class="form-group" style="text-align:right;">
-                    <label>اسم المستخدم (للدخول) *</label>
-                    <input type="text" id="reg-username" required placeholder="مثال: ahmed_factory">
+                    <label for="reg-fullname">الاسم الكامل *</label>
+                    <input type="text" id="reg-fullname" autocomplete="name" required>
                 </div>
                 <div class="form-group" style="text-align:right;">
-                    <label>الاسم الكامل للمستخدم *</label>
-                    <input type="text" id="reg-fullname" required placeholder="مثال: أ. أحمد علي">
+                    <label for="reg-email">البريد الإلكتروني *</label>
+                    <input type="email" id="reg-email" autocomplete="email" required>
                 </div>
-                <div class="form-row">
-                    <div class="form-group" style="text-align:right;">
-                        <label>رقم الموبايل (إجباري للتأكيد بـ SMS) *</label>
-                        <input type="tel" id="reg-mobile" required placeholder="01xxxxxxxxx">
-                    </div>
-                    <div class="form-group" style="text-align:right;">
-                        <label>البريد الإلكتروني (للدخول واستعادة الحساب) *</label>
-                        <input type="email" id="reg-email" required placeholder="email@company.com">
+                <div class="form-group" style="text-align:right;">
+                    <label for="reg-password">كلمة المرور *</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="reg-password" autocomplete="new-password" required placeholder="6 أحرف على الأقل">
+                        <button type="button" class="pw-eye" onclick="togglePw('reg-password')" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group" style="text-align:right;">
-                        <label>كلمة المرور *</label>
-                        <input type="password" id="reg-password" required placeholder="6 أحرف على الأقل">
-                    </div>
-                    <div class="form-group" style="text-align:right;">
-                        <label>تأكيد كلمة المرور *</label>
-                        <input type="password" id="reg-confirm" required placeholder="تأكيد كلمة المرور">
+                <div class="form-group" style="text-align:right;">
+                    <label for="reg-confirm">تأكيد كلمة المرور *</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="reg-confirm" autocomplete="new-password" required>
+                        <button type="button" class="pw-eye" onclick="togglePw('reg-confirm')" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     </div>
                 </div>
-
-                <div id="reg-actions-row">
-                    <button type="submit" id="reg-submit-btn" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:1.05rem; font-weight:bold;">✨ إنشاء الحساب</button>
-                </div>
+                <button type="submit" id="reg-submit-btn" class="btn btn-success auth-submit">إنشاء الحساب</button>
             </form>
+
+            <!-- Verify Email Panel -->
+            <div id="form-verify" style="display:none;">
+                <h3 class="auth-h3">راجع إيميلك</h3>
+                <p id="verify-text" class="auth-verify-text"></p>
+                <p class="auth-verify-hint">إن لم تجده فراجع الرسائل غير المرغوب فيها (Spam).</p>
+                <button type="button" class="btn btn-primary auth-submit" onclick="verifyCheckNow()">تأكدت</button>
+                <div class="auth-link-row" style="justify-content:space-between; margin-top:14px;">
+                    <button type="button" class="auth-link" id="verify-resend" onclick="verifyResend()">إعادة إرسال الرابط</button>
+                    <button type="button" class="auth-link" onclick="openChangeEmailModal()">تغيير البريد</button>
+                    <button type="button" class="auth-link" onclick="verifyLogout()">تسجيل الخروج</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1249,6 +1320,14 @@
                 <h3 id="print-report-title" style="font-size:1.35rem; color:#111; font-weight:bold; margin-bottom:4px;"></h3>
                 <p id="print-date" style="font-size:0.85rem; color:#666;"></p>
             </div>
+        </div>
+
+        <div id="verify-banner" class="verify-banner" style="display:none;">
+            <span id="verify-banner-text">بريدك غير مؤكد — أكّده أو غيّره</span>
+            <span class="verify-banner-actions">
+                <button type="button" class="btn btn-sm" onclick="bannerSendVerification()">إرسال رابط التأكيد</button>
+                <button type="button" class="btn btn-sm" onclick="openChangeEmailModal()">تغيير البريد</button>
+            </span>
         </div>
 
         <div class="view-container" id="view-container">
@@ -1547,7 +1626,7 @@
         // ==========================================
         const DB = {
             getCurrentUsername: function() {
-                return 'demo';   // DEV: fixed demo user, never reads a real session
+                return localStorage.getItem('SistymDEV_ActiveUser') || null;   // DEV: demo session only, never a real one
             },
             setCurrentUsername: function(username) {
                 if (username) {
@@ -1920,6 +1999,7 @@
             const authScreen = document.getElementById('auth-screen');
             if (!currentUser) {
                 authScreen.style.display = 'flex';
+                renderAuthBrand();
                 const remembered = localStorage.getItem('SistymDEV_RememberedIdentifier');
                 const idInput = document.getElementById('login-identifier');
                 if (remembered && idInput && !idInput.value) { idInput.value = remembered; }
@@ -1934,103 +2014,259 @@
         }
 
         function switchAuthTab(tab) {
-            const formLogin = document.getElementById('form-login');
-            const formRegister = document.getElementById('form-register');
-            const btnLogin = document.getElementById('tab-btn-login');
-            const btnRegister = document.getElementById('tab-btn-register');
+            authShowPanel(tab === 'login' ? 'login' : 'register');
+        }
+
+        // ── Auth screen helpers ───────────────────────────────────────
+        // الحسابات المنشأة قبل هذا التاريخ تدخل بدون تأكيد بريد (مع شريط تنبيه)
+        const EMAIL_VERIFY_REQUIRED_FROM = Date.parse('2026-12-07T07:00:00Z');
+        function authNeedsVerify(u) {
+            if (!u || u.emailVerified) return false;
+            const c = (u.metadata && u.metadata.creationTime) ? Date.parse(u.metadata.creationTime) : NaN;
+            return c >= EMAIL_VERIFY_REQUIRED_FROM;
+        }
+        function authShowPanel(p) {
+            ['login', 'register', 'forgot', 'verify'].forEach(n => {
+                const el = document.getElementById('form-' + n);
+                if (el) el.style.display = (n === p) ? 'block' : 'none';
+            });
+            const tabs = document.getElementById('auth-tabs');
+            if (tabs) tabs.style.display = (p === 'login' || p === 'register') ? 'flex' : 'none';
+            document.getElementById('tab-btn-login').classList.toggle('active', p !== 'register');
+            document.getElementById('tab-btn-register').classList.toggle('active', p === 'register');
             document.getElementById('auth-error-msg').innerHTML = '';
-            if (tab === 'login') {
-                formLogin.style.display = 'block';
-                formRegister.style.display = 'none';
-                btnLogin.classList.add('active');
-                btnRegister.classList.remove('active');
-            } else {
-                formLogin.style.display = 'none';
-                formRegister.style.display = 'block';
-                btnLogin.classList.remove('active');
-                btnRegister.classList.add('active');
+        }
+        function togglePw(id) {
+            const el = document.getElementById(id);
+            if (el) el.type = (el.type === 'password') ? 'text' : 'password';
+        }
+        function renderAuthBrand() {
+            const box = document.getElementById('auth-brand');
+            const co = document.getElementById('auth-company');
+            if (!box) return;
+            let c = {};
+            try { c = DB.getOne('CompanySettings') || {}; } catch (e) {}
+            const fallback = window.LOGO_FALLBACK_SVG || '';
+            box.innerHTML = (c && typeof c.logo === 'string' && c.logo.indexOf('data:image') === 0)
+                ? '<img src="' + c.logo + '" alt="" onerror="this.onerror=null; this.outerHTML=window.LOGO_FALLBACK_SVG;">'
+                : fallback;
+            if (co) co.textContent = (c && typeof c.name === 'string') ? c.name : '';
+        }
+        function authErrHtml(msg) {
+            return '<div class="alert alert-danger" style="line-height:1.6;">' + msg + '</div>';
+        }
+        function showVerifyPanel(user) {
+            document.getElementById('auth-screen').style.display = 'flex';
+            renderAuthBrand();
+            authShowPanel('verify');
+            document.getElementById('verify-text').textContent = 'تم إرسال رابط التأكيد إلى ' + (user.email || '') + '. افتحه ثم اضغط «تأكدت».';
+        }
+        function verifyCheckNow() {
+            const user = firebase.auth().currentUser;
+            const errBox = document.getElementById('auth-error-msg');
+            if (!user) { checkAuth(); authShowPanel('login'); return; }
+            user.reload().then(() => {
+                if (!user.emailVerified) {
+                    errBox.innerHTML = authErrHtml('لم يتم تأكيد البريد بعد. افتح الرابط في رسالة البريد ثم اضغط «تأكدت».');
+                    return;
+                }
+                return user.getIdToken(true).then(() => authEnterApp(user));
+            }).catch(() => {
+                errBox.innerHTML = authErrHtml('تعذر التحقق الآن. حاول مرة أخرى.');
+            });
+        }
+        let _verifyCooldown = null;
+        function verifyResend() {
+            const user = firebase.auth().currentUser;
+            const errBox = document.getElementById('auth-error-msg');
+            const btn = document.getElementById('verify-resend');
+            if (!user || !btn || btn.disabled) return;
+            btn.disabled = true;
+            user.sendEmailVerification().then(() => {
+                errBox.innerHTML = '<div class="alert alert-success" style="line-height:1.6;">تم إرسال الرابط من جديد إلى ' + user.email + '</div>';
+            }).catch(err => {
+                errBox.innerHTML = authErrHtml(err && err.code === 'auth/too-many-requests' ? 'محاولات كثيرة. حاول لاحقاً.' : 'تعذر إرسال الرابط.');
+            });
+            let left = 60;
+            clearInterval(_verifyCooldown);
+            _verifyCooldown = setInterval(() => {
+                left--;
+                if (left <= 0) { clearInterval(_verifyCooldown); btn.disabled = false; btn.textContent = 'إعادة إرسال الرابط'; }
+                else btn.textContent = 'إعادة الإرسال بعد ' + left + ' ث';
+            }, 1000);
+        }
+        function verifyLogout() {
+            firebase.auth().signOut().then(() => {
+                DB.setCurrentUsername(null);
+                checkAuth();
+                authShowPanel('login');
+            });
+        }
+        function authEnterApp(user) {
+            DB.setCurrentUsername(user.displayName || (user.email ? user.email.split('@')[0] : 'user'));
+            DB.adoptLegacyKeys();
+            DB.syncFromFirebase(user.uid, function() {
+                DB.init();
+                checkAuth();
+                applyCompanyBranding();
+                if (typeof applyDisplaySettings === 'function') applyDisplaySettings();
+                applyRoute('dashboard');
+                repaintCompanyBranding();
+                updateVerifyBanner();
+            });
+        }
+
+        // ── Unverified-email banner (existing accounts) ───────────────
+        function updateVerifyBanner() {
+            const b = document.getElementById('verify-banner');
+            if (!b) return;
+            const u = firebase.auth().currentUser;
+            if (!u || u.emailVerified || !DB.getCurrentUsername()) { b.style.display = 'none'; return; }
+            document.getElementById('verify-banner-text').textContent = 'بريدك غير مؤكد — أكّده أو غيّره';
+            b.style.display = 'flex';
+            if (!b._reloaded) {
+                b._reloaded = true;
+                u.reload().then(() => { if (u.emailVerified) b.style.display = 'none'; }).catch(() => {});
             }
+        }
+        function bannerSendVerification() {
+            const u = firebase.auth().currentUser;
+            const t = document.getElementById('verify-banner-text');
+            if (!u) return;
+            u.sendEmailVerification().then(() => {
+                t.textContent = 'تم إرسال رابط التأكيد إلى ' + u.email;
+            }).catch(err => {
+                t.textContent = (err && err.code === 'auth/too-many-requests') ? 'محاولات كثيرة. حاول لاحقاً.' : 'تعذر إرسال الرابط.';
+            });
+        }
+
+        // ── Change email (re-authenticate, then verify the NEW address) ──
+        function openChangeEmailModal() {
+            const u = firebase.auth().currentUser;
+            if (!u) return;
+            openModal(`
+                <div style="padding:10px 5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:18px;">
+                        <h3 style="margin:0; color:var(--primary-text); font-size:1.2rem;">تغيير البريد الإلكتروني</h3>
+                        <button class="btn btn-sm" onclick="closeModal()" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+                    </div>
+                    <div id="chg-email-msg"></div>
+                    <form id="chg-email-form" onsubmit="submitChangeEmail(event)">
+                        <div class="form-group" style="text-align:right;">
+                            <label>البريد الحالي</label>
+                            <input type="email" value="${(u.email || '').replace(/"/g, '&quot;')}" readonly style="opacity:0.7; cursor:not-allowed;">
+                        </div>
+                        <div class="form-group" style="text-align:right;">
+                            <label for="chg-new-email">البريد الجديد *</label>
+                            <input type="email" id="chg-new-email" required autocomplete="off">
+                        </div>
+                        <div class="form-group" style="text-align:right;">
+                            <label for="chg-email-pass">كلمة المرور الحالية *</label>
+                            <input type="password" id="chg-email-pass" required autocomplete="current-password">
+                        </div>
+                        <p style="font-size:0.88rem; color:var(--text-secondary); margin:0 0 16px; line-height:1.8;">سيصلك رابط تأكيد على البريد الجديد. يبقى بريدك الحالي يعمل حتى تؤكد الجديد.</p>
+                        <div style="display:flex; gap:10px; justify-content:flex-end;">
+                            <button type="button" class="btn" onclick="closeModal()" style="padding:8px 16px;">إلغاء</button>
+                            <button type="submit" class="btn btn-primary" id="chg-email-btn" style="padding:8px 20px; font-weight:bold;">إرسال رابط التأكيد</button>
+                        </div>
+                    </form>
+                </div>`);
+        }
+        function submitChangeEmail(e) {
+            e.preventDefault();
+            const u = firebase.auth().currentUser;
+            const msg = document.getElementById('chg-email-msg');
+            const btn = document.getElementById('chg-email-btn');
+            const ne = document.getElementById('chg-new-email').value.trim();
+            const pw = document.getElementById('chg-email-pass').value;
+            if (!u) return;
+            if (ne.toLowerCase() === (u.email || '').toLowerCase()) {
+                msg.innerHTML = authErrHtml('هذا هو بريدك الحالي بالفعل.');
+                return;
+            }
+            btn.disabled = true;
+            const cred = firebase.auth.EmailAuthProvider.credential(u.email, pw);
+            u.reauthenticateWithCredential(cred)
+                .then(() => u.verifyBeforeUpdateEmail(ne))
+                .then(() => {
+                    document.getElementById('chg-email-form').style.display = 'none';
+                    msg.innerHTML = '<div class="alert alert-success" style="line-height:1.8;">تم إرسال رابط التأكيد إلى ' + ne.replace(/</g, '&lt;') + '. بريدك الحالي ما زال يعمل. بعد أن تفتح الرابط سجّل الدخول بالبريد الجديد.</div>' +
+                        '<div style="text-align:left;"><button type="button" class="btn btn-primary" onclick="closeModal()">تم</button></div>';
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    const c = err && err.code;
+                    let m = 'تعذر إرسال الرابط. حاول مرة أخرى.';
+                    if (c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials') m = 'كلمة المرور غير صحيحة.';
+                    else if (c === 'auth/invalid-email') m = 'صيغة البريد الإلكتروني غير صحيحة.';
+                    else if (c === 'auth/email-already-in-use') m = 'هذا البريد مسجل بحساب آخر.';
+                    else if (c === 'auth/too-many-requests') m = 'محاولات كثيرة. حاول لاحقاً.';
+                    msg.innerHTML = authErrHtml(m);
+                });
         }
 
         function handleLoginSubmit(e) {
             e.preventDefault();
             const identifier = (document.getElementById('login-identifier')?.value || '').trim();
             const p = document.getElementById('login-password').value;
-            const remember = document.getElementById('login-remember')?.checked;
             const errBox = document.getElementById('auth-error-msg');
-            errBox.innerHTML = '<div class="alert" style="background:#e8f4fd;color:#1565c0;border-radius:8px;padding:10px;">⏳ جارٍ تسجيل الدخول...</div>';
+            errBox.innerHTML = '<div class="alert" style="background:#e8f4fd;color:#1565c0;border-radius:8px;padding:10px;">جارٍ تسجيل الدخول...</div>';
 
             firebase.auth().signInWithEmailAndPassword(identifier, p)
                 .then(userCred => {
                     const user = userCred.user;
-                    if (remember) { localStorage.setItem('SistymDEV_RememberedIdentifier', identifier); }
-                    else { localStorage.removeItem('SistymDEV_RememberedIdentifier'); }
-                    DB.setCurrentUsername(user.displayName || user.email.split('@')[0]);
-                    DB.adoptLegacyKeys();
-                    DB.syncFromFirebase(user.uid, function() {
-                        DB.init();
-                        checkAuth();
-                        applyCompanyBranding();
-                        applyRoute('dashboard');
-                        repaintCompanyBranding();
-                    });
+                    localStorage.setItem('SistymDEV_RememberedIdentifier', identifier);
+                    errBox.innerHTML = '';
+                    if (authNeedsVerify(user)) { showVerifyPanel(user); return; }
+                    authEnterApp(user);
                 })
                 .catch(err => {
                     console.error('Login error:', err);
                     let msg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة!';
                     if (err.code === 'auth/unauthorized-domain') {
                         msg = '🚨 يجب إضافة نطاق الموقع (ashrafhassuna.github.io) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>ashrafhassuna.github.io</b>';
-                    } else if (err.code === 'auth/user-not-found') {
-                        msg = 'لا يوجد حساب بهذا البريد الإلكتروني.';
-                    } else if (err.code === 'auth/wrong-password') {
-                        msg = 'كلمة المرور غير صحيحة.';
                     } else if (err.code === 'auth/invalid-email') {
                         msg = 'صيغة البريد الإلكتروني غير صحيحة.';
+                    } else if (err.code === 'auth/too-many-requests') {
+                        msg = 'محاولات كثيرة. حاول لاحقاً.';
                     }
-                    errBox.innerHTML = `<div class="alert alert-danger" style="line-height:1.6;">${msg}</div>`;
+                    errBox.innerHTML = authErrHtml(msg);
                 });
         }
 
         function handleRegisterSubmit(e) {
             e.preventDefault();
-            const u = document.getElementById('reg-username').value.trim();
             const fn = document.getElementById('reg-fullname').value.trim();
-            const mob = document.getElementById('reg-mobile').value.trim();
             const em = document.getElementById('reg-email').value.trim();
             const p = document.getElementById('reg-password').value;
             const c = document.getElementById('reg-confirm').value;
             const errBox = document.getElementById('auth-error-msg');
 
-            if (!u || !fn || !p || !em) {
-                errBox.innerHTML = `<div class="alert alert-danger">يرجى ملء جميع الحقول الإلزامية!</div>`;
+            if (!fn || !p || !em) {
+                errBox.innerHTML = authErrHtml('يرجى ملء جميع الحقول الإلزامية!');
                 return;
             }
             if (p !== c) {
-                errBox.innerHTML = `<div class="alert alert-danger">كلمة المرور وتأكيدها غير متطابقين!</div>`;
+                errBox.innerHTML = authErrHtml('كلمة المرور وتأكيدها غير متطابقين!');
                 return;
             }
-            errBox.innerHTML = '<div class="alert" style="background:#e8f4fd;color:#1565c0;border-radius:8px;padding:10px;">⏳ جارٍ إنشاء الحساب...</div>';
+            errBox.innerHTML = '<div class="alert" style="background:#e8f4fd;color:#1565c0;border-radius:8px;padding:10px;">جارٍ إنشاء الحساب...</div>';
 
             firebase.auth().createUserWithEmailAndPassword(em, p)
                 .then(userCred => {
                     const user = userCred.user;
                     return user.updateProfile({ displayName: fn }).then(() => {
-                        DB.setCurrentUsername(u);
-                        // حفظ بيانات المستخدم في Firebase
-                        firebase.database().ref('users/' + user.uid + '/profile').set({
-                            username: u, fullName: fn, mobile: mob, email: em
-                        });
+                        firebase.database().ref('users/' + user.uid + '/profile').set({ fullName: fn, email: em });
                         localStorage.setItem('SistymDEV_RememberedIdentifier', em);
-                        DB.init();
-                        checkAuth();
-                        applyCompanyBranding();
-                        alert(`مرحباً بك يا ${fn}! تم إنشاء حسابك بنجاح.`);
-                        applyRoute('dashboard');
+                        return user.sendEmailVerification().catch(() => {});
+                    }).then(() => {
+                        errBox.innerHTML = '';
+                        showVerifyPanel(user);
                     });
                 })
                 .catch(err => {
                     console.error('Registration error:', err);
-                    let msg = 'حدث خطأ أثناء إنشاء الحساب: ' + (err.message || '');
+                    let msg = 'تعذر إنشاء الحساب. حاول مرة أخرى.';
                     if (err.code === 'auth/unauthorized-domain') {
                         msg = '🚨 يجب إضافة نطاق الموقع (ashrafhassuna.github.io) في Firebase!<br>الخطوة: افتح Firebase Console ← Authentication ← Settings ← Authorized domains واضغط Add domain واكتب: <b>ashrafhassuna.github.io</b>';
                     } else if (err.code === 'auth/operation-not-allowed') {
@@ -2042,7 +2278,7 @@
                     } else if (err.code === 'auth/invalid-email') {
                         msg = 'صيغة البريد الإلكتروني غير صحيحة.';
                     }
-                    errBox.innerHTML = `<div class="alert alert-danger" style="line-height:1.6;">${msg}</div>`;
+                    errBox.innerHTML = authErrHtml(msg);
                 });
         }
 
@@ -2050,6 +2286,8 @@
             if (confirm('هل ترغب بالفعل في تسجيل الخروج؟')) {
                 firebase.auth().signOut().then(() => {
                     DB.setCurrentUsername(null);
+                    updateVerifyBanner();
+                    authShowPanel('login');
                     checkAuth();
                 });
             }
@@ -2057,15 +2295,11 @@
 
         // ── Forgot Password Flow ──────────────────────────────────────
         function showForgotPasswordForm() {
-            document.getElementById('form-login').style.display = 'none';
-            document.getElementById('form-forgot').style.display = 'block';
-            document.getElementById('auth-error-msg').innerHTML = '';
+            authShowPanel('forgot');
         }
 
         function showLoginForm() {
-            document.getElementById('form-login').style.display = 'block';
-            document.getElementById('form-forgot').style.display = 'none';
-            document.getElementById('auth-error-msg').innerHTML = '';
+            authShowPanel('login');
         }
 
         function sendForgotPasswordCode() {
@@ -7160,6 +7394,7 @@
                         <button type="button" class="settings-tab ${_currentSettingsTab==='display'?'active':''}" onclick="switchSettingsTab('display')"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.68-.75 1.68-1.68 0-.44-.17-.84-.44-1.14-.27-.3-.43-.69-.43-1.13a1.68 1.68 0 0 1 1.68-1.68h1.99A5.52 5.52 0 0 0 22 10.9C22 6.02 17.5 2 12 2Z"/><circle cx="7.6" cy="10.6" r=".7" fill="currentColor"/><circle cx="10" cy="6.9" r=".7" fill="currentColor"/><circle cx="15" cy="7.1" r=".7" fill="currentColor"/></svg></span>${t('display_settings_tab')}</button>
                         <button type="button" class="settings-tab ${_currentSettingsTab==='account'?'active':''}" onclick="switchSettingsTab('account')"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>حسابي والأمان</button>
                         <button type="button" class="settings-tab ${_currentSettingsTab==='export'?'active':''}" onclick="switchSettingsTab('export')"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg></span>تصدير الإكسيل والبيانات</button>
+                        <button type="button" class="settings-tab ${_currentSettingsTab==='updates'?'active':''}" onclick="switchSettingsTab('updates')"><span class="icon-inline"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>آخر التحديثات</button>
                     </div>
 
                     <!-- Tab 1: Company Settings -->
@@ -7302,6 +7537,10 @@
                         ${renderAccountTabHtml()}
                     </div>
 
+                    <div id="tab-updates-settings" style="display:${_currentSettingsTab==='updates'?'block':'none'};">
+                        ${renderUpdatesTabHtml()}
+                    </div>
+
                     <!-- Tab 4: Excel & Master Data Export -->
                     <div id="tab-export-settings" style="display:${_currentSettingsTab==='export'?'block':'none'};">
                         <div class="card" style="padding:22px; border:1px solid var(--border); background:var(--bg); border-radius:12px; margin-bottom:18px;">
@@ -7328,6 +7567,31 @@
 
                 </div>
             `;
+        }
+
+        const APP_CHANGES = [
+            { n: 1, date: '6 ديسمبر', title: 'ألوان وخطوط وأيقونات جديدة وإصلاحات المراجعة', details: 'ألوان جديدة، مجموعة خطوط عربية، أيقونات مرسومة، وحزمة إصلاحات خرجت من المراجعة.' },
+            { n: 2, date: '6 ديسمبر', title: 'حماية اسم الشركة والشعار من الضياع', details: 'اسم الشركة والشعار يبقيان بعد المزامنة حتى لو كانت نسخة السحابة فارغة أو وصلت متأخرة، وأربع أيقونات تواصل في أسفل القائمة.' },
+            { n: 3, date: '6 ديسمبر', title: 'الرجوع لنفس الشاشة بعد التحديث', details: 'بعد تحديث الصفحة أو فتح تبويب جديد أو زر الرجوع، يرجع البرنامج للشاشة التي كنت فيها بدل لوحة التحكم.' },
+            { n: 4, date: '6 ديسمبر', title: 'تمييز الشاشة الحالية في القائمة', details: 'بعد التحديث تظهر الشاشة الحالية مميزة في القائمة الجانبية، حتى لو لم يكن في العنوان رمز الشاشة.' },
+            { n: 5, date: '6 ديسمبر', title: 'لوحة التحكم بسبع كروت وشكل موحد للشاشات', details: 'لوحة التحكم سبع كروت متساوية بأيقونة لكل كرت، وكل الشاشات بعرض كامل وأقسام بعناوين.' },
+            { n: 6, date: '6 ديسمبر', title: 'كل الرموز أيقونات مرسومة', details: 'كل الإيموجي صارت أيقونات مرسومة، والشعار التالف يظهر بدله الشعار الافتراضي، والشريط العلوي للرئيسية فقط.' },
+            { n: 7, date: '7 ديسمبر', title: 'زر EN والوضع الليلي في الشريط العلوي', details: 'زر اللغة والوضع الليلي رجعا إلى الشريط العلوي في لوحة التحكم، وتحت القائمة بقي تسجيل الخروج فقط.' },
+            { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' }
+        ];
+        function renderUpdatesTabHtml() {
+            const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).slice(0, 10).map(c => `
+                <div style="border-bottom:1px solid var(--border);">
+                    <button type="button" class="update-row" onclick="toggleUpdateDetails(${c.n})" style="width:100%; text-align:right; background:transparent; border:none; padding:12px 4px; font-family:inherit; font-size:0.97rem; color:var(--text-primary, inherit); cursor:pointer;">
+                        <strong style="color:var(--primary-text);">تعديل ${c.n}</strong> — ${c.title} — ${c.date}
+                    </button>
+                    <div id="update-details-${c.n}" style="display:none; padding:0 4px 12px; color:var(--text-secondary); font-size:0.9rem; line-height:1.8;">${c.details}</div>
+                </div>`).join('');
+            return `<div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:8px 18px;">${rows}</div>`;
+        }
+        function toggleUpdateDetails(n) {
+            const el = document.getElementById('update-details-' + n);
+            if (el) el.style.display = (el.style.display === 'none') ? 'block' : 'none';
         }
 
         function renderAccountTabHtml() {
@@ -7359,9 +7623,13 @@
                             <input type="text" id="acc-fullname" value="${fullName}" placeholder="الاسم الكامل">
                         </div>
                         <div class="form-group">
-                            <label>رقم الموبايل *</label>
+                            <label>رقم الموبايل</label>
                             <input type="tel" id="acc-mobile" value="${mobile}" placeholder="01xxxxxxxxx">
                         </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:14px; font-size:0.92rem; color:var(--text-secondary);">
+                        <span>${fbUser ? (fbUser.emailVerified ? 'البريد مؤكد' : 'بريدك غير مؤكد — أكّده أو غيّره') : ''}</span>
+                        <button type="button" class="btn btn-sm" onclick="openChangeEmailModal()">تغيير البريد</button>
                     </div>
                     <button class="btn btn-success" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveUserProfile()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> حفظ بيانات الحساب</button>
                 </div>
@@ -7371,9 +7639,6 @@
                     <h4 style="color:var(--primary-text); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</h4>
                     <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
                     <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px; margin-bottom:12px;" onclick="openChangePasswordModal()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</button>
-                    <div class="alert" style="background:var(--surface); border:1px solid var(--border); color:var(--text-secondary); font-size:0.85rem; line-height:1.7;">
-                        التحقق عبر رسالة SMS غير متاح حاليًا في النظام، ولا يتم إرسال أي كود للهاتف.
-                    </div>
                 </div>
 
                 <!-- رفع المزامنة إلى السحابة (انتقل من الشريط الأعلى) -->
@@ -7388,8 +7653,8 @@
             const fullName = document.getElementById('acc-fullname')?.value.trim() || '';
             const mobile = document.getElementById('acc-mobile')?.value.trim() || '';
             const alertEl = document.getElementById('account-alert-msg');
-            if (!fullName || !mobile) {
-                if (alertEl) alertEl.innerHTML = `<div class="alert alert-danger">يرجى كتابة الاسم الكامل ورقم الموبايل.</div>`;
+            if (!fullName) {
+                if (alertEl) alertEl.innerHTML = `<div class="alert alert-danger">يرجى كتابة الاسم الكامل.</div>`;
                 return;
             }
             const current = DB.getOne('profile') || {};
@@ -9828,6 +10093,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
         // Firebase Auth state listener
         firebase.auth().onAuthStateChanged(user => {
+            if (user && authNeedsVerify(user)) {
+                DB.setCurrentUsername(null);
+                checkAuth();
+                showVerifyPanel(user);
+                return;
+            }
             if (user) {
                 const uname = user.displayName || (user.email ? user.email.split('@')[0] : 'user');
                 DB.setCurrentUsername(uname);
@@ -9839,6 +10110,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     // أول تحميل فقط: نفتح لوحة التحكم. أي مزامنة لاحقة (تجديد الجلسة) تُعيد الرسم في مكانها
                     if (!document.getElementById('view-container').children.length) applyRoute('dashboard');
                     repaintCompanyBranding();
+                    updateVerifyBanner();
                 });
             } else {
                 DB.setCurrentUsername(null);
@@ -9853,17 +10125,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
       window.resyncLocalToFirebase = function () {
         alert('الرفع إلى السحابة معطّل في النسخة التجريبية للمراجعة.\nكل التغييرات تُحفظ على هذا الجهاز فقط، ولا يمكن أن تصل إلى بيانات الشركة الحقيقية.');
       };
-      window.handleLoginSubmit = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        alert('تسجيل الدخول غير متاح في النسخة التجريبية: أنت بالفعل داخل نسخة وهمية معزولة على هذا الجهاز.');
-      };
-      window.handleRegisterSubmit = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        alert('إنشاء الحسابات غير متاح في النسخة التجريبية للمراجعة.');
-      };
-      window.handleLogout = function () {
-        alert('تسجيل الخروج غير متاح في النسخة التجريبية: لا توجد جلسة حقيقية هنا.');
-      };
 
       function devBoot() {
         try {
@@ -9871,9 +10132,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
           if (typeof applyCompanyBranding === 'function') applyCompanyBranding();
           if (typeof applyDisplaySettings === 'function') applyDisplaySettings();
           if (typeof checkAuth === 'function') checkAuth();
-          var authScreen = document.getElementById('auth-screen');
-          if (authScreen) authScreen.style.display = 'none';
-          if (typeof applyRoute === 'function') applyRoute('dashboard');
+          if (devAuthStub.currentUser && typeof applyRoute === 'function') applyRoute('dashboard');
           console.log('🧪 DEV boot complete. blocked=' + JSON.stringify(window.__DEV_BLOCKED));
         } catch (e) {
           console.error('[DEV] boot failed', e);
