@@ -8038,12 +8038,7 @@ function openWorkerAddModal(preFacId = null) {
             el.style.width = Math.max(6, Math.min(26, n)) + 'ch';
         }
         function wrOnNameInput() { wrSizeName(); wrOnFieldChange(); }
-        function wrOnStatusChange() {
-            const s = document.getElementById('wr-f-status');
-            const b = document.getElementById('wr-badge');
-            if (s && b) { const st = wrBadgeFor(s.value); b.className = 'badge ' + st.cls; b.textContent = st.label; }
-            wrRefreshSave();
-        }
+        function wrOnStatusChange() { wrRefreshSave(); }
         function wrSyncApartments(selected) {
             const bSel = document.getElementById('wr-f-building');
             const aSel = document.getElementById('wr-f-apartment');
@@ -8150,7 +8145,6 @@ function openWorkerAddModal(preFacId = null) {
             const factories = DB.get('Factories');
             const housing = DB.get('Housing');
             const fac = factories.find(f => Number(f.id) === Number(w.factoryId));
-            const badge = wrBadgeFor(w.status);
             const active = w.status === 'Active';
             const custody = getWorkerCustody(w.id);
             const heldIds = Object.keys(custody).filter(id => Math.max(0, custody[id].total) > 0);
@@ -8159,7 +8153,7 @@ function openWorkerAddModal(preFacId = null) {
             const head = `<div class="wr-top"><div class="wr-top-in">
                 <button type="button" class="btn wr-back" onclick="closeWorkerRecord()">${WR_ICON.back}رجوع</button>
                 <div class="wr-id">
-                    <div class="wr-name"><input id="wr-f-name" class="wr-name-in" value="${wrEsc(w.name)}" oninput="wrOnNameInput()" aria-label="اسم العامل"><span class="badge ${badge.cls}" id="wr-badge">${badge.label}</span></div>
+                    <div class="wr-name"><input id="wr-f-name" class="wr-name-in" value="${wrEsc(w.name)}" oninput="wrOnNameInput()" aria-label="اسم العامل"></div>
                     <span class="wr-err-msg" id="err-wr-f-name"></span>
                 </div>
                 <div class="wr-actions">
