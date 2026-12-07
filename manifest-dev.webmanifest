@@ -1,0 +1,16 @@
+{
+  "name": "Omaly",
+  "short_name": "Omaly",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#4338ca",
+  "scope": "./",
+  "icons": [
+    { "src": "omaly-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "omaly-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "omaly-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
