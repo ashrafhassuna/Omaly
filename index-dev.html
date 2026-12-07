@@ -147,6 +147,27 @@
         .wr-def .wr-in { height: 40px; padding-top: 0; padding-bottom: 0; }
         .wr-def-in { flex: 1 1 auto; min-width: 0; }
         .wr-ro { display: flex; align-items: center; min-height: 40px; }
+        /* شريط الخروج في سجل العامل */
+        .wr-exit-banner { border: 1px solid var(--border); border-radius: 10px; padding: 13px 18px; margin-bottom: 18px; background: var(--surface); }
+        .wr-exit-banner.is-open { border-color: rgba(220, 38, 38, 0.35); background: rgba(220, 38, 38, 0.05); }
+        .wr-exit-h { font-weight: 700; font-size: 1rem; color: var(--text); }
+        .wr-exit-h.is-open { color: var(--danger); }
+        .wr-exit-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--text-secondary); }
+        .wr-exit-items { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.92rem; }
+        .wr-exit-items span { display: inline-flex; align-items: baseline; gap: 6px; }
+        .wr-exit-items b { color: var(--danger); font-size: 1rem; }
+        .wr-exit-items i { font-style: normal; color: var(--text-secondary); font-size: 0.8rem; }
+        .wr-exit-note { margin-top: 9px; font-size: 0.9rem; color: var(--text); line-height: 1.8; }
+        .wr-exit-sum { font-size: 0.9rem; color: var(--text-secondary); padding: 10px 0 4px; }
+        .wr-exit-sum b { color: var(--danger); }
+        .wr-exit-sum.is-clear { color: var(--secondary-text); }
+        .wr-exit-clear { margin: 0 0 16px; padding: 11px 16px; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 10px; background: rgba(34, 197, 94, 0.06); color: var(--secondary-text); font-size: 0.92rem; }
+        .wr-exit-table { margin-top: 2px; }
+        .wr-ack { display: flex; gap: 9px; align-items: flex-start; margin-top: 16px; font-size: 0.92rem; color: var(--text); cursor: pointer; line-height: 1.7; }
+        .wr-ack input { margin-top: 4px; }
+        .wr-modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        .wr-modal-foot-main, .wr-modal-foot-side { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-quiet { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
         /* شاشة إضافة العامل: نفس شكل السجل لكن مضغوطة لتناسب الشاشة من غير تمرير */
         #modal-content.modal-lg .wr-sec { margin-bottom: 14px; }
         #modal-content.modal-lg .wr-sec-title { padding: 8px 14px; font-size: 0.95rem; }
@@ -8104,7 +8125,7 @@ function nextWorkerCode(reserved) {
         }
         function wrBadgeFor(status) {
             const active = status === 'Active';
-            return { cls: active ? 'badge-success' : 'badge-danger', label: active ? 'على قوته' : 'مستقيل' };
+            return { cls: active ? 'badge-success' : 'badge-danger', label: wrExitLabel(status) };
         }
         function wrOnFieldChange() { wrRefreshSave(); }
         function wrOnStatusChange() { wrRefreshSave(); }
@@ -8250,6 +8271,7 @@ function nextWorkerCode(reserved) {
             const notesInner = `<textarea id="wr-f-notes" class="wr-in wr-ta" rows="4" oninput="wrOnFieldChange()" placeholder="لا توجد ملاحظات">${wrEsc(w.notes || '')}</textarea>`;
 
             ov.innerHTML = head + `<div class="wr-body">
+                ${wrExitBannerHtml(w)}
                 ${wrSection('main', 'البيانات الأساسية', mainInner)}
                 ${wrSection('housing', 'السكن', housingInner)}
                 ${wrSection('custody', 'العهد', wrCustodySectionHtml(w), '', wrCustodySummaryHtml(w))}
@@ -8318,6 +8340,8 @@ function nextWorkerCode(reserved) {
             if (!name) fieldErrs.push(['wr-f-name', 'اكتب اسم العامل']);
             if (!phone) fieldErrs.push(['wr-f-phone', 'اكتب رقم الموبايل']);
             if (!job) fieldErrs.push(['wr-f-job', 'اكتب المسمى الوظيفي']);
+            const stNow = wrVal('wr-f-status') || 'Active';
+            if (stNow !== 'Active' && !wrVal('wr-f-exit')) fieldErrs.push(['wr-f-exit', 'اكتب تاريخ ترك العمل']);
             wrClearFieldErrors();
             if (fieldErrs.length) { wrShowFieldErrors(fieldErrs); return; }
 
@@ -8464,6 +8488,13 @@ function nextWorkerCode(reserved) {
 const jobTitle = document.getElementById('w-jobtitle').value.trim();
 
             if (!name || !phone || !jobTitle) { alert('يرجى كتابة اسم العامل ورقم هاتفه والمسمى الوظيفي'); return; }
+            const stSel = document.getElementById('w-status');
+            const exitSel = document.getElementById('w-exit-date');
+            if (stSel && exitSel && stSel.value !== 'Active' && !exitSel.value) {
+                alert('اكتب تاريخ ترك العمل قبل الحفظ، لأن حالة العامل ليست «على قوته».');
+                exitSel.focus();
+                return;
+            }
 
             const workers = DB.get('Workers');
 
@@ -9895,97 +9926,144 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             `);
         }
 
-        function openWorkerExitModal(workerId) {
-            const worker = DB.get('Workers').find(w => Number(w.id) === Number(workerId));
+        function wrExitLabel(status) {
+            return status === 'Terminated' ? 'منتهي الخدمة' : (status === 'Left' ? 'مستقيل' : 'على قوته');
+        }
+        function wrPieces(n) {
+            n = Number(n) || 0;
+            if (n === 1) return 'قطعة واحدة';
+            if (n === 2) return 'قطعتين';
+            if (n >= 3 && n <= 10) return n + ' قطع';
+            return n + ' قطعة';
+        }
+        function wrMoney(n) {
+            return Number(n || 0).toLocaleString('en-US');
+        }
+        function wrSettlementText(w) {
+            const s = w && w.exitSettlement ? w.exitSettlement : null;
+            if (!s || s.mode !== 'deduction' || !(Number(s.amount) > 0)) return 'لا يوجد خصم';
+            return 'خصم ' + wrMoney(s.amount) + ' ج.م' + (s.note ? ' — ' + s.note : '');
+        }
+        function wrOutstandingRows(workerId) {
             const custody = getWorkerCustody(workerId);
             const items = DB.get('CustodyItems');
-            const unsettled = getWorkerTotalUnsettled(workerId);
+            const rows = [];
+            Object.keys(custody).forEach(itemId => {
+                const c = custody[itemId];
+                if (Number(c.total) > 0) {
+                    const itm = items.find(i => Number(i.id) === Number(itemId)) || { name: 'صنف #' + itemId };
+                    const dates = (c.items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
+                    rows.push({ name: itm.name, qty: Number(c.total), lastDate: dates.length ? dates[dates.length - 1] : '-' });
+                }
+            });
+            return rows;
+        }
+        function wrExitBannerHtml(w) {
+            if (!w || w.status === 'Active') return '';
+            const rows = wrOutstandingRows(w.id);
+            const qty = rows.reduce((a, r) => a + r.qty, 0);
+            const open = qty > 0;
+            const items = open
+                ? `<div class="wr-exit-items">${rows.map(r => `<span><b>${r.qty}</b> ${wrEsc(r.name)}<i>صرف ${wrEsc(r.lastDate)}</i></span>`).join('')}</div>`
+                : '';
+            return `<div class="wr-exit-banner${open ? ' is-open' : ''}">
+                <div class="wr-exit-h${open ? ' is-open' : ''}">${open ? 'خرج بعهدة معلقة — ' + wrPieces(qty) : 'خرج من الخدمة — العهد مسواة'}</div>
+                <div class="wr-exit-meta">
+                    <span>${wrExitLabel(w.status)}</span>
+                    <span>تاريخ الخروج: ${wrEsc(w.exitDate || '-')}</span>
+                    <span>التسوية المالية: ${wrEsc(wrSettlementText(w))}</span>
+                </div>
+                ${items}
+                ${w.exitNotes ? `<div class="wr-exit-note">سبب الخروج: ${wrEsc(w.exitNotes)}</div>` : ''}
+            </div>`;
+        }
+        function exitSettleChange() {
+            const modeEl = document.getElementById('exit-settle');
+            const amtEl = document.getElementById('exit-amount');
+            if (!modeEl || !amtEl) return;
+            const isDed = modeEl.value === 'deduction';
+            amtEl.disabled = !isDed;
+            if (!isDed) amtEl.value = '';
+        }
+        function openWorkerExitModal(workerId) {
+            const worker = DB.get('Workers').find(w => Number(w.id) === Number(workerId));
+            if (!worker) return;
+            const rows = wrOutstandingRows(workerId);
+            const unsettled = rows.reduce((a, r) => a + r.qty, 0);
             const returnedSummary = formatCustodyReturnSummary(getCustodyReturnSummary(tx => tx.targetType === 'WORKER' && Number(tx.workerId) === Number(workerId)));
-            const summaryHtml = returnedSummary
-                ? `<div class="alert" style="background:var(--bg); border:1px solid var(--border); margin-bottom:12px;">📋 ما تم استلامه من عهد هذا العامل: ${returnedSummary}</div>`
+
+            const custodyBlock = unsettled > 0
+                ? `<section class="wr-sec"><h2 class="wr-sec-title">العهد</h2><div class="wr-panel">
+                       <div class="wr-exit-sum">الأصناف ${rows.length} · القطع ${unsettled} — لم تُسلَّم بعد${returnedSummary ? ` — تم استلامه منه: ${wrEsc(returnedSummary)}` : ''}</div>
+                       <table class="wr-cust wr-cust-ro wr-exit-table"><thead><tr><th>الصنف</th><th>الكمية</th><th>تاريخ الصرف</th></tr></thead><tbody>
+                       ${rows.map(r => `<tr><td class="wr-cust-name" data-label="الصنف"><span>${wrEsc(r.name)}</span></td><td data-label="الكمية">${r.qty}</td><td data-label="تاريخ الصرف">${wrEsc(r.lastDate)}</td></tr>`).join('')}
+                       </tbody></table>
+                   </div></section>`
+                : `<div class="wr-exit-clear">العهد مسواة بالكامل — لا توجد قطع في ذمته.${returnedSummary ? ` تم استلامه منه: ${wrEsc(returnedSummary)}.` : ''}</div>`;
+
+            const typeOpts = [{ v: 'Left', t: 'استقالة — مستقيل' }, { v: 'Terminated', t: 'إنهاء خدمة — منتهي الخدمة' }];
+            const settleOpts = [{ v: 'none', t: 'لا يوجد خصم' }, { v: 'deduction', t: 'خصم من مستحقاته' }];
+
+            const exitFields = '<div class="wr-defs">' +
+                wfFld('exit-type', 'نوع الخروج', wfSel('exit-type', typeOpts, 'Left', '')) +
+                wfFld('exit-date', 'تاريخ ترك العمل', wfIn('exit-date', { type: 'date', value: todayLocal() })) +
+                wfFld('exit-settle', 'التسوية المالية', wfSel('exit-settle', settleOpts, 'none', 'exitSettleChange()')) +
+                wfFld('exit-amount', 'المبلغ المخصوم', wfIn('exit-amount', { type: 'number', ph: '0' }) + '') +
+                '<div class="wr-def" style="grid-column:1/-1;"><label class="wr-def-k" for="exit-settle-note">ملاحظة التسوية</label><div class="wr-def-in"><input id="exit-settle-note" class="wr-in" placeholder="مثال: خصم قيمة خوذة أمان"><span class="wr-err-msg" id="err-exit-settle-note"></span></div></div>' +
+                '<div class="wr-def" style="grid-column:1/-1;"><label class="wr-def-k" for="exit-notes">سبب الخروج</label><div class="wr-def-in"><textarea id="exit-notes" class="wr-in wr-ta" rows="2" placeholder="سبب الاستقالة أو ملاحظات الخروج"></textarea><span class="wr-err-msg" id="err-exit-notes"></span></div></div>' +
+                '</div>';
+
+            const ack = unsettled > 0
+                ? `<label class="wr-ack"><input type="checkbox" id="exit-confirm-checkbox" onchange="document.getElementById('exit-confirm-btn').disabled = !this.checked;">
+                     <span>أقر بأن العامل خارج وهو حامل العهدة المعلقة أعلاه، وأنني مسؤول عن متابعتها.</span></label>`
                 : '';
 
-            if (unsettled > 0) {
-                let itemsList = '';
-                Object.keys(custody).forEach(itemId => {
-                    const c = custody[itemId];
-                    if (c.total > 0) {
-                        const itm = items.find(i => Number(i.id) === Number(itemId)) || { name: `صنف #${itemId}`, unit: 'قطعة' };
-                        const issueDates = (c.items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
-                        const lastIssue = issueDates.length ? issueDates[issueDates.length - 1] : '-';
-                        itemsList += `<li style="color:var(--danger); font-weight:bold;"><strong>${itm.name}:</strong> ${c.total} ${itm.unit || 'قطعة'} — تاريخ الصرف: ${lastIssue}</li>`;
-                    }
-                });
+            const primaryBtn = unsettled > 0
+                ? `<button type="button" class="btn btn-primary" onclick="closeModal(); openReturnModal('WORKER', ${workerId})">رد وتسوية العهدة أولاً</button>
+                   <button type="button" class="btn" id="exit-confirm-btn" disabled onclick="confirmWorkerExit(${workerId})">تأكيد الخروج مع بقاء العهدة</button>`
+                : `<button type="button" class="btn btn-primary" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة</button>`;
 
-                openModal(`
-                    <div class="modal-header"><h3>⚠️ إنهاء خدمة / استقالة عامل بعهدة معلقة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-                    <div class="alert alert-danger" style="margin-bottom:12px;">
-                        <strong>🚨 تنبيه رقابي:</strong> العامل <strong>${worker.name}</strong> لديه عهدة لم يقم بتسليمها حتى الآن!
-                        <br><strong>إجمالي القطع المعلقة:</strong> ${unsettled} قطعة.
+            openModal(`
+                <div class="modal-header"><h3>إنهاء خدمة العامل: ${wrEsc(worker.name)}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                ${custodyBlock}
+                <section class="wr-sec" style="margin-bottom:0;"><h2 class="wr-sec-title">بيانات الخروج</h2><div class="wr-panel">${exitFields}</div></section>
+                ${ack}
+                <div class="wr-modal-foot">
+                    <div class="wr-modal-foot-main">${primaryBtn}</div>
+                    <div class="wr-modal-foot-side">
+                        <button type="button" class="btn btn-quiet" onclick="closeModal(); printWorkerClearance(${workerId})">طباعة المخالصة</button>
+                        <button type="button" class="btn btn-quiet" onclick="closeModal()">${t('cancel')}</button>
                     </div>
-                    <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:15px;">
-                        <h4 style="color:var(--danger); margin-bottom:6px;">📋 الأصناف والعهد المعلقة في ذمة العامل:</h4>
-                        <ul style="padding-right:20px; line-height:1.7; margin:0;">
-                            ${itemsList}
-                        </ul>
-                    </div>
-                    ${summaryHtml}
-                    <div class="form-group"><label>تاريخ ترك العمل / الاستقالة *</label><input type="date" id="exit-date" value="${todayLocal()}"></div>
-                    <div class="form-group"><label>سبب الاستقالة / ملاحظات الخروج</label><textarea id="exit-notes" placeholder="ملاحظات الاستقالة وعدم تسليم العهدة"></textarea></div>
-                    <div class="alert" style="background:#fff3cd; color:#7a5b00; border:1px solid #ffe08a; margin-bottom:12px;">
-                        <strong>⚠️ تأكيد صريح مطلوب:</strong> سيتم إنهاء خدمة العامل مع بقاء العهدة المعلقة أعلاه في ذمته.
-                        <label style="display:flex; gap:8px; align-items:flex-start; margin-top:10px; cursor:pointer;">
-                            <input type="checkbox" id="exit-confirm-checkbox" onchange="document.getElementById('exit-confirm-btn').disabled = !this.checked;" style="margin-top:4px;">
-                            <span>أقر بأن العامل خرج وهو يحمل العهدة المعلقة أعلاه، وأنني مسؤول عن متابعتها.</span>
-                        </label>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:20px;">
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button class="btn btn-primary" onclick="closeModal(); openReturnModal();">📥 رد وتسوية العهدة أولاً</button>
-                            <button class="btn" onclick="closeModal(); printWorkerClearance(${workerId})">🖨️ طباعة مخالصة العهد</button>
-                        </div>
-                        <div style="display:flex; gap:10px;">
-                            <button class="btn" onclick="closeModal()">${t('cancel')}</button>
-                            <button class="btn btn-danger" id="exit-confirm-btn" disabled onclick="confirmWorkerExit(${workerId})">⚠️ تأكيد الاستقالة مع بقاء العهدة معلقة</button>
-                        </div>
-                    </div>
-                `);
-            } else {
-                openModal(`
-                    <div class="modal-header"><h3>🚪 تأكيد إنهاء خدمة العامل: ${worker.name}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-                    <div class="alert alert-success">العهد مسواة بالكامل. يمكن إنهاء خدمة العامل الآن بأمان.</div>
-                    ${summaryHtml}
-                    <div class="form-group"><label>تاريخ الخروج النهائي *</label><input type="date" id="exit-date" value="${todayLocal()}"></div>
-                    <div class="form-group"><label>سبب الخروج / الاستقالة</label><textarea id="exit-notes" placeholder="ملاحظات إنهاء الخدمة"></textarea></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:20px;">
-                        <button class="btn" onclick="closeModal(); printWorkerClearance(${workerId})">🖨️ طباعة مخالصة العهد</button>
-                        <div style="display:flex; gap:10px;">
-                            <button class="btn" onclick="closeModal()">${t('cancel')}</button>
-                            <button class="btn btn-danger" onclick="confirmWorkerExit(${workerId})">تأكيد إنهاء الخدمة (Left)</button>
-                        </div>
-                    </div>
-                `);
-            }
+                </div>
+            `, true);
+            exitSettleChange();
         }
 
         function confirmWorkerExit(workerId) {
             const workers = DB.get('Workers');
             const idx = workers.findIndex(w => Number(w.id) === Number(workerId));
             if (idx === -1) return;
+            const g = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+            const rows = wrOutstandingRows(workerId);
+            const unsettled = rows.reduce((a, r) => a + r.qty, 0);
 
-            const unsettled = getWorkerTotalUnsettled(workerId);
+            const mode = g('exit-settle') || 'none';
+            const amount = Number(g('exit-amount')) || 0;
+            const errs = [];
+            if (!g('exit-date')) errs.push(['exit-date', 'اكتب تاريخ ترك العمل']);
+            if (mode === 'deduction' && !(amount > 0)) errs.push(['exit-amount', 'اكتب المبلغ المخصوم']);
+            wfClearErrors();
+            if (errs.length) { wfShowErrors(errs); return; }
             if (unsettled > 0) {
                 const chk = document.getElementById('exit-confirm-checkbox');
-                if (!chk || !chk.checked) {
-                    alert('يجب تأكيد الإقرار قبل إنهاء الخدمة مع بقاء عهدة معلقة.');
-                    return;
-                }
+                if (!chk || !chk.checked) { alert('لازم تقرّ إن العامل خارج وهو حامل العهدة المعلقة قبل التأكيد.'); return; }
             }
+
             const oldVal = { ...workers[idx] };
-            workers[idx].status = 'Left';
-            workers[idx].exitDate = document.getElementById('exit-date').value;
-            workers[idx].exitNotes = document.getElementById('exit-notes').value;
-            // حفظ المصنع الذي استقال منه العامل حتى لو انتقل لمصنع آخر لاحقاً
+            workers[idx].status = g('exit-type') || 'Left';
+            workers[idx].exitDate = g('exit-date');
+            workers[idx].exitNotes = g('exit-notes');
+            workers[idx].exitSettlement = { mode: mode, amount: mode === 'deduction' ? amount : 0, note: g('exit-settle-note') };
             if (workers[idx].factoryId) {
                 workers[idx].resignedFromFactoryId = workers[idx].factoryId;
             }
@@ -10002,14 +10080,14 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }
 
             DB.set('Workers', workers);
-            const noteMsg = unsettled > 0 ? `إنهاء خدمة مع بقاء عهدة معلقة (${unsettled} قطعة)` : 'إنهاء خدمة - عهد مسواة';
+            const settleMsg = mode === 'deduction' ? `تسوية مالية: خصم ${wrMoney(amount)} ج.م` : 'تسوية مالية: لا يوجد خصم';
+            const noteMsg = (unsettled > 0 ? `إنهاء خدمة مع بقاء عهدة معلقة (${unsettled} قطعة)` : 'إنهاء خدمة - عهد مسواة') + ' · ' + settleMsg;
             logAudit('Workers', 'WORKER_EXIT', workerId, oldVal, workers[idx], noteMsg);
             closeModal();
-            if (unsettled > 0) {
-                alert(`تم تسجيل استقالة العامل (${workers[idx].name}) بنجاح مع الاحتفاظ بـ (${unsettled} قطعة) كعهدة معلقة في ذمته لمتابعتها.`);
-            } else {
-                alert('تم إنهاء خدمة العامل وتحديث حالته إلى (مستقيل).');
-            }
+            const label = wrExitLabel(workers[idx].status);
+            alert(unsettled > 0
+                ? `تم تسجيل ${label} للعامل ${workers[idx].name}، ومعه ${wrPieces(unsettled)} عهدة معلقة. ${settleMsg}.`
+                : `تم تسجيل ${label} للعامل ${workers[idx].name}، والعهد مسواة. ${settleMsg}.`);
             navigate('workers');
         }
 
@@ -10020,16 +10098,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const custody = getWorkerCustody(workerId);
             const factory = DB.get('Factories').find(f => Number(f.id) === Number(worker.factoryId));
             const summary = formatCustodyReturnSummary(getCustodyReturnSummary(tx => tx.targetType === 'WORKER' && Number(tx.workerId) === Number(workerId)));
+            const rows = wrOutstandingRows(workerId);
+            const unsettled = rows.reduce((a, r) => a + r.qty, 0);
 
-            let outstandingRows = '';
-            Object.keys(custody).forEach(itemId => {
-                const c = custody[itemId];
-                if (c.total > 0) {
-                    const itm = items.find(i => Number(i.id) === Number(itemId)) || { name: `صنف #${itemId}`, unit: 'قطعة' };
-                    const dates = (c.items || []).filter(i => i.type === 'صرف').map(i => i.date).filter(Boolean);
-                    outstandingRows += `<tr><td>${itm.name}</td><td>${c.total} ${itm.unit || 'قطعة'}</td><td>${dates.length ? dates[dates.length - 1] : '-'}</td></tr>`;
-                }
-            });
+            let outstandingRows = rows.map(r => `<tr><td>${wrEsc(r.name)}</td><td>${r.qty}</td><td>${wrEsc(r.lastDate)}</td></tr>`).join('');
 
             const container = document.getElementById('view-container');
             const previousView = document.querySelector('.nav-menu .nav-item.active')?.dataset.view || 'workers';
@@ -10037,9 +10109,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <h3 style="color:#111; margin-bottom:14px;">مخالصة عهد عامل</h3>
                 <table>
                     <tbody>
-                        <tr><th>اسم العامل</th><td>${worker.name || '-'}</td><th>الكود</th><td>${worker.code || '-'}</td></tr>
-                        <tr><th>المصنع</th><td>${factory ? factory.name : '-'}</td><th>الهاتف</th><td>${worker.mobile || '-'}</td></tr>
-                        <tr><th>الحالة</th><td>${worker.status === 'Active' ? 'على قوته' : 'مستقيل'}</td><th>تاريخ الخروج</th><td>${worker.exitDate || '-'}</td></tr>
+                        <tr><th>اسم العامل</th><td>${wrEsc(worker.name || '-')}</td><th>الكود</th><td>${wrEsc(worker.code || '-')}</td></tr>
+                        <tr><th>المصنع</th><td>${factory ? wrEsc(factory.name) : '-'}</td><th>الهاتف</th><td>${wrEsc(worker.mobile || '-')}</td></tr>
+                        <tr><th>الحالة</th><td>${wrExitLabel(worker.status)}</td><th>تاريخ الخروج</th><td>${wrEsc(worker.exitDate || '-')}</td></tr>
+                        <tr><th>التسوية المالية</th><td colspan="3">${wrEsc(wrSettlementText(worker))}</td></tr>
+                        <tr><th>سبب الخروج</th><td colspan="3">${wrEsc(worker.exitNotes || '-')}</td></tr>
                     </tbody>
                 </table>
                 <h4 style="margin:16px 0 8px; color:#111;">العهد المعلقة في ذمة العامل</h4>
@@ -10047,8 +10121,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     <thead><tr><th>الصنف</th><th>الكمية</th><th>تاريخ الصرف</th></tr></thead>
                     <tbody>${outstandingRows || '<tr><td colspan="3">لا توجد عهدة معلقة</td></tr>'}</tbody>
                 </table>
+                <p style="color:#111; margin:10px 0 0; font-weight:700;">
+                    ${unsettled > 0
+                        ? `العهد الموضحة أعلاه (${wrPieces(unsettled)}) لم تُسلَّم حتى تاريخ طباعة هذه المخالصة، وتبقى في ذمة العامل.`
+                        : 'جميع العهد المسلمة لهذا العامل تم استلامها، ولا يوجد أي شيء في ذمته.'}
+                </p>
                 <h4 style="margin:16px 0 8px; color:#111;">ملخص ما تم استلامه من العهد</h4>
-                <p style="color:#111;">${summary || 'لم يتم تسجيل استلام أي عهدة من هذا العامل.'}</p>
+                <p style="color:#111;">${wrEsc(summary) || 'لم يتم تسجيل استلام أي عهدة من هذا العامل.'}</p>
             `;
             printReport('مخالصة عهد عامل');
             navigate(previousView);
@@ -10078,12 +10157,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 rows = workers.map(w => {
                     const fac = factories.find(f => Number(f.id) === Number(w.factoryId))?.name || '-';
                     const custody = getWorkerCustodySummaryString(w.id);
-                    const statusText = (w.status === 'Active') ? 'على قوته' : 'مستقيل';
+                    const statusText = wrExitLabel(w.status);
                     return [w.name, w.mobile, fac, custody, w.startDate || '-', statusText];
                 });
             } else if (sel === 'rep_left_unsettled') {
                 title = 'تقرير العمال المستقيلين بعهد معلقة لم تسلم';
-                headers = ['كود العامل', 'اسم العامل', 'رقم الهاتف', 'المصنع', 'السكن', 'تاريخ ترك العمل', 'إجمالي القطع المعلقة', 'تفاصيل العهد التي لديه', 'ملاحظات الخروج'];
+                headers = ['كود العامل', 'اسم العامل', 'رقم الهاتف', 'المصنع', 'السكن', 'تاريخ ترك العمل', 'إجمالي القطع المعلقة', 'تفاصيل العهد التي لديه', 'التسوية المالية', 'ملاحظات الخروج'];
                 workers.filter(w => (w.status === 'Left' || w.status === 'Terminated') && getWorkerTotalUnsettled(w.id) > 0).forEach(w => {
                     const fac = factories.find(f => Number(f.id) === Number(w.factoryId))?.name || '-';
                     const held = getWorkerTotalUnsettled(w.id);
@@ -10093,7 +10172,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         const b = housing.find(h => Number(h.id) === Number(w.buildingId));
                         hText = b ? `عمارة ${b.number || b.name} (${w.apartment ? `شقة ${w.apartment}` : ''})` : '-';
                     }
-                    rows.push([w.code, w.name, w.mobile, fac, hText, w.exitDate || '-', `<strong style="color:var(--danger);">${held} قطعة</strong>`, details, w.exitNotes || w.notes || '-']);
+                    rows.push([w.code, w.name, w.mobile, fac, hText, w.exitDate || '-', `<strong style="color:var(--danger);">${held} قطعة</strong>`, details, wrEsc(wrSettlementText(w)), w.exitNotes || w.notes || '-']);
                 });
             } else if (sel === 'rep_exited_with_custody') {
                 title = 'تقرير عهد مع عاملين خرجوا من الخدمة';
