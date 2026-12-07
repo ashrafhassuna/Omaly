@@ -9954,14 +9954,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             });
             return parts.join(' · ');
         }
-        function wrMoney(n) {
-            return Number(n || 0).toLocaleString('en-US');
-        }
-        function wrSettlementText(w) {
-            const s = w && w.exitSettlement ? w.exitSettlement : null;
-            if (!s || s.mode !== 'deduction' || !(Number(s.amount) > 0)) return 'لا يوجد خصم';
-            return 'خصم ' + wrMoney(s.amount) + ' ج.م' + (s.note ? ' — ' + s.note : '');
-        }
         function wrOutstandingRows(workerId) {
             const custody = getWorkerCustody(workerId);
             const items = DB.get('CustodyItems');
@@ -9989,19 +9981,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div class="wr-exit-meta">
                     <span>${wrExitLabel(w.status)}</span>
                     <span>تاريخ الخروج: ${wrEsc(w.exitDate || '-')}</span>
-                    <span>التسوية المالية: ${wrEsc(wrSettlementText(w))}</span>
                 </div>
                 ${items}
                 ${w.exitNotes ? `<div class="wr-exit-note">سبب الخروج: ${wrEsc(w.exitNotes)}</div>` : ''}
             </div>`;
-        }
-        function exitSettleChange() {
-            const modeEl = document.getElementById('exit-settle');
-            const amtEl = document.getElementById('exit-amount');
-            if (!modeEl || !amtEl) return;
-            const isDed = modeEl.value === 'deduction';
-            amtEl.disabled = !isDed;
-            if (!isDed) amtEl.value = '';
         }
         function openWorkerExitModal(workerId) {
             const worker = DB.get('Workers').find(w => Number(w.id) === Number(workerId));
@@ -10022,14 +10005,9 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 : `<div class="wr-exit-clear">العهد مسواة بالكامل — لا توجد قطع في ذمته.${returnedPlain ? `<span class="wr-exit-sub">اتسلّم منه: ${wrEsc(returnedPlain)}</span>` : ''}</div>`;
 
             const typeOpts = [{ v: 'Left', t: 'استقالة — مستقيل' }, { v: 'Terminated', t: 'إنهاء خدمة — منتهي الخدمة' }];
-            const settleOpts = [{ v: 'none', t: 'لا يوجد خصم' }, { v: 'deduction', t: 'خصم من مستحقاته' }];
-
             const exitFields = '<div class="wr-defs">' +
                 wfFld('exit-type', 'نوع الخروج', wfSel('exit-type', typeOpts, 'Left', '')) +
                 wfFld('exit-date', 'تاريخ ترك العمل', wfIn('exit-date', { type: 'date', value: todayLocal() })) +
-                wfFld('exit-settle', 'التسوية المالية', wfSel('exit-settle', settleOpts, 'none', 'exitSettleChange()')) +
-                wfFld('exit-amount', 'المبلغ المخصوم', wfIn('exit-amount', { type: 'number', ph: '0' }) + '') +
-                '<div class="wr-def" style="grid-column:1/-1;"><label class="wr-def-k" for="exit-settle-note">ملاحظة التسوية</label><div class="wr-def-in"><input id="exit-settle-note" class="wr-in" placeholder="مثال: خصم قيمة خوذة أمان"><span class="wr-err-msg" id="err-exit-settle-note"></span></div></div>' +
                 '<div class="wr-def" style="grid-column:1/-1;"><label class="wr-def-k" for="exit-notes">سبب الخروج</label><div class="wr-def-in"><textarea id="exit-notes" class="wr-in wr-ta" rows="2" placeholder="سبب الاستقالة أو ملاحظات الخروج"></textarea><span class="wr-err-msg" id="err-exit-notes"></span></div></div>' +
                 '</div>';
 
@@ -10056,7 +10034,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     </div>
                 </div>
             `, true);
-            exitSettleChange();
         }
 
         function confirmWorkerExit(workerId) {
@@ -10067,11 +10044,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const rows = wrOutstandingRows(workerId);
             const unsettled = rows.reduce((a, r) => a + r.qty, 0);
 
-            const mode = g('exit-settle') || 'none';
-            const amount = Number(g('exit-amount')) || 0;
             const errs = [];
             if (!g('exit-date')) errs.push(['exit-date', 'اكتب تاريخ ترك العمل']);
-            if (mode === 'deduction' && !(amount > 0)) errs.push(['exit-amount', 'اكتب المبلغ المخصوم']);
             wfClearErrors();
             if (errs.length) { wfShowErrors(errs); return; }
             if (unsettled > 0) {
@@ -10083,7 +10057,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             workers[idx].status = g('exit-type') || 'Left';
             workers[idx].exitDate = g('exit-date');
             workers[idx].exitNotes = g('exit-notes');
-            workers[idx].exitSettlement = { mode: mode, amount: mode === 'deduction' ? amount : 0, note: g('exit-settle-note') };
+            delete workers[idx].exitSettlement;
             if (workers[idx].factoryId) {
                 workers[idx].resignedFromFactoryId = workers[idx].factoryId;
             }
@@ -10100,14 +10074,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }
 
             DB.set('Workers', workers);
-            const settleMsg = mode === 'deduction' ? `تسوية مالية: خصم ${wrMoney(amount)} ج.م` : 'تسوية مالية: لا يوجد خصم';
-            const noteMsg = (unsettled > 0 ? `إنهاء خدمة مع بقاء عهدة معلقة (${unsettled} قطعة)` : 'إنهاء خدمة - عهد مسواة') + ' · ' + settleMsg;
+            const noteMsg = unsettled > 0 ? `إنهاء خدمة مع بقاء عهدة معلقة (${wrPieces(unsettled)})` : 'إنهاء خدمة - عهد مسواة';
             logAudit('Workers', 'WORKER_EXIT', workerId, oldVal, workers[idx], noteMsg);
             closeModal();
             const label = wrExitLabel(workers[idx].status);
             alert(unsettled > 0
-                ? `تم تسجيل ${label} للعامل ${workers[idx].name}، ومعه ${wrPieces(unsettled)} عهدة معلقة. ${settleMsg}.`
-                : `تم تسجيل ${label} للعامل ${workers[idx].name}، والعهد مسواة. ${settleMsg}.`);
+                ? `تم تسجيل ${label} للعامل ${workers[idx].name}، ومعه ${wrPieces(unsettled)} عهدة معلقة.`
+                : `تم تسجيل ${label} للعامل ${workers[idx].name}، والعهد مسواة.`);
             navigate('workers');
         }
 
@@ -10132,7 +10105,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         <tr><th>اسم العامل</th><td>${wrEsc(worker.name || '-')}</td><th>الكود</th><td>${wrEsc(worker.code || '-')}</td></tr>
                         <tr><th>المصنع</th><td>${factory ? wrEsc(factory.name) : '-'}</td><th>الهاتف</th><td>${wrEsc(worker.mobile || '-')}</td></tr>
                         <tr><th>الحالة</th><td>${wrExitLabel(worker.status)}</td><th>تاريخ الخروج</th><td>${wrEsc(worker.exitDate || '-')}</td></tr>
-                        <tr><th>التسوية المالية</th><td colspan="3">${wrEsc(wrSettlementText(worker))}</td></tr>
                         <tr><th>سبب الخروج</th><td colspan="3">${wrEsc(worker.exitNotes || '-')}</td></tr>
                     </tbody>
                 </table>
@@ -10182,7 +10154,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 });
             } else if (sel === 'rep_left_unsettled') {
                 title = 'تقرير العمال المستقيلين بعهد معلقة لم تسلم';
-                headers = ['كود العامل', 'اسم العامل', 'رقم الهاتف', 'المصنع', 'السكن', 'تاريخ ترك العمل', 'إجمالي القطع المعلقة', 'تفاصيل العهد التي لديه', 'التسوية المالية', 'ملاحظات الخروج'];
+                headers = ['كود العامل', 'اسم العامل', 'رقم الهاتف', 'المصنع', 'السكن', 'تاريخ ترك العمل', 'إجمالي القطع المعلقة', 'تفاصيل العهد التي لديه', 'ملاحظات الخروج'];
                 workers.filter(w => (w.status === 'Left' || w.status === 'Terminated') && getWorkerTotalUnsettled(w.id) > 0).forEach(w => {
                     const fac = factories.find(f => Number(f.id) === Number(w.factoryId))?.name || '-';
                     const held = getWorkerTotalUnsettled(w.id);
@@ -10192,7 +10164,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         const b = housing.find(h => Number(h.id) === Number(w.buildingId));
                         hText = b ? `عمارة ${b.number || b.name} (${w.apartment ? `شقة ${w.apartment}` : ''})` : '-';
                     }
-                    rows.push([w.code, w.name, w.mobile, fac, hText, w.exitDate || '-', `<strong style="color:var(--danger);">${held} قطعة</strong>`, details, wrEsc(wrSettlementText(w)), w.exitNotes || w.notes || '-']);
+                    rows.push([w.code, w.name, w.mobile, fac, hText, w.exitDate || '-', `<strong style="color:var(--danger);">${held} قطعة</strong>`, details, w.exitNotes || w.notes || '-']);
                 });
             } else if (sel === 'rep_exited_with_custody') {
                 title = 'تقرير عهد مع عاملين خرجوا من الخدمة';
