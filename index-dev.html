@@ -189,6 +189,51 @@
         .wr-cust-ro .wr-open { font-weight: 700; }
         .wr-cust-ro .wr-open.is-open { color: var(--danger); }
         .wr-note-sm { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-top: 4px; }
+
+        /* ===== نافذة رد وتسوية العهدة ===== */
+        .mr-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; background: var(--surface); }
+        .mr-sec-h { margin: 0; padding: 9px 14px; font-size: 0.95rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; background: rgba(var(--secondary-rgb), 0.09); border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; }
+        .mr-cnt { font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(var(--secondary-rgb), 0.18); color: var(--secondary-text); }
+        .mr-cnt:empty { display: none; }
+        .mr-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .mr-empty { margin: 0; color: var(--text-secondary); text-align: center; }
+        .mr-flds { display: grid; gap: 12px; }
+        .mr-flds.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .mr-flds.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .mr-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .mr-f > label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+        .mr-f > input, .mr-f > select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 600; }
+        .mr-f > input:focus, .mr-f > select:focus { outline: none; border-color: var(--primary); }
+        .mr-f > input.mr-num { text-align: center; }
+        .mr-target { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .mr-opt { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+        .mr-opt input { margin: 0; flex: none; }
+        .mr-opt.is-on { border-color: var(--primary); background: rgba(var(--primary-rgb), 0.07); color: var(--primary-text); }
+        .mr-pick { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+        .mr-pick-name { font-weight: 700; font-size: 1rem; color: var(--text); }
+        .mr-pick-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; color: var(--text-secondary); }
+        .mr-pick-meta b { color: var(--text); font-weight: 600; }
+        .mr-pick-empty { color: var(--text-secondary); font-size: 0.92rem; }
+        .mr-item { border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+        .mr-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+        .mr-item-name { font-weight: 700; font-size: 1rem; color: var(--primary-text); }
+        .mr-item-total { font-size: 0.85rem; color: var(--text-secondary); }
+        .mr-item-total b { color: var(--text); font-weight: 700; }
+        .mr-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .mr-sum { font-size: 0.88rem; color: var(--text-secondary); }
+        .mr-sum b { color: var(--text); font-weight: 700; }
+        .mr-sum.is-ok { color: var(--secondary-text); }
+        .mr-sum.is-over { color: var(--danger); font-weight: 700; }
+        .mr-sum.is-open b { color: var(--danger); }
+        @media (max-width: 700px) {
+            .mr-target { grid-template-columns: 1fr; }
+            .mr-flds.is-2, .mr-flds.is-3 { grid-template-columns: 1fr; }
+            .mr-flds.is-3 .mr-f { flex-direction: row; align-items: center; gap: 12px; }
+            .mr-flds.is-3 .mr-f > label { flex: 0 0 110px; white-space: normal; }
+            .mr-flds.is-3 .mr-f > input { flex: 1 1 auto; width: auto; min-width: 0; }
+            .mr-body { padding: 12px; }
+            .mr-item-top { flex-direction: column; align-items: flex-start; }
+        }
         @media (max-width: 900px) { .wr-defs { grid-template-columns: 1fr; column-gap: 0; } }
         @media (max-width: 640px) {
             .wr-top { position: static; }
@@ -9515,7 +9560,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     code: opt.getAttribute('data-code') || '',
                     name: opt.getAttribute('data-name') || '',
                     job: opt.getAttribute('data-job') || '',
-                    phone: opt.getAttribute('data-phone') || ''
+                    phone: opt.getAttribute('data-phone') || '',
+                    status: opt.getAttribute('data-status') || ''
                 }));
             }
 
@@ -9548,12 +9594,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             if (matches.length > 0) {
                 html += `<option value="">-- نتائج البحث (${matches.length} عامل) --</option>`;
                 matches.forEach(o => {
-                    html += `<option value="${o.value}" data-name="${o.name}" data-code="${o.code}" data-job="${o.job}" data-phone="${o.phone}">${o.text}</option>`;
+                    html += `<option value="${o.value}" data-name="${o.name}" data-code="${o.code}" data-job="${o.job}" data-phone="${o.phone}" data-status="${o.status || ''}">${o.text}</option>`;
                 });
                 if (nonMatches.length > 0) {
                     html += `<option disabled style="background:var(--bg); color:var(--text-secondary);">──────── باقي العمال ────────</option>`;
                     nonMatches.forEach(o => {
-                        html += `<option value="${o.value}" data-name="${o.name}" data-code="${o.code}" data-job="${o.job}" data-phone="${o.phone}">${o.text}</option>`;
+                        html += `<option value="${o.value}" data-name="${o.name}" data-code="${o.code}" data-job="${o.job}" data-phone="${o.phone}" data-status="${o.status || ''}">${o.text}</option>`;
                     });
                 }
             } else {
@@ -9589,16 +9635,47 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
             const summaryEl = card.querySelector('.m-ret-summary');
             if (summaryEl) {
+                summaryEl.className = 'm-ret-summary mr-sum';
                 if (returnedSum > total) {
-                    summaryEl.innerHTML = `<span style="color:var(--danger); font-weight:bold;">⚠️ خطأ: الإجمالي المرجع (${returnedSum}) أكبر من المسجل (${total})</span>`;
+                    summaryEl.classList.add('is-over');
+                    summaryEl.textContent = `مجموع المرتجع ${returnedSum} أكبر من المسجل ${total}`;
                 } else if (returnedSum === 0) {
-                    summaryEl.innerHTML = `<span style="color:var(--text-secondary);">لم يتم إرجاع أي كمية (تظل العهدة بالكامل: ${total} قطعة طرف العامل)</span>`;
+                    summaryEl.textContent = `لم يتم إرجاع أي كمية — العهدة كاملة ${total} قطعة`;
                 } else if (remaining === 0) {
-                    summaryEl.innerHTML = `<span style="color:var(--success); font-weight:bold;">✅ تسوية وإرجاع كامل للعهدة (${total} قطعة)</span>`;
+                    summaryEl.classList.add('is-ok');
+                    summaryEl.textContent = `مكتمل — ${total} قطعة`;
                 } else {
-                    summaryEl.innerHTML = `<span style="color:var(--primary-text); font-weight:bold;">🔄 تسوية جزئية: مرجع (${returnedSum}) • <span class="badge badge-warning" style="font-size:0.85rem;">متبقي بذمة العامل (${remaining} قطعة)</span></span>`;
+                    summaryEl.classList.add('is-open');
+                    summaryEl.innerHTML = `مرتجع ${returnedSum} • متبقي <b>${remaining}</b> قطعة`;
                 }
             }
+        }
+
+        function retFullReturn(itemId) {
+            const card = document.querySelector(`.m-ret-card[data-item-id="${itemId}"]`);
+            if (!card) return;
+            const total = Number(card.querySelector('.m-ret-orig-total').value) || 0;
+            card.querySelector('.m-ret-used').value = total;
+            card.querySelector('.m-ret-dam').value = 0;
+            card.querySelector('.m-ret-lost').value = 0;
+            updateItemReturnSummary(itemId);
+        }
+
+        function updateReturnWorkerPicked() {
+            const box = document.getElementById('m-ret-worker-picked');
+            const sel = document.getElementById('m-ret-worker');
+            if (!box || !sel) return;
+            const opt = sel.options[sel.selectedIndex];
+            if (!sel.value || !opt) {
+                box.innerHTML = '<span class="mr-pick-empty">لم يتم اختيار عامل بعد</span>';
+                return;
+            }
+            const name = opt.getAttribute('data-name') || opt.textContent || '';
+            const code = opt.getAttribute('data-code') || '';
+            const job = opt.getAttribute('data-job') || '';
+            const status = opt.getAttribute('data-status') || '';
+            box.innerHTML = `<div class="mr-pick-name">${wrEsc(name)}</div>
+                <div class="mr-pick-meta">${code ? `<span>الكود <b>${wrEsc(code)}</b></span>` : ''}${job ? `<span>${wrEsc(job)}</span>` : ''}${status ? `<span>الحالة <b>${wrEsc(status)}</b></span>` : ''}</div>`;
         }
 
         function openReturnModal(preTargetType = 'WORKER', preTargetId = null) {
@@ -9606,78 +9683,94 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const supervisors = DB.get('Supervisors');
             const housing = DB.get('Housing');
             const warehouses = DB.get('Warehouses').filter(w => w.status === 'Active');
+            const retOpt = (val, label) => `<label class="mr-opt ${preTargetType === val ? 'is-on' : ''}">
+                            <input type="radio" name="ret-target-type" value="${val}" ${preTargetType === val ? 'checked' : ''} onchange="toggleReturnTargetFields()">
+                            <span>${label}</span>
+                        </label>`;
 
             openModal(`
-                <div class="modal-header"><h3>📥 رد وتسوية عهدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-header"><h3>رد وتسوية عهدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div id="m-ret-alert"></div>
 
-                <div class="form-group" style="background:var(--bg); padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:15px;">
-                    <label style="font-weight:bold; margin-bottom:8px; display:block;">🎯 نوع / جهة رد العهدة:</label>
-                    <div style="display:flex; gap:16px; flex-wrap:wrap;">
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px; font-weight:bold;">
-                            <input type="radio" name="ret-target-type" value="WORKER" ${preTargetType==='WORKER'?'checked':''} onchange="toggleReturnTargetFields()">
-                            <span>👔 رد عهدة عامل</span>
-                        </label>
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px; font-weight:bold;">
-                            <input type="radio" name="ret-target-type" value="SUPERVISOR" ${preTargetType==='SUPERVISOR'?'checked':''} onchange="toggleReturnTargetFields()">
-                            <span>💼 رد عهدة إدارية لمشرف</span>
-                        </label>
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px; font-weight:bold;">
-                            <input type="radio" name="ret-target-type" value="HOUSING" ${preTargetType==='HOUSING'?'checked':''} onchange="toggleReturnTargetFields()">
-                            <span>🏠 رد عهدة سكن</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Worker Select -->
-                <div id="ret-container-worker" class="form-group" style="${preTargetType==='WORKER'?'':'display:none;'}">
-                    <label style="font-weight:bold;">${t('worker')} *</label>
-                    <div style="position:relative; margin-bottom:8px;">
-                        <input type="text" id="m-ret-worker-search" placeholder="🔍 ابحث باسم العامل، الكود، الوظيفة، أو رقم الهاتف..." oninput="filterReturnWorkerOptions()" style="background:var(--surface);">
-                    </div>
-                    <select id="m-ret-worker" onchange="loadModalReturnList()">
-                        <option value="">-- اختر العامل --</option>
-                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}" ${preTargetId&&Number(preTargetId)===Number(w.id)?'selected':''}>${w.code} - ${w.name} (${w.status==='Active'?'نشط':'مستقيل'})</option>`).join('')}
-                    </select>
-                </div>
-
-                <!-- Supervisor Select -->
-                <div id="ret-container-supervisor" class="form-group" style="${preTargetType==='SUPERVISOR'?'':'display:none;'}">
-                    <label>المشرف *</label>
-                    <select id="m-ret-supervisor" onchange="loadModalReturnList()">
-                        <option value="">-- اختر المشرف --</option>
-                        ${supervisors.map(s => `<option value="${s.id}" ${preTargetId&&Number(preTargetId)===Number(s.id)?'selected':''}>${s.code} - ${s.name} (${s.mobile})</option>`).join('')}
-                    </select>
-                </div>
-
-                <!-- Housing Select -->
-                <div id="ret-container-housing" class="form-group" style="${preTargetType==='HOUSING'?'':'display:none;'}">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>العمارة السكنية *</label>
-                            <select id="m-ret-building" onchange="loadModalReturnList()">
-                                <option value="">-- اختر العمارة --</option>
-                                ${housing.map(h => `<option value="${h.id}" ${preTargetId&&Number(preTargetId)===Number(h.id)?'selected':''}>عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
-                            </select>
+                <section class="mr-sec">
+                    <h4 class="mr-sec-h">جهة الرد</h4>
+                    <div class="mr-body">
+                        <div class="mr-target">
+                            ${retOpt('WORKER', 'رد عهدة عامل')}
+                            ${retOpt('SUPERVISOR', 'رد عهدة إدارية لمشرف')}
+                            ${retOpt('HOUSING', 'رد عهدة سكن')}
                         </div>
-                        <div class="form-group">
-                            <label>رقم الشقة (اتركه فارغاً لعرض عهد العمارة كلها)</label>
-                            <input type="text" id="m-ret-apt" placeholder="رقم الشقة" onkeyup="loadModalReturnList()">
+
+                        <div id="ret-container-worker" style="${preTargetType === 'WORKER' ? '' : 'display:none;'}">
+                            <div class="mr-pick" id="m-ret-worker-picked"><span class="mr-pick-empty">لم يتم اختيار عامل بعد</span></div>
+                            <div class="mr-flds is-2" style="margin-top:12px;">
+                                <div class="mr-f">
+                                    <label for="m-ret-worker-search">بحث عن عامل</label>
+                                    <input type="text" id="m-ret-worker-search" placeholder="الاسم أو الكود أو الوظيفة أو الهاتف" oninput="filterReturnWorkerOptions()">
+                                </div>
+                                <div class="mr-f">
+                                    <label for="m-ret-worker">العامل</label>
+                                    <select id="m-ret-worker" onchange="loadModalReturnList()">
+                                        <option value="">-- اختر العامل --</option>
+                                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle || ''}" data-phone="${w.mobile || ''}" data-status="${w.status === 'Active' ? 'نشط' : 'مستقيل'}" ${preTargetId && Number(preTargetId) === Number(w.id) ? 'selected' : ''}>${w.code} - ${w.name} (${w.status === 'Active' ? 'نشط' : 'مستقيل'})</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ret-container-supervisor" style="${preTargetType === 'SUPERVISOR' ? '' : 'display:none;'}">
+                            <div class="mr-flds is-2">
+                                <div class="mr-f">
+                                    <label for="m-ret-supervisor">المشرف</label>
+                                    <select id="m-ret-supervisor" onchange="loadModalReturnList()">
+                                        <option value="">-- اختر المشرف --</option>
+                                        ${supervisors.map(sp => `<option value="${sp.id}" ${preTargetId && Number(preTargetId) === Number(sp.id) ? 'selected' : ''}>${sp.code} - ${sp.name} (${sp.mobile})</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ret-container-housing" style="${preTargetType === 'HOUSING' ? '' : 'display:none;'}">
+                            <div class="mr-flds is-2">
+                                <div class="mr-f">
+                                    <label for="m-ret-building">العمارة السكنية</label>
+                                    <select id="m-ret-building" onchange="loadModalReturnList()">
+                                        <option value="">-- اختر العمارة --</option>
+                                        ${housing.map(h => `<option value="${h.id}" ${preTargetId && Number(preTargetId) === Number(h.id) ? 'selected' : ''}>عمارة ${h.number || ''} - ${h.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="mr-f">
+                                    <label for="m-ret-apt">رقم الشقة</label>
+                                    <input type="text" id="m-ret-apt" placeholder="اتركه فارغاً لعرض عهد العمارة كلها" onkeyup="loadModalReturnList()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mr-flds is-2">
+                            <div class="mr-f">
+                                <label for="m-ret-wh">المخزن المستلم</label>
+                                <select id="m-ret-wh">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="form-group">
-                    <label>${t('warehouse')} (استلام المرتجع إلى مخزن) *</label>
-                    <select id="m-ret-wh">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select>
-                </div>
-                <div id="m-ret-items-list" style="margin-top:15px;"><p style="color:var(--text-secondary); text-align:center;">اختر الجهة أولاً لعرض العهد المسجلة طرفها</p></div>
-            `);
+                <section class="mr-sec">
+                    <h4 class="mr-sec-h">أصناف العهدة <span class="mr-cnt" id="m-ret-cnt"></span></h4>
+                    <div class="mr-body" id="m-ret-items-list"><p class="mr-empty">اختر الجهة أولاً لعرض العهد المسجلة طرفها</p></div>
+                </section>
+                <div id="m-ret-foot"></div>
+            `, true);
+            updateReturnWorkerPicked();
             if (preTargetId) loadModalReturnList();
         }
 
         function toggleReturnTargetFields() {
             const targetType = document.querySelector('input[name="ret-target-type"]:checked')?.value || 'WORKER';
+            document.querySelectorAll('.mr-opt').forEach(el => {
+                const inp = el.querySelector('input[name="ret-target-type"]');
+                el.classList.toggle('is-on', !!inp && inp.checked && inp.value === targetType);
+            });
             document.getElementById('ret-container-worker').style.display = targetType === 'WORKER' ? 'block' : 'none';
             document.getElementById('ret-container-supervisor').style.display = targetType === 'SUPERVISOR' ? 'block' : 'none';
             document.getElementById('ret-container-housing').style.display = targetType === 'HOUSING' ? 'block' : 'none';
@@ -9685,72 +9778,88 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
 
         function loadModalReturnList() {
+            updateReturnWorkerPicked();
             const targetType = document.querySelector('input[name="ret-target-type"]:checked')?.value || 'WORKER';
             const container = document.getElementById('m-ret-items-list');
+            const foot = document.getElementById('m-ret-foot');
+            const cnt = document.getElementById('m-ret-cnt');
             if (!container) return;
+
+            const clearFoot = () => {
+                if (cnt) cnt.textContent = '';
+                if (foot) foot.innerHTML = `<div class="wr-modal-foot"><div class="wr-modal-foot-side"><button type="button" class="btn btn-quiet" onclick="closeModal()">إغلاق</button></div></div>`;
+            };
 
             let custody = {};
             if (targetType === 'WORKER') {
                 const wId = document.getElementById('m-ret-worker')?.value;
-                if (!wId) { container.innerHTML = ''; return; }
+                if (!wId) { container.innerHTML = '<p class="mr-empty">اختر العامل أولاً لعرض العهد المسجلة طرفه</p>'; clearFoot(); return; }
                 custody = getWorkerCustody(wId);
             } else if (targetType === 'SUPERVISOR') {
                 const supId = document.getElementById('m-ret-supervisor')?.value;
-                if (!supId) { container.innerHTML = ''; return; }
+                if (!supId) { container.innerHTML = '<p class="mr-empty">اختر المشرف أولاً لعرض العهد المسجلة طرفه</p>'; clearFoot(); return; }
                 custody = getSupervisorCustody(supId);
             } else if (targetType === 'HOUSING') {
                 const bId = document.getElementById('m-ret-building')?.value;
                 const apt = document.getElementById('m-ret-apt')?.value.trim() || null;
-                if (!bId) { container.innerHTML = ''; return; }
+                if (!bId) { container.innerHTML = '<p class="mr-empty">اختر العمارة أولاً لعرض العهد المسجلة طرفها</p>'; clearFoot(); return; }
                 custody = getHousingCustody(bId, apt);
             }
 
             const items = DB.get('CustodyItems');
             let hasItems = false;
-            let html = '<div style="display:flex; flex-direction:column; gap:12px;">';
+            let count = 0;
+            let html = '';
 
             Object.keys(custody).forEach(itemId => {
                 const c = custody[itemId];
                 if (c.total > 0) {
                     hasItems = true;
+                    count++;
                     const item = items.find(i => Number(i.id) === Number(itemId)) || { name: 'بند عهدة' };
                     html += `
-                        <div class="card m-ret-card" data-item-id="${itemId}" style="text-align:right; padding:14px; border:1px solid var(--border); margin-bottom:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <strong style="font-size:1.05rem; color:var(--primary-text);">📦 ${item.name}</strong>
-                                <span class="badge badge-warning" style="font-size:0.9rem; padding:4px 8px;">العهدة المسجلة: ${c.total} قطعة</span>
-                            </div>
+                        <div class="mr-item m-ret-card" data-item-id="${itemId}">
                             <input type="hidden" class="m-ret-item-id" value="${itemId}">
                             <input type="hidden" class="m-ret-orig-total" value="${c.total}">
-                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-                                <div>
-                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--secondary-text);">صالح للرد للمخزن:</label>
-                                    <input type="number" class="m-ret-used" value="${c.total}" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
+                            <div class="mr-item-top">
+                                <div class="mr-item-name">${wrEsc(item.name)}</div>
+                                <div class="mr-item-total">العهدة المسجلة: <b>${c.total}</b> قطعة</div>
+                            </div>
+                            <div class="mr-flds is-3">
+                                <div class="mr-f">
+                                    <label>صالح للمخزن</label>
+                                    <input type="number" class="m-ret-used mr-num" value="${c.total}" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})">
                                 </div>
-                                <div>
-                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--danger);">تالف (تخريد/تسوية):</label>
-                                    <input type="number" class="m-ret-dam" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
+                                <div class="mr-f">
+                                    <label>تالف</label>
+                                    <input type="number" class="m-ret-dam mr-num" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})">
                                 </div>
-                                <div>
-                                    <label style="font-size:0.82rem; font-weight:bold; color:var(--danger);">مفقود (لم يُعاد للمخزن):</label>
-                                    <input type="number" class="m-ret-lost" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})" style="font-weight:bold; text-align:center;">
+                                <div class="mr-f">
+                                    <label>مفقود</label>
+                                    <input type="number" class="m-ret-lost mr-num" value="0" min="0" max="${c.total}" oninput="updateItemReturnSummary(${itemId})">
                                 </div>
                             </div>
-                            <div class="m-ret-summary" style="margin-top:10px; font-size:0.88rem; border-top:1px dashed var(--border); padding-top:6px;">
-                                <span style="color:var(--success); font-weight:bold;">✅ تسوية وإرجاع كامل للعهدة (${c.total} قطعة)</span>
+                            <div class="mr-item-foot">
+                                <div class="m-ret-summary mr-sum">مكتمل — ${c.total} قطعة</div>
+                                <button type="button" class="btn btn-sm btn-quiet" onclick="retFullReturn(${itemId})">إرجاع كامل</button>
                             </div>
                         </div>
                     `;
                 }
             });
-            html += '</div>';
 
+            if (cnt) cnt.textContent = hasItems ? String(count) : '';
             if (!hasItems) {
                 container.innerHTML = `<div class="alert alert-success">الجهة المختارة لا تحمل أي عهد مسجلة طرفها حالياً (خالصة).</div>`;
-            } else {
-                html += `<button class="btn btn-success" style="width:100%; justify-content:center; padding:10px; margin-top:12px;" onclick="submitModalReturn()">💾 حفظ رد العهدة إلى المخزن</button>`;
-                container.innerHTML = html;
+                clearFoot();
+                return;
             }
+
+            container.innerHTML = html;
+            if (foot) foot.innerHTML = `<div class="wr-modal-foot">
+                    <div class="wr-modal-foot-main"><button type="button" class="btn btn-primary" onclick="submitModalReturn()">حفظ رد العهدة</button></div>
+                    <div class="wr-modal-foot-side"><button type="button" class="btn btn-quiet" onclick="closeModal()">إلغاء</button></div>
+                </div>`;
         }
 
         function submitModalReturn() {
@@ -9758,7 +9867,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const whId = Number(document.getElementById('m-ret-wh').value);
             const alertBox = document.getElementById('m-ret-alert');
             const op = document.getElementById('current-user-display')?.textContent || DB.getCurrentUsername() || 'System';
-            const cards = document.querySelectorAll('#m-ret-items-list .card');
+            const cards = document.querySelectorAll('#m-ret-items-list .m-ret-card');
             const today = todayLocal();
 
             let workerId = null;
