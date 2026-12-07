@@ -8101,25 +8101,49 @@ function nextWorkerCode(reserved) {
             return `<div class="wr-def"><label class="wr-def-k" for="${id}">${label}</label><div class="wr-def-in">${control}<span class="wr-err-msg" id="err-${id}"></span></div></div>`;
         }
         // العهد: قراءة فقط، من حركات الصرف والرد المسجلة في شاشة العهد
+        // أرقام العهدة لكل صنف: المصروف / المرتجع / تالف ومفقود / المتبقي — بنفس منطق عكس القيود
+        function wrCustodyBuckets(workerId) {
+            const txs = DB.get('Transactions');
+            const reversedSeen = new Set();
+            const out = {};
+            const bucket = id => (out[id] = out[id] || { issued: 0, returned: 0, damaged: 0, lost: 0 });
+            const apply = (tx, sign) => {
+                const b = bucket(tx.itemId);
+                const q = (Number(tx.quantity) || 0) * sign;
+                if (tx.type === 'ISSUE') b.issued += q;
+                else if (tx.type === 'RETURN_USED') b.returned += q;
+                else if (tx.type === 'DAMAGED') b.damaged += q;
+                else if (tx.type === 'LOST') b.lost += q;
+            };
+            txs.forEach(tx => {
+                if (Number(tx.workerId) !== Number(workerId)) return;
+                if (tx.type === 'REVERSAL') {
+                    const orig = getReversedOrigin(txs, tx);
+                    if (!orig || Number(orig.workerId) !== Number(workerId) || isDuplicateReversal(orig, reversedSeen)) return;
+                    apply(orig, -1);
+                    return;
+                }
+                apply(tx, 1);
+            });
+            return out;
+        }
         function wrCustodyData(w) {
             const custody = getWorkerCustody(w.id);
+            const buckets = wrCustodyBuckets(w.id);
             const items = DB.get('CustodyItems');
             const rows = Object.keys(custody).map(id => {
                 const c = custody[id];
+                const b = buckets[id] || { issued: 0, returned: 0, damaged: 0, lost: 0 };
                 const itm = items.find(i => Number(i.id) === Number(id)) || { name: 'صنف #' + id, unit: 'قطعة' };
-                let issued = 0, returned = 0, other = 0;
-                (c.items || []).forEach(h => {
-                    const q = Number(h.qty) || 0;
-                    if (h.type === 'صرف') issued += q;
-                    else if (h.type === 'رد مستعمل') returned += q;
-                    else other += q;
-                });
-                return { id: Number(id), name: itm.name || ('صنف #' + id), unit: itm.unit || 'قطعة', issued, returned, other, open: Math.max(0, Number(c.total) || 0) };
-            }).filter(r => r.issued > 0 || r.returned > 0 || r.open > 0);
+                const issued = Math.max(0, b.issued);
+                const returned = Math.max(0, b.returned);
+                const damagedLost = Math.max(0, b.damaged) + Math.max(0, b.lost);
+                return { id: Number(id), name: itm.name || ('صنف #' + id), unit: itm.unit || 'قطعة', issued, returned, damagedLost, open: Math.max(0, Number(c.total) || 0) };
+            }).filter(r => r.issued > 0 || r.returned > 0 || r.damagedLost > 0 || r.open > 0);
             rows.sort((a, b) => (b.open - a.open) || (b.issued - a.issued));
             const t = rows.reduce((acc, r) => ({
-                issued: acc.issued + r.issued, returned: acc.returned + r.returned, open: acc.open + r.open
-            }), { issued: 0, returned: 0, open: 0 });
+                issued: acc.issued + r.issued, returned: acc.returned + r.returned, damagedLost: acc.damagedLost + r.damagedLost, open: acc.open + r.open
+            }), { issued: 0, returned: 0, damagedLost: 0, open: 0 });
             t.items = rows.length;
             return { rows: rows, totals: t };
         }
@@ -8130,6 +8154,7 @@ function nextWorkerCode(reserved) {
                     <span>الأصناف <b>${d.totals.items}</b></span>
                     <span>المصروف <b>${d.totals.issued}</b></span>
                     <span>المرتجع <b>${d.totals.returned}</b></span>
+                    <span>تالف/مفقود <b>${d.totals.damagedLost}</b></span>
                     <span>المتبقي <b class="${d.totals.open > 0 ? 'is-open' : ''}">${d.totals.open}</b></span>
                 </span>`;
         }
@@ -8141,19 +8166,19 @@ function nextWorkerCode(reserved) {
             const body = d.rows.map(r => {
                 const settled = r.open === 0;
                 const badge = settled
-                    ? (r.other > 0 ? '<span class="badge">مُسوّى</span>' : '<span class="badge badge-success">تم التسليم</span>')
+                    ? (r.damagedLost > 0 ? '<span class="badge">مُسوّى</span>' : '<span class="badge badge-success">تم التسليم</span>')
                     : '<span class="badge badge-warning">عهدة معلقة</span>';
-                const otherNote = r.other > 0 ? `<span class="wr-note-sm">تالف/مفقود: ${r.other}</span>` : '';
                 return `<tr>
                     <td class="wr-cust-name" data-label="الصنف"><span>${wrEsc(r.name)}</span></td>
                     <td data-label="المصروف">${r.issued}</td>
                     <td data-label="المرتجع">${r.returned}</td>
+                    <td data-label="تالف/مفقود">${r.damagedLost}</td>
                     <td data-label="المتبقي عليه" class="wr-open${settled ? '' : ' is-open'}">${r.open}</td>
-                    <td data-label="الحالة">${badge}${otherNote}</td>
+                    <td data-label="الحالة">${badge}</td>
                 </tr>`;
             }).join('');
             return `<table class="wr-cust wr-cust-ro"><thead><tr>
-                    <th>الصنف</th><th>المصروف</th><th>المرتجع</th><th>المتبقي عليه</th><th>الحالة</th>
+                    <th>الصنف</th><th>المصروف</th><th>المرتجع</th><th>تالف/مفقود</th><th>المتبقي عليه</th><th>الحالة</th>
                 </tr></thead><tbody>${body}</tbody></table>`;
         }
         function renderWorkerRecord() {
@@ -10071,11 +10096,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             const items = DB.get('CustodyItems');
             const custody = getWorkerCustody(workerId);
             const factory = DB.get('Factories').find(f => Number(f.id) === Number(worker.factoryId));
-            const summary = formatCustodyReturnSummary(getCustodyReturnSummary(tx => tx.targetType === 'WORKER' && Number(tx.workerId) === Number(workerId)));
+            const d = wrCustodyData(worker);
             const rows = wrOutstandingRows(workerId);
             const unsettled = rows.reduce((a, r) => a + r.qty, 0);
 
             let outstandingRows = rows.map(r => `<tr><td>${wrEsc(r.name)}</td><td>${r.qty}</td><td>${wrEsc(r.lastDate)}</td></tr>`).join('');
+            const numbersRows = d.rows.map(r => `<tr><td>${wrEsc(r.name)}</td><td>${r.issued}</td><td>${r.returned}</td><td>${r.damagedLost}</td><td>${r.open}</td></tr>`).join('');
 
             const container = document.getElementById('view-container');
             const previousView = document.querySelector('.nav-menu .nav-item.active')?.dataset.view || 'workers';
@@ -10099,8 +10125,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         ? `العهد الموضحة أعلاه (${wrPieces(unsettled)}) لم تُسلَّم حتى تاريخ طباعة هذه المخالصة، وتبقى في ذمة العامل.`
                         : 'جميع العهد المسلمة لهذا العامل تم استلامها، ولا يوجد أي شيء في ذمته.'}
                 </p>
-                <h4 style="margin:16px 0 8px; color:#111;">ملخص ما تم استلامه من العهد</h4>
-                <p style="color:#111;">${wrEsc(summary) || 'لم يتم تسجيل استلام أي عهدة من هذا العامل.'}</p>
+                <h4 style="margin:16px 0 8px; color:#111;">ملخص العهدة بالأرقام</h4>
+                <table>
+                    <thead><tr><th>الصنف</th><th>المصروف</th><th>المرتجع</th><th>تالف/مفقود</th><th>المتبقي عليه</th></tr></thead>
+                    <tbody>${numbersRows || '<tr><td colspan="5">لا توجد عهدة مسجلة على هذا العامل</td></tr>'}</tbody>
+                </table>
             `;
             printReport('مخالصة عهد عامل');
             navigate(previousView);
