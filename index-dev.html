@@ -8180,10 +8180,10 @@ function openWorkerAddModal(preFacId = null) {
 
             const mainInner = '<div class="wr-defs">' +
                 wrFld('wr-f-code', 'كود العامل', wrIn('wr-f-code', w.code)) +
-                wrFld('wr-f-phone', 'رقم الموبايل', wrIn('wr-f-phone', w.mobile)) +
+                wrFld('wr-f-fac', 'المصنع', wrSel('wr-f-fac', facOpts, w.factoryId)) +
                 wrFld('wr-f-natid', 'الرقم القومي', wrIn('wr-f-natid', w.nationalId || '')) +
                 wrFld('wr-f-job', 'المسمى الوظيفي', wrIn('wr-f-job', w.jobTitle || '')) +
-                wrFld('wr-f-fac', 'المصنع', wrSel('wr-f-fac', facOpts, w.factoryId)) +
+                wrFld('wr-f-phone', 'رقم الموبايل', wrIn('wr-f-phone', w.mobile)) +
                 wrFld('wr-f-status', 'الحالة', wrSel('wr-f-status', statusOpts, w.status, 'wrOnStatusChange()')) +
                 wrFld('wr-f-start', 'تاريخ التعيين', wrIn('wr-f-start', w.startDate || '', { type: 'date' })) +
                 wrFld('wr-f-exit', 'تاريخ ترك العمل', wrIn('wr-f-exit', w.exitDate || '', { type: 'date' })) +
