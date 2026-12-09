@@ -7301,23 +7301,30 @@
                 return;
             }
 
-            // Get items that have ever been stocked in this warehouse
+            // أصناف المخزن بتظهر الأول، وبعدها باقي الأصناف — عشان تقدر تورّد صنف جديد لمخزن فيه رصيد بالفعل
+            const keep = itemSelect.value;
             const txs = DB.get('Transactions').filter(t =>
                 Number(t.warehouseId) === whId && t.type === 'STOCK_IN'
             );
-            const warehouseItemIds = new Set(txs.map(t => Number(t.itemId)));
+            const inWh = new Set(txs.map(t => Number(t.itemId)));
+            const whItems = allItems.filter(i => inWh.has(Number(i.id)));
+            const otherItems = allItems.filter(i => !inWh.has(Number(i.id)));
+            const optHtml = i => `<option value="${i.id}"${String(i.id) === String(keep) ? ' selected' : ''}>${i.name} (${i.code||''})</option>`;
 
-            if (warehouseItemIds.size > 0) {
-                // Show ONLY items that belong to this warehouse
-                const warehouseItems = allItems.filter(i => warehouseItemIds.has(Number(i.id)));
-                itemSelect.innerHTML = `<option value="">-- اختر الصنف (${warehouseItems.length} صنف) --</option>` +
-                    warehouseItems.map(i => `<option value="${i.id}">${i.name} (${i.code||''})</option>`).join('');
-                if (hintEl) hintEl.innerHTML = `✅ ${warehouseItems.length} صنف مسجل في هذا المخزن`;
-            } else {
-                // New warehouse with no stock history - show all items for first stocking
-                itemSelect.innerHTML = `<option value="">-- اختر الصنف --</option>` +
-                    allItems.map(i => `<option value="${i.id}">${i.name} (${i.code||''})</option>`).join('');
-                if (hintEl) hintEl.innerHTML = '📋 مخزن جديد - يعرض جميع الأصناف لأول توريد';
+            let html = `<option value="">-- اختر الصنف (${allItems.length} صنف) --</option>`;
+            if (whItems.length) {
+                html += `<optgroup label="موجود في هذا المخزن (${whItems.length})">${whItems.map(optHtml).join('')}</optgroup>`;
+            }
+            if (otherItems.length) {
+                html += `<optgroup label="باقي الأصناف — أول توريد لهذا المخزن (${otherItems.length})">${otherItems.map(optHtml).join('')}</optgroup>`;
+            }
+            itemSelect.innerHTML = html;
+            const stillThere = Array.prototype.some.call(itemSelect.options, o => o.value === keep);
+            itemSelect.value = stillThere ? keep : '';
+            if (hintEl) {
+                hintEl.innerHTML = otherItems.length
+                    ? `✅ ${whItems.length} صنف موجود في المخزن • ${otherItems.length} صنف تقدر تورّده لأول مرة`
+                    : `✅ كل الأصناف (${whItems.length}) مسجلة في هذا المخزن`;
             }
         }
 
@@ -7386,7 +7393,7 @@
             logAudit('Purchases', 'ADD_PURCHASE', newPurch.id, null, newPurch, `توريد ${qty} قطعة ${itmName} من مورد "${supplier}" لمخزن ${whName}`);
 
             closeModal();
-            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}" بنجاح!`);
+            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}".\nالرصيد المتاح بعد التوريد: ${getAvailableStock(whId, itemId)}`);
             navigate('purchases');
         }
 
@@ -8278,7 +8285,8 @@
             { n: 24, date: '9 ديسمبر', title: 'اللغة بتتحفظ بعد تحديث الصفحة', details: 'اللغة بقت بتتحفظ في مفتاح جديد لوحدها، والافتراضي عربي، ومفيش أي إعداد محفوظ تاني اتأثر.' },
             { n: 25, date: '9 ديسمبر', title: 'صفحة «حسابي والأمان» بشكل جديد', details: 'كروت هادية، والاسم والبريد في صف واحد، واسم المستخدم والموبايل اتشالوا من الكارت، والحفظ بقى يحدّث اسم الحساب فيظهر بعد التحديث وفي الترحيب وسجل التدقيق، والترحيب بقى عربي مع العربي.' },
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
-            { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' }
+            { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
+            { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد لمخزن فيه رصيد', details: 'قايمة الأصناف في شاشة إضافة مشتريات كانت بتوري أصناف المخزن اللي عليه رصيد بس، فالصنف الجديد مكانش بيبان ومكانش ينفع يتورّد. بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف. والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بقت بتقول الرصيد المتاح بعد التوريد.' },
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
