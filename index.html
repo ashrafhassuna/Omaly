@@ -7189,32 +7189,35 @@
             navigate('purchases');
         }
 
-        function cancelPurchaseEntry(purchId) {
-            if (!confirm('هل أنت متأكد من إلغاء هذه الحركة؟ سيتم خصم الكمية من رصيد المخزن تلقائياً.')) return;
+        // رسالة تظهر أعلى الشاشة بدل النافذة المنبثقة، عشان تفضل ظاهرة واللي بيقرأها يشوفها
+        function showPurchCancelNotice(msg) {
+            const host = document.getElementById('view-container') || document.body;
+            let box = document.getElementById('purch-cancel-notice');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'purch-cancel-notice';
+                host.prepend(box);
+            }
+            box.innerHTML = `<div class="alert alert-danger" style="line-height:1.8;">${msg}</div>`;
+            if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+        }
 
+        function cancelPurchaseEntry(purchId) {
             const purchases = DB.get('Purchases');
             const idx = purchases.findIndex(p => Number(p.id) === Number(purchId));
             if (idx === -1) { alert('لم يتم العثور على سجل المشتريات!'); return; }
 
             const purch = purchases[idx];
             if (purch.reversed) { alert('هذه الحركة ملغاة بالفعل.'); return; }
-            if (purch.txId && DB.get('Transactions').some(t => t.type === 'REVERSAL' && (Number(t.relatedTransactionId) === Number(purch.txId) || Number(t.reversedTxId) === Number(purch.txId)))) {
-                alert('يوجد قيد عكسي مسجل لحركة التوريد هذه بالفعل، ولا يمكن إلغاؤها مرتين.');
-                return;
-            }
 
-            // ما ينفعش نلغي توريد لو الإلغاء هينزل رصيد الحالة تحت الصفر
-            const curStock = getStock(purch.warehouseId, purch.itemId, purch.condition);
-            const afterStock = curStock - Number(purch.quantity);
-            if (afterStock < 0) {
-                const itmObj = DB.get('CustodyItems').find(i => Number(i.id) === Number(purch.itemId));
-                const itemName = itmObj ? itmObj.name : `صنف #${purch.itemId}`;
-                const condName = purch.condition === 'NEW' ? 'جديد (NEW)' : (purch.condition === 'RETURNED_USED' ? 'مستعمل صالح' : (purch.condition || 'غير محدد'));
-                const whObj = DB.get('Warehouses').find(w => Number(w.id) === Number(purch.warehouseId));
-                const whName = whObj ? whObj.name : `مخزن #${purch.warehouseId}`;
-                alert(`مش هينفع نلغي التوريد: الصنف "${itemName}" بحالة ${condName} رصيده في مخزن "${whName}" ${curStock} قطعة، ولو اتلغى توريد ${purch.quantity} قطعة هيبقى ${afterStock}.\nيعني الكمية دي اتصرفت أو اتحركت. رجّعها الأول من شاشة العهد، أو سجّل حركة إعدام/تسوية بدل الإلغاء.`);
-                return;
-            }
+            // إلغاء أو حذف حركة التوريد ممنوع نهائيًا: تصحيح الرصيد بيتم بحركة إعدام أو تسوية
+            const itmObj = DB.get('CustodyItems').find(i => Number(i.id) === Number(purch.itemId));
+            const itemName = itmObj ? itmObj.name : `صنف #${purch.itemId}`;
+            const condName = purch.condition === 'NEW' ? 'جديد (NEW)' : (purch.condition === 'RETURNED_USED' ? 'مستعمل صالح' : (purch.condition || 'غير محدد'));
+            const whObj = DB.get('Warehouses').find(w => Number(w.id) === Number(purch.warehouseId));
+            const whName = whObj ? whObj.name : `مخزن #${purch.warehouseId}`;
+            showPurchCancelNotice(`مش هينفع نلغي أو نحذف حركة التوريد. الصنف "${itemName}" بحالة ${condName} بكمية ${purch.quantity} قطعة في مخزن "${whName}" بتاريخ ${purch.date}.<br>لو محتاج تظبط الرصيد، سجّل حركة إعدام من شاشة المخزن (زر 🔥 إعدام) أو تسوية بدل الإلغاء.`);
+            return;
 
             // 1. Mark purchase as reversed
             purchases[idx].reversed = true;
@@ -7250,8 +7253,7 @@
             }
 
             // 3. Log audit
-            const whName = DB.get('Warehouses').find(w => Number(w.id) === Number(purch.warehouseId))?.name || `مخزن #${purch.warehouseId}`;
-            const itmName = DB.get('CustodyItems').find(i => Number(i.id) === Number(purch.itemId))?.name || `صنف #${purch.itemId}`;
+            const itmName = itemName;
             logAudit('Purchases', 'CANCEL_PURCHASE', purchId, purch, purchases[idx], `إلغاء توريد ${purch.quantity} قطعة ${itmName} من مورد "${purch.supplier}" لمخزن ${whName}`);
 
             alert(`✅ تم إلغاء حركة التوريد وخصم ${purch.quantity} قطعة من رصيد "${whName}".\nالرصيد المتاح بعد الإلغاء: ${getAvailableStock(purch.warehouseId, purch.itemId)}`);
@@ -8090,6 +8092,7 @@
             { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
             { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
             ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن. وقوايم العمال في شاشات الصرف ما بقتش تكتب «undefined» لو العامل أو المشرف من غير كود، بتكتب الاسم بس. وإلغاء توريد بقى بيترفض لو الإلغاء هينزل رصيد الصنف بالسالب، والرسالة بتقول الصنف وحالته والرصيد الحالي واللي هيبقى بعد الإلغاء، وبتقترح ترجّع الكمية أو تسجّل تسوية بدل الإلغاء.' }
+            ,{ n: 30, date: '10 ديسمبر', title: 'إلغاء أو حذف حركة التوريد موقوف تمامًا', details: 'ما بقاش ينفع تلغي أو تحذف حركة توريد مهما كان الرصيد. اللي محتاج يظبط الرصيد يسجّل حركة إعدام من شاشة المخزن أو تسوية بدل الإلغاء، والرسالة بتقول اسم الصنف وحالته والكمية والمخزن والتاريخ. إلغاء إذن الصرف زي ما هو شغال وبيرجّع الكمية للمخزن.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
