@@ -11507,6 +11507,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             currentLang = lang === 'en' ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            try { localStorage.setItem('sistym_lang', currentLang); } catch (e) {}
             updateSidebarLabels();
             const activeNav = document.querySelector('.nav-menu .nav-item.active');
             if (activeNav) navigate(activeNav.dataset.view);
@@ -11516,6 +11517,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         // Start
         const savedTheme = localStorage.getItem('sistym_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
+        // اللغة المحفوظة: عربي هو الافتراضي لو مفيش مفتاح محفوظ
+        (function restoreLang() {
+            let savedLang = null;
+            try { savedLang = localStorage.getItem('sistym_lang'); } catch (e) {}
+            if (savedLang === 'en') {
+                currentLang = 'en';
+                document.documentElement.lang = 'en';
+                document.documentElement.dir = 'ltr';
+            }
+        })();
         updateSidebarLabels();
         renderFooterSocial();
         applySidebarState();
