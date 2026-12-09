@@ -1180,6 +1180,19 @@
         .acc-row-s { font-size:0.86rem; font-weight:500; line-height:1.7; color:var(--text-secondary); margin-top:3px; }
         .acc-link { border:0; background:transparent; padding:0; font:inherit; font-size:0.86rem; font-weight:700; color:var(--primary-text); cursor:pointer; text-decoration:underline; }
         .acc-link:hover { opacity:0.75; }
+        /* تبويب إعدادات الشركة: شعار صغير + كروت مجمعة */
+        .co-id-row { display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+        .co-logo-thumb { width:76px; height:76px; flex:0 0 76px; border:1px solid var(--border); border-radius:10px; background:var(--surface); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+        .co-logo-thumb img { max-width:100%; max-height:100%; object-fit:contain; }
+        .co-logo-thumb svg { width:26px; height:26px; color:var(--text-secondary); opacity:0.55; }
+        .co-name-field { flex:1 1 260px; min-width:200px; }
+        .co-logo-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; }
+        .co-save { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .co-save .acc-row-s { margin-top:0; }
+        @media (max-width: 900px) {
+            .co-logo-thumb { width:64px; height:64px; flex-basis:64px; }
+            .co-id-row { gap:12px; }
+        }
         @media (max-width: 900px) {
             .acc-grid { grid-template-columns:1fr; }
             .acc-pair { grid-template-columns:1fr; }
@@ -1866,6 +1879,7 @@
                 // Settings
                 system_settings: 'إعدادات النظام', company_settings_tab: 'إعدادات الشركة', display_settings_tab: 'إعدادات الشاشة',
                 company_logo: 'شعار الشركة (Logo)', choose_logo: 'اختيار صورة شعار من جهازك', delete_logo: 'حذف الشعار',
+                choose_logo_short: 'تغيير الشعار',
                 company_name_label: 'اسم الشركة / المنشأة *', phone_label: 'الهاتف', email_label: 'البريد الإلكتروني',
                 address_label: 'العنوان', comm_reg: 'السجل التجاري', tax_card: 'البطاقة الضريبية',
                 save_company: 'حفظ إعدادات وشعار الشركة', backup_section: 'النسخ الاحتياطي لقاعدة بيانات هذا الحساب',
@@ -1954,6 +1968,7 @@
                 // Settings
                 system_settings: 'System Settings', company_settings_tab: 'Company Settings', display_settings_tab: 'Display Settings',
                 company_logo: 'Company Logo', choose_logo: 'Choose Logo Image', delete_logo: 'Remove Logo',
+                choose_logo_short: 'Change logo',
                 company_name_label: 'Company / Organization Name *', phone_label: 'Phone', email_label: 'Email',
                 address_label: 'Address', comm_reg: 'Commercial Registration', tax_card: 'Tax Card',
                 save_company: 'Save Company Settings & Logo', backup_section: 'Database Backup for This Account',
@@ -8088,69 +8103,76 @@
 
                     <!-- Tab 1: Company Settings -->
                     <div id="tab-company-settings" style="display:${_currentSettingsTab==='company'?'block':'none'};">
-                        <p style="color:var(--text-secondary); margin-bottom:15px; font-size:0.95rem;">تُعدل بيانات وشعار الشركة من هذه الشاشة، وتظهر التعديلات تلقائياً في الترويسة وأعلى الشاشة والتقارير عند الطباعة وتصدير PDF.</p>
+                        <p class="acc-row-s" style="margin:0 0 14px;">تُعدل بيانات وشعار الشركة من هذه الشاشة، وتظهر التعديلات تلقائياً في الترويسة وأعلى الشاشة والتقارير عند الطباعة وتصدير PDF.</p>
                         <div id="settings-alert-msg"></div>
-                        <div id="sync-status-card" style="margin-bottom:16px;">${syncStatusHtml()}</div>
+                        <div id="sync-status-card" style="margin-bottom:14px;">${syncStatusHtml()}</div>
 
-                        <div style="text-align:center; padding:18px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:16px;">
-                            <label style="display:block; font-weight:bold; margin-bottom:8px;">${t('company_logo')}</label>
-                            <div style="min-height:100px; display:flex; justify-content:center; align-items:center; margin-bottom:10px;">
-                                ${s.logo ? `<img id="settings-logo-preview" src="${s.logo}" style="max-height:110px; max-width:280px; object-fit:contain; border-radius:8px;" alt="Logo" onerror="this.onerror=null; this.outerHTML=window.LOGO_FALLBACK_SVG;">` : '<div id="settings-logo-preview" style="color:var(--text-secondary); opacity:0.45; display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>'}
+                        <section class="acc-card">
+                            <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg>هوية الشركة</div>
+                            <div class="co-id-row">
+                                <div class="co-logo-thumb">${s.logo ? `<img id="settings-logo-preview" src="${s.logo}" alt="Logo" onerror="this.onerror=null; this.outerHTML=window.LOGO_FALLBACK_SVG;">` : '<div id="settings-logo-preview" class="co-logo-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg></div>'}</div>
+                                <div class="acc-field co-name-field">
+                                    <label>${t('company_name_label')}</label>
+                                    <input type="text" id="set-name" value="${s.name || ''}" placeholder="اسم الشركة كما يظهر في الترويسة والتقارير">
+                                </div>
+                            </div>
+                            <div class="co-logo-actions">
+                                <button class="btn btn-sm" onclick="document.getElementById('set-logo-file').click()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg></span>${t('choose_logo_short')}</button>
+                                ${s.logo ? `<button class="btn btn-sm" onclick="removeCompanyLogo()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>${t('delete_logo')}</button>` : ''}
                             </div>
                             <input type="file" id="set-logo-file" accept="image/*" onchange="handleLogoUpload(this)" style="display:none;">
-                            <div style="display:flex; justify-content:center; gap:8px;">
-                                <button class="btn btn-primary btn-sm" onclick="document.getElementById('set-logo-file').click()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg></span> ${t('choose_logo')}</button>
-                                ${s.logo ? `<button class="btn btn-danger btn-sm" onclick="removeCompanyLogo()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span> ${t('delete_logo')}</button>` : ''}
-                            </div>
                             <input type="hidden" id="set-logo" value="${s.logo || ''}">
-                        </div>
+                        </section>
 
-                        <div class="form-group">
-                            <label>${t('company_name_label')}</label>
-                            <input type="text" id="set-name" value="${s.name || ''}">
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>${t('phone_label')}</label>
-                                <input type="text" id="set-phone" value="${s.phone || ''}">
+                        <section class="acc-card">
+                            <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>البيانات الأساسية</div>
+                            <div class="acc-grid">
+                                <div class="acc-field">
+                                    <label>${t('comm_reg')}</label>
+                                    <input type="text" id="set-cr" value="${s.commercialReg || ''}" placeholder="رقم السجل التجاري">
+                                </div>
+                                <div class="acc-field">
+                                    <label>${t('tax_card')}</label>
+                                    <input type="text" id="set-tax" value="${s.taxCard || ''}" placeholder="رقم البطاقة الضريبية">
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label>${t('email_label')}</label>
-                                <input type="email" id="set-email" value="${s.email || ''}">
+                        </section>
+
+                        <section class="acc-card">
+                            <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>بيانات التواصل</div>
+                            <div class="acc-grid">
+                                <div class="acc-field">
+                                    <label>${t('phone_label')}</label>
+                                    <input type="text" id="set-phone" value="${s.phone || ''}" placeholder="01xxxxxxxxx">
+                                </div>
+                                <div class="acc-field">
+                                    <label>${t('email_label')}</label>
+                                    <input type="email" id="set-email" value="${s.email || ''}" placeholder="name@company.com">
+                                </div>
+                                <div class="acc-field" style="grid-column:1 / -1;">
+                                    <label>${t('address_label')}</label>
+                                    <input type="text" id="set-addr" value="${s.address || ''}" placeholder="المحافظة – المدينة – الشارع">
+                                </div>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label>${t('address_label')}</label>
-                            <input type="text" id="set-addr" value="${s.address || ''}">
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>${t('comm_reg')}</label>
-                                <input type="text" id="set-cr" value="${s.commercialReg || ''}">
+                        </section>
+
+                        <section class="acc-card">
+                            <div class="co-save">
+                                <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveCompanySettings()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>${t('save_company')}</button>
+                                <span class="acc-row-s">التعديلات تظهر في الترويسة وأعلى الشاشة والتقارير بعد الحفظ.</span>
                             </div>
-                            <div class="form-group">
-                                <label>${t('tax_card')}</label>
-                                <input type="text" id="set-tax" value="${s.taxCard || ''}">
-                            </div>
-                        </div>
-                        
-                        <div style="display:flex; justify-content:flex-start; margin-top:14px;">
-                            <button class="btn btn-success" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveCompanySettings()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>${t('save_company')}</button>
-                        </div>
-                        
-                        <hr style="margin:25px 0; border-color:var(--border);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                            <div>
-                                <h4>${t('backup_section')}</h4>
-                                <p style="font-size:0.85rem; color:var(--text-secondary);">${t('backup_desc')}</p>
-                            </div>
-                            <div style="display:flex; gap:8px;">
+                        </section>
+
+                        <section class="acc-card">
+                            <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>${t('backup_section')}</div>
+                            <div class="acc-row-s" style="margin-bottom:14px;">${t('backup_desc')}</div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 <button class="btn" onclick="exportDatabaseBackup()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span> ${t('export_json')}</button>
                                 <label class="btn btn-primary" style="cursor:pointer;">
                                     <span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 8 5-5 5 5"/><path d="M12 3v12"/></svg></span> ${t('restore_json')} <input type="file" accept=".json" style="display:none;" onchange="importDatabaseBackup(this)">
                                 </label>
                             </div>
-                        </div>
+                        </section>
                     </div>
 
                     <!-- Tab 2: Display Settings (Colors, Font, Font Size) -->
@@ -8257,6 +8279,7 @@
             { n: 25, date: '9 ديسمبر', title: 'صفحة «حسابي والأمان» بشكل جديد', details: 'كروت هادية، والاسم والبريد في صف واحد، واسم المستخدم والموبايل اتشالوا من الكارت، والحفظ بقى يحدّث اسم الحساب فيظهر بعد التحديث وفي الترحيب وسجل التدقيق، والترحيب بقى عربي مع العربي.' },
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
             { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد للبرنامج', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم. البرنامج نفسه ما اتغيرش، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش.' },
+            { n: 28, date: '9 ديسمبر', title: 'إعدادات الشركة بشكل جديد', details: 'شعار الشركة بقى صغير جنب اسم الشركة وزرارين واضحين للتغيير والحذف، والبيانات اتقسمت كروت: البيانات الأساسية (السجل التجاري والبطاقة الضريبية) وبيانات التواصل (الهاتف والبريد والعنوان) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير. البيانات المحفوظة ومفاتيح التخزين زي ما هي.' },
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -11641,7 +11664,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     if (preview.tagName === 'IMG') {
                         preview.src = dataUrl;
                     } else {
-                        preview.outerHTML = `<img id="settings-logo-preview" src="${dataUrl}" style="max-height:120px; max-width:320px; object-fit:contain; border-radius:8px;">`;
+                        preview.outerHTML = `<img id="settings-logo-preview" src="${dataUrl}" alt="Logo">`;
                     }
                 };
                 reader.readAsDataURL(input.files[0]);
@@ -11651,7 +11674,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         function removeCompanyLogo() {
             document.getElementById('set-logo').value = '';
             const preview = document.getElementById('settings-logo-preview');
-            preview.outerHTML = `<div id="settings-logo-preview" style="color:var(--text-secondary); opacity:0.45; display:flex; justify-content:center;"><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></div>`;
+            preview.outerHTML = '<div id="settings-logo-preview" class="co-logo-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg></div>';
         }
 
         // إعادة رسم اسم الشركة وشعارها بعد وصول المزامنة: ترويسة لوحة التحكم، الشريط الجانبي، وشاشة بيانات الشركة
