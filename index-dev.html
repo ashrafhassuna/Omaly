@@ -1139,6 +1139,16 @@
         .seg-btn:hover { color:var(--text); }
         .seg-btn.is-on { background:rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
         .seg-btn svg { width:16px; height:16px; }
+        .disp-dd-row { display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-top:16px; }
+        .disp-dd { display:flex; flex-direction:column; gap:6px; flex:1 1 0; min-width:190px; }
+        .disp-dd-lab { display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:600; color:var(--text-secondary); }
+        .disp-dd-sw { display:inline-block; width:26px; height:10px; border-radius:999px; border:1px solid var(--border); }
+        .disp-dd select { width:100%; height:40px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:0.92rem; font-weight:600; cursor:pointer; outline:none; }
+        .disp-dd select:focus { border-color:var(--primary); }
+        @media (max-width: 900px) {
+            .disp-dd-row { flex-direction:column; align-items:stretch; }
+            .disp-dd { max-width:none; }
+        }
         /* صفحة حسابي والأمان: كروت هادية، شبكة عمودين، ولون مميز لزرار واحد بس */
         .acc-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; margin-bottom:14px; }
         .acc-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.98rem; color:var(--text); margin-bottom:14px; }
@@ -8158,35 +8168,21 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="disp-dd-row">
+                                <label class="disp-dd" for="disp-pal-select">
+                                    <span class="disp-dd-lab">${t('display_colors')}<i class="disp-dd-sw" id="disp-pal-sw" style="background:linear-gradient(90deg,${(DISP_PALETTES[disp.palette]||DISP_PALETTES[DISP_DEFAULT_PALETTE]).p},${(DISP_PALETTES[disp.palette]||DISP_PALETTES[DISP_DEFAULT_PALETTE]).s});"></i></span>
+                                    <select id="disp-pal-select" onchange="dispPickPalette(this.value)">${dispPaletteOptions(disp.palette)}</select>
+                                </label>
+                                <label class="disp-dd" for="disp-font-select">
+                                    <span class="disp-dd-lab">${t('display_font')}</span>
+                                    <select id="disp-font-select" onchange="dispPickFont(this.value)" style="font-family:${dispFontStack(disp.font)};">${dispFontOptions(disp.font)}</select>
+                                </label>
+                                <label class="disp-dd" for="disp-size-select">
+                                    <span class="disp-dd-lab">${t('display_font_size')}</span>
+                                    <select id="disp-size-select" onchange="dispPickSize(this.value)">${dispSizeOptions(disp.fontSize)}</select>
+                                </label>
+                            </div>
                         </section>
-
-                        <div class="disp-cols">
-                            <section class="disp-col disp-col-colors">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.68-.75 1.68-1.68 0-.44-.17-.84-.44-1.14-.27-.3-.43-.69-.43-1.13a1.68 1.68 0 0 1 1.68-1.68h1.99A5.52 5.52 0 0 0 22 10.9C22 6.02 17.5 2 12 2Z"/><circle cx="7.6" cy="10.6" r=".7" fill="currentColor"/><circle cx="10" cy="6.9" r=".7" fill="currentColor"/><circle cx="15" cy="7.1" r=".7" fill="currentColor"/></svg></span>${t('display_colors')}</div>
-                                <div class="palette-grid">${dispPaletteCards(disp.palette)}</div>
-                            </section>
-
-                            <section class="disp-col disp-col-type">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>${t('display_font_block')}</div>
-                                <div class="disp-toolbar">
-                                    <span class="disp-field disp-field-font">
-                                        <button type="button" class="disp-box disp-box-font" id="disp-font-box" style="font-family:${dispFontStack(disp.font)};" onclick="dispToggleFontList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font')}">
-                                            <span id="disp-font-val">${dispFontLabel(disp.font)}</span>
-                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                        </button>
-                                        <div class="disp-list disp-font-list" id="disp-font-list" role="listbox" aria-label="${t('display_font')}" hidden>${dispFontList(disp.font)}</div>
-                                    </span>
-                                    <span class="disp-field disp-field-size">
-                                        <button type="button" class="disp-box disp-box-size" id="disp-size-box" onclick="dispToggleSizeList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font_size')}">
-                                            <span id="disp-font-size-val">${disp.fontSize || 100}%</span>
-                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                        </button>
-                                        <div class="disp-list disp-size-list" id="disp-size-list" role="listbox" aria-label="${t('display_font_size')}" hidden>${dispSizeList(disp.fontSize)}</div>
-                                    </span>
-                                </div>
-                            </section>
-
-                        </div>
 
                         <div class="disp-save-row">
                             <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveDisplaySettings()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>${t('save_display')}</button>
@@ -11451,17 +11447,21 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         });
         const DISP_SIZE_STEPS = [70, 80, 90, 100, 110, 120, 135, 150, 175, 200];
 
-        // كروت الألوان والخطوط والمقاسات (تتولد من نفس البيانات المحفوظة)
-        function dispPaletteCards(selected) {
+        // قوائم منسدلة للألوان والخط والمقاس: الاختيار بيحصل بالضغط على العنصر، مفيش معاينة بالمرور
+        function dispPaletteOptions(selected) {
             return Object.keys(DISP_PALETTES).map(function (k) {
-                var p = DISP_PALETTES[k];
-                return '<label class="palette-card" style="--c1l:' + p.ptl + ';--c1d:' + p.ptd + ';--c2l:' + p.stl + ';--c2d:' + p.std + ';"'
-                    + ' onmouseenter="dispPreviewPalette(\'' + k + '\')" onmouseleave="dispRestore()" onclick="dispPickPalette(\'' + k + '\')">'
-                    + '<input type="radio" name="disp-palette" value="' + k + '"' + (selected === k ? ' checked' : '') + '>'
-                    + '<span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(' + p.pr + ',0.22);"></i></span>'
-                    + '<span class="palette-name"><span>' + t('pal_' + k) + '</span><span class="palette-check">'
-                    + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
-                    + '</span></span></label>';
+                return '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + t('pal_' + k) + '</option>';
+            }).join('');
+        }
+        function dispFontOptions(selected) {
+            return DISP_FONT_ORDER.map(function (k) {
+                return '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + dispFontLabel(k) + '</option>';
+            }).join('');
+        }
+        function dispSizeOptions(current) {
+            var cur = Number(current) || 100;
+            return DISP_SIZE_STEPS.map(function (v) {
+                return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + v + '%</option>';
             }).join('');
         }
         function dispFontLabel(k) {
@@ -11483,65 +11483,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             link.href = 'https://fonts.googleapis.com/css2?family=' + fresh.join('&family=') + '&display=swap';
             document.head.appendChild(link);
         }
-        function dispFontList(current) {
-            var tick = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-            return DISP_FONT_ORDER.map(function (k) {
-                var on = (k === current);
-                return '<button type="button" class="font-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-font="' + k + '"'
-                    + ' style="font-family:' + dispFontStack(k) + ';"'
-                    + ' onmouseenter="dispPreviewFont(\'' + k + '\')" onmouseleave="dispRestore()" onclick="dispPickFont(\'' + k + '\')">'
-                    + '<span>' + dispFontLabel(k) + '</span><span class="font-tick">' + (on ? tick : '') + '</span></button>';
-            }).join('');
-        }
-        function dispToggleFontList(e) {
-            if (e) e.stopPropagation();
-            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
-            if (!list || !box) return;
-            if (list.hasAttribute('hidden')) {
-                dispCloseSizeList();
-                dispEnsureFonts(DISP_FONT_ORDER);
-                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
-            } else {
-                dispCloseFontList();
-            }
-        }
-        function dispCloseFontList() {
-            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
-            if (list) list.setAttribute('hidden', '');
-            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
-        }
-        function dispSizeList(current) {
-            var cur = Number(current) || 100;
-            var tick = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-            return DISP_SIZE_STEPS.map(function (v) {
-                var on = (v === cur);
-                return '<button type="button" class="size-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-size="' + v + '"'
-                    + ' onmouseenter="dispPreviewSize(' + v + ')" onmouseleave="dispRestore()" onclick="dispPickSize(' + v + ')">'
-                    + '<span>' + v + '%</span><span class="size-tick">' + (on ? tick : '') + '</span></button>';
-            }).join('');
-        }
-        function dispToggleSizeList(e) {
-            if (e) e.stopPropagation();
-            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
-            if (!list || !box) return;
-            if (list.hasAttribute('hidden')) {
-                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
-            } else {
-                dispCloseSizeList();
-            }
-        }
-        function dispCloseSizeList() {
-            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
-            if (list) list.setAttribute('hidden', '');
-            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
-        }
-        document.addEventListener('click', function (e) {
-            var sb = document.getElementById('disp-size-box'), sl = document.getElementById('disp-size-list');
-            if (sb && sl && !sb.contains(e.target) && !sl.contains(e.target)) dispCloseSizeList();
-            var fb = document.getElementById('disp-font-box'), fl = document.getElementById('disp-font-list');
-            if (fb && fl && !fb.contains(e.target) && !fl.contains(e.target)) dispCloseFontList();
-        });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dispCloseSizeList(); dispCloseFontList(); } });
         function dispFontStack(key) { return DISP_FONT_STACKS[key] || DISP_FONT_STACKS.plex; }
         function dispPreviewPx(pct) { return Math.round(16 * (Number(pct) || 100) / 100); }
         function updateDispPreview() { dispSyncPreviewBox(); }
@@ -11620,35 +11561,23 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             var val = document.getElementById('disp-font-size-val');
             if (val) val.textContent = (Number(e.fontSize) || 100) + '%';
         }
-        function dispPreviewPalette(k) { var e = dispEffective(); e.palette = k; dispApply(e); dispSyncPreviewBox(e); }
-        function dispPreviewFont(k) { dispEnsureFonts([k]); var e = dispEffective(); e.font = k; dispApply(e); dispSyncPreviewBox(e); }
-        function dispPreviewSize(v) { var e = dispEffective(); e.fontSize = v; dispApply(e); dispSyncPreviewBox(e); }
         function dispRestore() { dispApply(dispEffective()); dispSyncPreviewBox(); }
         function dispPickPalette(k) {
             dispPending = dispPending || {}; dispPending.palette = k;
-            var r = document.querySelector('input[name="disp-palette"][value="' + k + '"]');
-            if (r) r.checked = true;
+            var sw = document.getElementById('disp-pal-sw');
+            var pal = DISP_PALETTES[k];
+            if (sw && pal) sw.style.background = 'linear-gradient(90deg,' + pal.p + ',' + pal.s + ')';
             dispRestore();
         }
         function dispPickFont(k) {
             dispPending = dispPending || {}; dispPending.font = k;
             dispEnsureFonts([k]);
-            var val = document.getElementById('disp-font-val');
-            if (val) val.textContent = dispFontLabel(k);
-            var box = document.getElementById('disp-font-box');
-            if (box) box.style.fontFamily = dispFontStack(k);
-            var list = document.getElementById('disp-font-list');
-            if (list) list.innerHTML = dispFontList(k);
-            dispCloseFontList();
+            var sel = document.getElementById('disp-font-select');
+            if (sel) sel.style.fontFamily = dispFontStack(k);
             dispRestore();
         }
         function dispPickSize(v) {
             dispPending = dispPending || {}; dispPending.fontSize = Number(v);
-            var val = document.getElementById('disp-font-size-val');
-            if (val) val.textContent = Number(v) + '%';
-            var list = document.getElementById('disp-size-list');
-            if (list) list.innerHTML = dispSizeList(v);
-            dispCloseSizeList();
             dispRestore();
         }
 
