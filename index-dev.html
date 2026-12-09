@@ -381,7 +381,7 @@
             align-items: center;
             gap: 10px;
         }
-        /* وحدة المواقيت والترحيب في البار العلوي — الترحيب على الشمال جوه أدوات المستخدم */
+        /* وحدة المواقيت والترحيب في البار العلوي — الترحيب أقصى شمال البار */
         @media (min-width: 769px) { .top-bar-left h1 { white-space:nowrap; } }
         .top-bar-mid { display:flex; align-items:center; gap:16px; margin-inline-start:auto; margin-inline-end:16px; min-width:0; }
         .top-greet { font-size:0.8rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; line-height:1.2; }
@@ -11809,6 +11809,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             currentLang = lang === 'en' ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            try { localStorage.setItem('SistymDEV_lang', currentLang); } catch (e) {}
             updateSidebarLabels();
             const activeNav = document.querySelector('.nav-menu .nav-item.active');
             if (activeNav) navigate(activeNav.dataset.view);
@@ -11818,6 +11819,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         // Start
         const savedTheme = localStorage.getItem('SistymDEV_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
+        // اللغة المحفوظة: عربي هو الافتراضي لو مفيش مفتاح محفوظ
+        (function restoreLang() {
+            let savedLang = null;
+            try { savedLang = localStorage.getItem('SistymDEV_lang'); } catch (e) {}
+            if (savedLang === 'en') {
+                currentLang = 'en';
+                document.documentElement.lang = 'en';
+                document.documentElement.dir = 'ltr';
+            }
+        })();
         updateSidebarLabels();
         renderFooterSocial();
         applySidebarState();
