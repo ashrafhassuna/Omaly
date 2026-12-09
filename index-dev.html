@@ -387,41 +387,8 @@
         .top-greet { font-size:0.8rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; line-height:1.2; }
         .top-greet b { color:var(--text); font-weight:700; }
         .prayer-bar { display:flex; align-items:center; min-width:0; font-variant-numeric:tabular-nums; }
-        .pb-sep { color:var(--border); font-size:0.7rem; padding:0 1px; }
-        .pb-t { font-size:0.76rem; color:var(--text-secondary); white-space:nowrap; }
-        .pb-t.is-next { color:var(--primary-text); font-weight:700; }
         .pb-cd { font-size:0.71rem; color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); border-radius:999px; padding:1px 9px; font-weight:700; white-space:nowrap; line-height:1.35; }
-        .pb-strip { display:flex; align-items:center; gap:14px; }
-        .pb-alt { display:none; align-items:center; gap:6px; }
-        .pb-pill { display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; background:rgba(var(--primary-rgb),0.10); border:1px solid var(--primary); }
-        .pb-pill .pn { font-size:0.74rem; color:var(--primary-text); font-weight:700; }
-        .pb-pill .pt { font-size:0.78rem; color:var(--primary-text); font-weight:700; }
-        /* 1: سطر واحد */
-        .prayer-bar[data-mode="1"] { gap:6px; }
-        /* 2: جدول مصغّر */
-        .prayer-bar[data-mode="2"] { gap:14px; }
-        .pb-tbl { display:grid; grid-template-columns:repeat(5, 64px); }
-        .pb-col { display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15; padding:3px 0; border:1px solid transparent; border-radius:7px; }
-        .pb-col .n { font-size:0.66rem; color:var(--text-secondary); }
-        .pb-col .t { font-size:0.78rem; font-weight:700; color:var(--text); }
-        .pb-col.is-next { border-color:var(--primary); background:rgba(var(--primary-rgb),0.07); }
-        .pb-col.is-next .n, .pb-col.is-next .t { color:var(--primary-text); }
-        /* 3: سطران — الترحيب فوق والشريط تحته، الاتنين على الشمال */
-        .top-bar-mid[data-mode="3"] { flex-direction:column-reverse; align-items:flex-end; gap:2px; }
-        .prayer-bar[data-mode="3"] { gap:6px; }
-        /* 4: خط اليوم */
-        .prayer-bar[data-mode="4"] { gap:12px; }
-        .pb-track { display:flex; align-items:flex-start; position:relative; }
-        .pb-track::before { content:''; position:absolute; top:4px; right:10px; left:10px; height:1px; background:var(--border); }
-        .pb-node { display:flex; flex-direction:column; align-items:center; gap:1px; width:62px; position:relative; line-height:1.15; }
-        .pb-node i { width:7px; height:7px; border-radius:50%; background:var(--surface); border:1px solid var(--border); display:block; }
-        .pb-node b { font-size:0.64rem; font-weight:500; color:var(--text-secondary); }
-        .pb-node u { text-decoration:none; font-size:0.72rem; font-weight:700; color:var(--text); }
-        .pb-node.is-past i { background:var(--border); }
-        .pb-node.is-next i { background:var(--primary); border-color:var(--primary); }
-        .pb-node.is-next b, .pb-node.is-next u { color:var(--primary-text); font-weight:700; }
-        /* 5: وحدة محاطة بإطار */
-        .prayer-bar[data-mode="5"] { gap:14px; }
+        /* وحدة المواقيت: صندوق خفيف بإطار، والصلاة الجاية بلون الأساس */
         .pb-box { display:inline-flex; align-items:center; gap:12px; border:1px solid var(--border); background:var(--bg); border-radius:10px; padding:3px 14px; }
         .pb-bx { font-size:0.72rem; color:var(--text-secondary); white-space:nowrap; }
         .pb-bx b { font-size:0.76rem; font-weight:700; color:var(--text); }
@@ -429,25 +396,10 @@
         /* نسخة مضغوطة تلقائيًا لما البار يضيق (زووم 135% مثلًا): الترحيب فوق والمواقيت تحته */
         .top-bar-mid[data-compact="1"] { flex-direction:column-reverse; align-items:flex-end; gap:2px; }
         .top-bar-mid[data-compact="1"] .top-greet { font-size:0.71rem; }
-        .top-bar-mid[data-compact="1"] .pb-t { font-size:0.68rem; }
-        .top-bar-mid[data-compact="1"] .pb-strip { gap:10px; }
-        .top-bar-mid[data-compact="1"] .pb-pill { padding:0 8px; gap:5px; }
-        .top-bar-mid[data-compact="1"] .pb-pill .pn, .top-bar-mid[data-compact="1"] .pb-pill .pt { font-size:0.69rem; }
         .top-bar-mid[data-compact="1"] .pb-cd { font-size:0.64rem; padding:0 7px; }
-        .top-bar-mid[data-compact="1"] .pb-col { flex-direction:row; align-items:center; gap:5px; padding:2px 6px; }
-        .top-bar-mid[data-compact="1"] .pb-col .n { font-size:0.62rem; }
-        .top-bar-mid[data-compact="1"] .pb-col .t { font-size:0.69rem; }
-        .top-bar-mid[data-compact="1"] .pb-tbl { display:flex; gap:10px; }
-        .top-bar-mid[data-compact="1"] .pb-node { flex-direction:row; align-items:center; gap:4px; width:auto; }
-        .top-bar-mid[data-compact="1"] .pb-node b { font-size:0.62rem; }
-        .top-bar-mid[data-compact="1"] .pb-node u { font-size:0.69rem; }
-        .top-bar-mid[data-compact="1"] .pb-track { gap:10px; }
-        .top-bar-mid[data-compact="1"] .pb-track::before { display:none; }
         .top-bar-mid[data-compact="1"] .pb-box { padding:2px 10px; gap:9px; }
         .top-bar-mid[data-compact="1"] .pb-bx { font-size:0.64rem; }
         .top-bar-mid[data-compact="1"] .pb-bx b { font-size:0.68rem; }
-        .top-bar-mid[data-mode="2"][data-compact="1"] .pb-strip, .top-bar-mid[data-mode="4"][data-compact="1"] .pb-strip { display:none; }
-        .top-bar-mid[data-mode="2"][data-compact="1"] .pb-alt, .top-bar-mid[data-mode="4"][data-compact="1"] .pb-alt { display:flex; }
         @media (max-width: 1000px) { .prayer-bar { display:none; } }
         .operator-box {
             display: flex;
@@ -1022,7 +974,7 @@
         .print-header { display: none; }
         .print-signatures-footer { display: none; }
         @media print {
-            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
+            .sidebar, .top-bar, .btn, .modal-overlay, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
                 display: none !important;
             }
             body { background: #fff !important; color: #000 !important; font-size: 11pt; display: block; direction: rtl; }
@@ -1092,8 +1044,6 @@
         .icon-inline svg { display:block; }
         .nav-icon { display:inline-flex; align-items:center; justify-content:center; width:26px; height:22px; }
         .nav-icon svg { width:20px; height:20px; }
-        #theme-toggle { display:inline-flex; align-items:center; justify-content:center; }
-        #theme-toggle svg { width:18px; height:18px; }
 
         /* تبويبات الإعدادات: شريط واحد مقسّم بدل أزرار منفصلة */
         .settings-tabs {
@@ -1179,6 +1129,16 @@
         .size-item.is-cur { color:var(--primary-text); font-weight:700; }
         .size-item .size-tick { width:12px; height:12px; display:flex; align-items:center; justify-content:center; color:var(--primary); }
         .disp-save-row { display:flex; justify-content:flex-start; margin-top:14px; }
+        /* المظهر واللغة: أدوات واضحة داخل إعدادات النظام بدل أزرار البار العلوي */
+        .disp-col-appear { display:block; width:100%; margin-bottom:14px; }
+        .appear-row { display:flex; align-items:center; gap:26px; flex-wrap:wrap; }
+        .appear-field { display:flex; align-items:center; gap:10px; }
+        .appear-label { font-size:0.88rem; color:var(--text-secondary); font-weight:600; }
+        .seg { display:inline-flex; align-items:center; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+        .seg-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; background:transparent; color:var(--text-secondary); font:inherit; font-size:0.86rem; font-weight:600; padding:6px 14px; border-radius:8px; cursor:pointer; }
+        .seg-btn:hover { color:var(--text); }
+        .seg-btn.is-on { background:rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
+        .seg-btn svg { width:16px; height:16px; }
         .disp-col-head { font-weight:bold; display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.95rem; color:var(--text); }
         .disp-col-colors .palette-grid { grid-template-columns: repeat(2, 132px); gap:8px; }
         .disp-col-colors .palette-card { padding:8px; gap:6px; border-radius:10px; }
@@ -1671,12 +1631,8 @@
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
             <div class="top-bar-mid" id="top-bar-mid">
-                <div class="prayer-bar" id="prayer-bar" data-mode="5"></div>
+                <div class="prayer-bar" id="prayer-bar"></div>
                 <span class="top-greet" id="top-greet" aria-live="polite"></span>
-            </div>
-            <div class="top-bar-actions">
-                <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
-                <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
             </div>
 
         </div>
@@ -2416,7 +2372,6 @@
         var PRAYER_CITY = { name: 'القاهرة', lat: 30.0444, lng: 31.2357 };
         var PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
         var PRAYER_AR = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-        var PRAYER_MODE = 5;        // 1 = صفّان متراصان | 2 = جدول مصغّر | 3 = سطر واحد | 4 = خط اليوم | 5 = وحدة محاطة
         var PRAYER_FAKE_NOW = null; // للتجربة فقط: {y:2026,m:12,d:9,hh:13,mm:0}
 
         function dtr(d) { return d * Math.PI / 180; }
@@ -2520,47 +2475,12 @@
             return { times: today, next: next, remain: next.min - nowMin, nowMin: nowMin, hour: n.hh };
         }
         function pEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-        function prayerAltHtml(st) {
-            var T = st.times, nx = st.next.key;
-            var parts = PRAYER_KEYS.map(function (k) {
-                return '<span class="pb-t' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
-            }).join('<span class="pb-sep">·</span>');
-            return '<span class="pb-alt">' + parts + '<span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
-        }
         function prayerUnitHtml(st) {
             var T = st.times, nx = st.next.key;
-            var cd = '<span class="pb-cd">' + fmtRemain(st.remain) + '</span>';
-            if (PRAYER_MODE === 1) {
-                var items1 = PRAYER_KEYS.map(function (k) {
-                    if (k === nx) return '<span class="pb-pill"><span class="pn">' + PRAYER_AR[k] + '</span><span class="pt">' + fmtClock(T[k]) + '</span><span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
-                    return '<span class="pb-t">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
-                }).join('<span class="pb-sep">·</span>');
-                return items1;
-            }
-            if (PRAYER_MODE === 2) {
-                var cols = PRAYER_KEYS.map(function (k) {
-                    var isN = (k === nx);
-                    return '<span class="pb-col' + (isN ? ' is-next' : '') + '"><span class="n">' + PRAYER_AR[k] + '</span><span class="t">' + fmtClock(T[k]) + '</span></span>';
-                }).join('');
-                return '<span class="pb-strip"><span class="pb-tbl">' + cols + '</span>' + cd + '</span>' + prayerAltHtml(st);
-            }
-            if (PRAYER_MODE === 3) {
-                var items3 = PRAYER_KEYS.map(function (k) {
-                    return '<span class="pb-t' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
-                }).join('<span class="pb-sep">·</span>');
-                return items3 + cd;
-            }
-            if (PRAYER_MODE === 4) {
-                var nodes = PRAYER_KEYS.map(function (k) {
-                    var cls = (k === nx) ? ' is-next' : (pMinutes(T[k]) <= st.nowMin ? ' is-past' : '');
-                    return '<span class="pb-node' + cls + '"><i></i><b>' + PRAYER_AR[k] + '</b><u>' + fmtClock(T[k]) + '</u></span>';
-                }).join('');
-                return '<span class="pb-strip"><span class="pb-track">' + nodes + '</span>' + cd + '</span>' + prayerAltHtml(st);
-            }
             var bx = PRAYER_KEYS.map(function (k) {
                 return '<span class="pb-bx' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' <b>' + fmtClock(T[k]) + '</b></span>';
             }).join('');
-            return '<span class="pb-box">' + bx + cd + '</span>';
+            return '<span class="pb-box">' + bx + '<span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
         }
         function fitPrayerBar() {
             var mid = document.getElementById('top-bar-mid');
@@ -2580,10 +2500,8 @@
             if (!unit && !gEl) return '';
             var st = prayerState();
             var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
-            if (unit) { unit.setAttribute('data-mode', String(PRAYER_MODE)); unit.innerHTML = prayerUnitHtml(st); }
+            if (unit) { unit.innerHTML = prayerUnitHtml(st); }
             if (gEl) gEl.innerHTML = greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b>';
-            var mid = document.getElementById('top-bar-mid');
-            if (mid) mid.setAttribute('data-mode', String(PRAYER_MODE));
             fitPrayerBar();
             return gEl ? gEl.textContent : '';
         }
@@ -8106,6 +8024,7 @@
         function renderSettingsView() {
             const s = DB.getOne('CompanySettings') || {};
             const disp = getDisplaySettings();
+            const themeIsDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
             return `
                                 <div style="max-width: none;">
@@ -8188,6 +8107,26 @@
                     <!-- Tab 2: Display Settings (Colors, Font, Font Size) -->
                     <div id="tab-display-settings" style="display:${_currentSettingsTab==='display'?'block':'none'};">
                         <p style="color:var(--text-secondary); margin-bottom:15px; font-size:0.95rem;">تخصيص ألوان النظام والخطوط وحجم الخط حسب رغبتك.</p>
+
+                        <section class="disp-col disp-col-appear">
+                            <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>المظهر واللغة</div>
+                            <div class="appear-row">
+                                <div class="appear-field">
+                                    <span class="appear-label">المظهر</span>
+                                    <div class="seg" role="group" aria-label="المظهر">
+                                        <button type="button" class="seg-btn ${themeIsDark ? '' : 'is-on'}" data-theme-opt="light" onclick="setTheme('light')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>فاتح</button>
+                                        <button type="button" class="seg-btn ${themeIsDark ? 'is-on' : ''}" data-theme-opt="dark" onclick="setTheme('dark')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>داكن</button>
+                                    </div>
+                                </div>
+                                <div class="appear-field">
+                                    <span class="appear-label">اللغة</span>
+                                    <div class="seg" role="group" aria-label="اللغة">
+                                        <button type="button" class="seg-btn ${currentLang === 'ar' ? 'is-on' : ''}" data-lang-opt="ar" onclick="setLang('ar')">العربية</button>
+                                        <button type="button" class="seg-btn ${currentLang === 'en' ? 'is-on' : ''}" data-lang-opt="en" onclick="setLang('en')">English</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
                         <div class="disp-cols">
                             <section class="disp-col disp-col-colors">
@@ -11848,32 +11787,37 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             if (item) navigate(item.dataset.view);
         });
 
-        // أيقونات المظهر مرسومة (SVG) بدل الإيموجي، تظهر بنفس الشكل على كل جهاز
-        const THEME_ICON_MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-        const THEME_ICON_SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            const html = document.documentElement;
-            const current = html.getAttribute('data-theme');
-            const next = current === 'light' ? 'dark' : 'light';
-            html.setAttribute('data-theme', next);
-            document.getElementById('theme-toggle').innerHTML = next === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
-            localStorage.setItem('SistymDEV_theme', next);
-        });
+        // المظهر واللغة: أدوات في إعدادات النظام بدل أزرار البار العلوي (نفس المفاتيح والسلوك)
+        function syncAppearControls() {
+            const th = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            document.querySelectorAll('[data-theme-opt]').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-theme-opt') === th);
+            });
+            document.querySelectorAll('[data-lang-opt]').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-lang-opt') === currentLang);
+            });
+        }
 
-        document.getElementById('lang-toggle').addEventListener('click', () => {
-            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        function setTheme(next) {
+            const val = next === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', val);
+            try { localStorage.setItem('SistymDEV_theme', val); } catch (e) {}
+            syncAppearControls();
+        }
+
+        function setLang(lang) {
+            currentLang = lang === 'en' ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-            document.getElementById('lang-toggle').textContent = currentLang === 'ar' ? 'EN' : 'ع';
             updateSidebarLabels();
             const activeNav = document.querySelector('.nav-menu .nav-item.active');
             if (activeNav) navigate(activeNav.dataset.view);
-        });
+            syncAppearControls();
+        }
 
         // Start
         const savedTheme = localStorage.getItem('SistymDEV_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('theme-toggle').innerHTML = savedTheme === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
         updateSidebarLabels();
         renderFooterSocial();
         applySidebarState();
