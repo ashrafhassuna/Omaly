@@ -381,33 +381,34 @@
             align-items: center;
             gap: 10px;
         }
-        /* وحدة الترحيب ومواقيت الصلاة في البار العلوي */
-        .prayer-bar { display:flex; align-items:center; margin-inline-end:auto; margin-inline-start:24px; min-width:0; font-variant-numeric:tabular-nums; }
-        .pb-greet { font-size:0.8rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; line-height:1.2; }
-        .pb-greet b { color:var(--text); font-weight:700; }
+        /* وحدة المواقيت والترحيب في البار العلوي — الترحيب على الشمال جوه أدوات المستخدم */
+        @media (min-width: 769px) { .top-bar-left h1 { white-space:nowrap; } }
+        .top-bar-mid { display:flex; align-items:center; gap:16px; margin-inline-start:auto; margin-inline-end:16px; min-width:0; }
+        .top-greet { font-size:0.8rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; line-height:1.2; }
+        .top-greet b { color:var(--text); font-weight:700; }
+        .prayer-bar { display:flex; align-items:center; min-width:0; font-variant-numeric:tabular-nums; }
         .pb-sep { color:var(--border); font-size:0.7rem; padding:0 1px; }
-        .pb-div { width:1px; height:16px; background:var(--border); margin:0 14px; flex:0 0 auto; }
         .pb-t { font-size:0.76rem; color:var(--text-secondary); white-space:nowrap; }
         .pb-t.is-next { color:var(--primary-text); font-weight:700; }
         .pb-cd { font-size:0.71rem; color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); border-radius:999px; padding:1px 9px; font-weight:700; white-space:nowrap; line-height:1.35; }
-        /* 1: صفّان متراصان */
-        .prayer-bar[data-mode="1"] { flex-direction:column; align-items:flex-start; gap:1px; border-inline-start:1px solid var(--border); padding-inline-start:22px; }
-        .prayer-bar[data-mode="1"] .pb-greet { font-size:0.77rem; }
-        .prayer-bar[data-mode="1"] .pb-line { display:flex; align-items:center; gap:6px; line-height:1.2; }
-        /* 2: جدول مصغّر بأعمدة متساوية */
-        .prayer-bar[data-mode="2"] { gap:16px; border-inline-start:1px solid var(--border); padding-inline-start:22px; }
+        .pb-strip { display:flex; align-items:center; gap:14px; }
+        .pb-alt { display:none; align-items:center; gap:6px; }
+        .pb-pill { display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; background:rgba(var(--primary-rgb),0.10); border:1px solid var(--primary); }
+        .pb-pill .pn { font-size:0.74rem; color:var(--primary-text); font-weight:700; }
+        .pb-pill .pt { font-size:0.78rem; color:var(--primary-text); font-weight:700; }
+        /* 1: سطر واحد */
+        .prayer-bar[data-mode="1"] { gap:6px; }
+        /* 2: جدول مصغّر */
+        .prayer-bar[data-mode="2"] { gap:14px; }
         .pb-tbl { display:grid; grid-template-columns:repeat(5, 64px); }
         .pb-col { display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15; padding:3px 0; border:1px solid transparent; border-radius:7px; }
         .pb-col .n { font-size:0.66rem; color:var(--text-secondary); }
         .pb-col .t { font-size:0.78rem; font-weight:700; color:var(--text); }
         .pb-col.is-next { border-color:var(--primary); background:rgba(var(--primary-rgb),0.07); }
         .pb-col.is-next .n, .pb-col.is-next .t { color:var(--primary-text); }
-        /* 3: سطر واحد */
+        /* 3: سطران — الترحيب فوق والشريط تحته، الاتنين على الشمال */
+        .top-bar-mid[data-mode="3"] { flex-direction:column-reverse; align-items:flex-end; gap:2px; }
         .prayer-bar[data-mode="3"] { gap:6px; }
-        .pb-pill { display:inline-flex; align-items:center; gap:7px; padding:1px 10px; border-radius:999px; background:rgba(var(--primary-rgb),0.10); border:1px solid var(--primary); }
-        .pb-pill .pn { font-size:0.74rem; color:var(--primary-text); font-weight:700; }
-        .pb-pill .pt { font-size:0.78rem; color:var(--primary-text); font-weight:700; }
-        .pb-pill .pcd { font-size:0.69rem; color:var(--primary-text); font-weight:700; }
         /* 4: خط اليوم */
         .prayer-bar[data-mode="4"] { gap:12px; }
         .pb-track { display:flex; align-items:flex-start; position:relative; }
@@ -425,34 +426,28 @@
         .pb-bx { font-size:0.72rem; color:var(--text-secondary); white-space:nowrap; }
         .pb-bx b { font-size:0.76rem; font-weight:700; color:var(--text); }
         .pb-bx.is-next, .pb-bx.is-next b { color:var(--primary-text); font-weight:700; }
-        .pb-strip { display:flex; align-items:center; gap:16px; }
-        .pb-alt { display:none; align-items:center; gap:6px; }
-        /* نسخة مضغوطة تلقائيًا لما البار يضيق (مثل الزووم 135%): سطرين بنفس ارتفاع البار */
-        .prayer-bar[data-compact="1"] { flex-direction:column; align-items:flex-start; gap:2px; border-inline-start:0; padding-inline-start:0; }
-        .prayer-bar[data-compact="1"] .pb-div { display:none; }
-        .prayer-bar[data-compact="1"] .pb-greet { font-size:0.71rem; }
-        .prayer-bar[data-compact="1"] .pb-strip { gap:10px; }
-        .prayer-bar[data-compact="1"] .pb-t { font-size:0.68rem; }
-        .prayer-bar[data-compact="1"] .pb-col { flex-direction:row; align-items:center; gap:5px; padding:2px 6px; }
-        .prayer-bar[data-compact="1"] .pb-col .n { font-size:0.62rem; }
-        .prayer-bar[data-compact="1"] .pb-col .t { font-size:0.69rem; }
-        .prayer-bar[data-compact="1"] .pb-tbl { display:flex; gap:10px; }
-        .prayer-bar[data-compact="1"] .pb-node { flex-direction:row; align-items:center; gap:4px; width:auto; }
-        .prayer-bar[data-compact="1"] .pb-node b { font-size:0.62rem; }
-        .prayer-bar[data-compact="1"] .pb-node u { font-size:0.69rem; }
-        .prayer-bar[data-compact="1"] .pb-track { gap:10px; }
-        .prayer-bar[data-compact="1"] .pb-track::before { display:none; }
-        .prayer-bar[data-compact="1"] .pb-box { padding:2px 10px; gap:9px; }
-        .prayer-bar[data-compact="1"] .pb-bx { font-size:0.64rem; }
-        .prayer-bar[data-compact="1"] .pb-bx b { font-size:0.68rem; }
-        .prayer-bar[data-compact="1"] .pb-cd { font-size:0.64rem; padding:0 7px; }
-        .prayer-bar[data-compact="1"] .pb-pill { padding:0 8px; gap:5px; }
-        .prayer-bar[data-compact="1"] .pb-pill .pn, .prayer-bar[data-compact="1"] .pb-pill .pt { font-size:0.69rem; }
-        .prayer-bar[data-compact="1"] .pb-pill .pcd { font-size:0.62rem; }
-        .prayer-bar[data-compact="1"] .pb-inline { flex-wrap:wrap; }
-        .prayer-bar[data-mode="2"][data-compact="1"] .pb-strip, .prayer-bar[data-mode="4"][data-compact="1"] .pb-strip { display:none; }
-        .prayer-bar[data-mode="2"][data-compact="1"] .pb-alt, .prayer-bar[data-mode="4"][data-compact="1"] .pb-alt { display:flex; }
-        .pb-inline { display:flex; align-items:center; gap:6px; }
+        /* نسخة مضغوطة تلقائيًا لما البار يضيق (زووم 135% مثلًا): الترحيب فوق والمواقيت تحته */
+        .top-bar-mid[data-compact="1"] { flex-direction:column-reverse; align-items:flex-end; gap:2px; }
+        .top-bar-mid[data-compact="1"] .top-greet { font-size:0.71rem; }
+        .top-bar-mid[data-compact="1"] .pb-t { font-size:0.68rem; }
+        .top-bar-mid[data-compact="1"] .pb-strip { gap:10px; }
+        .top-bar-mid[data-compact="1"] .pb-pill { padding:0 8px; gap:5px; }
+        .top-bar-mid[data-compact="1"] .pb-pill .pn, .top-bar-mid[data-compact="1"] .pb-pill .pt { font-size:0.69rem; }
+        .top-bar-mid[data-compact="1"] .pb-cd { font-size:0.64rem; padding:0 7px; }
+        .top-bar-mid[data-compact="1"] .pb-col { flex-direction:row; align-items:center; gap:5px; padding:2px 6px; }
+        .top-bar-mid[data-compact="1"] .pb-col .n { font-size:0.62rem; }
+        .top-bar-mid[data-compact="1"] .pb-col .t { font-size:0.69rem; }
+        .top-bar-mid[data-compact="1"] .pb-tbl { display:flex; gap:10px; }
+        .top-bar-mid[data-compact="1"] .pb-node { flex-direction:row; align-items:center; gap:4px; width:auto; }
+        .top-bar-mid[data-compact="1"] .pb-node b { font-size:0.62rem; }
+        .top-bar-mid[data-compact="1"] .pb-node u { font-size:0.69rem; }
+        .top-bar-mid[data-compact="1"] .pb-track { gap:10px; }
+        .top-bar-mid[data-compact="1"] .pb-track::before { display:none; }
+        .top-bar-mid[data-compact="1"] .pb-box { padding:2px 10px; gap:9px; }
+        .top-bar-mid[data-compact="1"] .pb-bx { font-size:0.64rem; }
+        .top-bar-mid[data-compact="1"] .pb-bx b { font-size:0.68rem; }
+        .top-bar-mid[data-mode="2"][data-compact="1"] .pb-strip, .top-bar-mid[data-mode="4"][data-compact="1"] .pb-strip { display:none; }
+        .top-bar-mid[data-mode="2"][data-compact="1"] .pb-alt, .top-bar-mid[data-mode="4"][data-compact="1"] .pb-alt { display:flex; }
         @media (max-width: 1000px) { .prayer-bar { display:none; } }
         .operator-box {
             display: flex;
@@ -1675,7 +1670,10 @@
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
-            <div class="prayer-bar" id="prayer-bar" data-mode="2" aria-live="polite"></div>
+            <div class="top-bar-mid" id="top-bar-mid">
+                <div class="prayer-bar" id="prayer-bar" data-mode="5"></div>
+                <span class="top-greet" id="top-greet" aria-live="polite"></span>
+            </div>
             <div class="top-bar-actions">
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
                 <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -2529,60 +2527,65 @@
             }).join('<span class="pb-sep">·</span>');
             return '<span class="pb-alt">' + parts + '<span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
         }
-        function prayerBarHtml(st, hourOverride) {
-            var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
-            var g = '<span class="pb-greet">' + greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b></span>';
-            var cd = '<span class="pb-cd">' + fmtRemain(st.remain) + '</span>';
+        function prayerUnitHtml(st) {
             var T = st.times, nx = st.next.key;
+            var cd = '<span class="pb-cd">' + fmtRemain(st.remain) + '</span>';
             if (PRAYER_MODE === 1) {
-                var line = PRAYER_KEYS.map(function (k) {
-                    return '<span class="pb-t' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
+                var items1 = PRAYER_KEYS.map(function (k) {
+                    if (k === nx) return '<span class="pb-pill"><span class="pn">' + PRAYER_AR[k] + '</span><span class="pt">' + fmtClock(T[k]) + '</span><span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
+                    return '<span class="pb-t">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
                 }).join('<span class="pb-sep">·</span>');
-                return g + '<div class="pb-line">' + line + cd + '</div>';
+                return items1;
             }
             if (PRAYER_MODE === 2) {
                 var cols = PRAYER_KEYS.map(function (k) {
                     var isN = (k === nx);
                     return '<span class="pb-col' + (isN ? ' is-next' : '') + '"><span class="n">' + PRAYER_AR[k] + '</span><span class="t">' + fmtClock(T[k]) + '</span></span>';
                 }).join('');
-                return g + '<span class="pb-strip"><span class="pb-tbl">' + cols + '</span>' + cd + '</span>' + prayerAltHtml(st);
+                return '<span class="pb-strip"><span class="pb-tbl">' + cols + '</span>' + cd + '</span>' + prayerAltHtml(st);
             }
             if (PRAYER_MODE === 3) {
-                var items = PRAYER_KEYS.map(function (k) {
-                    if (k === nx) return '<span class="pb-pill"><span class="pn">' + PRAYER_AR[k] + '</span><span class="pt">' + fmtClock(T[k]) + '</span><span class="pcd">' + fmtRemain(st.remain) + '</span></span>';
-                    return '<span class="pb-t">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
+                var items3 = PRAYER_KEYS.map(function (k) {
+                    return '<span class="pb-t' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' ' + fmtClock(T[k]) + '</span>';
                 }).join('<span class="pb-sep">·</span>');
-                return g + '<span class="pb-div"></span><span class="pb-inline">' + items + '</span>';
+                return items3 + cd;
             }
             if (PRAYER_MODE === 4) {
                 var nodes = PRAYER_KEYS.map(function (k) {
                     var cls = (k === nx) ? ' is-next' : (pMinutes(T[k]) <= st.nowMin ? ' is-past' : '');
                     return '<span class="pb-node' + cls + '"><i></i><b>' + PRAYER_AR[k] + '</b><u>' + fmtClock(T[k]) + '</u></span>';
                 }).join('');
-                return g + '<span class="pb-div"></span><span class="pb-strip"><span class="pb-track">' + nodes + '</span>' + cd + '</span>' + prayerAltHtml(st);
+                return '<span class="pb-strip"><span class="pb-track">' + nodes + '</span>' + cd + '</span>' + prayerAltHtml(st);
             }
             var bx = PRAYER_KEYS.map(function (k) {
                 return '<span class="pb-bx' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' <b>' + fmtClock(T[k]) + '</b></span>';
             }).join('');
-            return g + '<span class="pb-box">' + bx + cd + '</span>';
+            return '<span class="pb-box">' + bx + cd + '</span>';
         }
         function fitPrayerBar() {
-            var el = document.getElementById('prayer-bar');
-            if (!el) return;
-            el.removeAttribute('data-compact');
-            var bar = el.parentNode;
-            if (!bar || !bar.clientWidth) return;
-            var t = document.querySelector('.top-bar-left'), a = document.querySelector('.top-bar-actions');
-            var used = 24 + (t ? t.offsetWidth : 0) + (a ? a.offsetWidth + 12 : 0);
-            if (el.scrollWidth > bar.clientWidth - used) el.setAttribute('data-compact', '1');
+            var mid = document.getElementById('top-bar-mid');
+            if (!mid) return;
+            mid.removeAttribute('data-compact');
+            var bar = mid.parentNode;
+            if (!bar) return;
+            var barW = bar.getBoundingClientRect().width;
+            if (!barW) return;
+            var t = document.querySelector('.top-bar-left');
+            var gap = t ? (t.getBoundingClientRect().left - mid.getBoundingClientRect().right) : 99;
+            if (mid.scrollWidth > mid.clientWidth + 1 || gap < 20) mid.setAttribute('data-compact', '1');
         }
         function updateTopGreeting(hourOverride) {
-            var el = document.getElementById('prayer-bar');
-            if (!el) return '';
-            el.setAttribute('data-mode', String(PRAYER_MODE));
-            el.innerHTML = prayerBarHtml(prayerState(), hourOverride);
+            var unit = document.getElementById('prayer-bar');
+            var gEl = document.getElementById('top-greet');
+            if (!unit && !gEl) return '';
+            var st = prayerState();
+            var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
+            if (unit) { unit.setAttribute('data-mode', String(PRAYER_MODE)); unit.innerHTML = prayerUnitHtml(st); }
+            if (gEl) gEl.innerHTML = greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b>';
+            var mid = document.getElementById('top-bar-mid');
+            if (mid) mid.setAttribute('data-mode', String(PRAYER_MODE));
             fitPrayerBar();
-            return el.textContent;
+            return gEl ? gEl.textContent : '';
         }
         window.addEventListener('resize', function () { fitPrayerBar(); });
         setInterval(function () { updateTopGreeting(); }, 30000);
