@@ -1124,6 +1124,23 @@
         .seg-btn:hover { color:var(--text); }
         .seg-btn.is-on { background:rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
         .seg-btn svg { width:16px; height:16px; }
+        .disp-dd-row { display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-top:16px; }
+        .disp-dd { display:flex; flex-direction:column; gap:6px; flex:1 1 0; min-width:190px; }
+        .disp-dd-lab { display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:600; color:var(--text-secondary); }
+        .disp-dd-sw { display:inline-block; width:26px; height:10px; border-radius:999px; border:1px solid var(--border); }
+        .disp-dd select { width:100%; height:40px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:0.92rem; font-weight:600; cursor:pointer; outline:none; }
+        .disp-dd select:focus { border-color:var(--primary); }
+        /* تبويب تصدير البيانات: كارت واحد بنفس لغة الصفحة وقائمة الشيتات */
+        .exp-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; }
+        .exp-item { display:flex; flex-direction:column; gap:3px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+        .exp-item b { font-size:0.9rem; font-weight:700; color:var(--text); }
+        .exp-item span { font-size:0.84rem; font-weight:500; line-height:1.65; color:var(--text-secondary); }
+        .exp-item-wide { grid-column:1 / -1; }
+        @media (max-width: 900px) { .exp-grid { grid-template-columns:1fr; } .exp-item-wide { grid-column:auto; } }
+        @media (max-width: 900px) {
+            .disp-dd-row { flex-direction:column; align-items:stretch; }
+            .disp-dd { max-width:none; }
+        }
         /* صفحة حسابي والأمان: كروت هادية، شبكة عمودين، ولون مميز لزرار واحد بس */
         .acc-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; margin-bottom:14px; }
         .acc-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.98rem; color:var(--text); margin-bottom:14px; }
@@ -7868,35 +7885,21 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="disp-dd-row">
+                                <label class="disp-dd" for="disp-pal-select">
+                                    <span class="disp-dd-lab">${t('display_colors')}<i class="disp-dd-sw" id="disp-pal-sw" style="background:linear-gradient(90deg,${(DISP_PALETTES[disp.palette]||DISP_PALETTES[DISP_DEFAULT_PALETTE]).p},${(DISP_PALETTES[disp.palette]||DISP_PALETTES[DISP_DEFAULT_PALETTE]).s});"></i></span>
+                                    <select id="disp-pal-select" onchange="dispPickPalette(this.value)">${dispPaletteOptions(disp.palette)}</select>
+                                </label>
+                                <label class="disp-dd" for="disp-font-select">
+                                    <span class="disp-dd-lab">${t('display_font')}</span>
+                                    <select id="disp-font-select" onchange="dispPickFont(this.value)" style="font-family:${dispFontStack(disp.font)};">${dispFontOptions(disp.font)}</select>
+                                </label>
+                                <label class="disp-dd" for="disp-size-select">
+                                    <span class="disp-dd-lab">${t('display_font_size')}</span>
+                                    <select id="disp-size-select" onchange="dispPickSize(this.value)">${dispSizeOptions(disp.fontSize)}</select>
+                                </label>
+                            </div>
                         </section>
-
-                        <div class="disp-cols">
-                            <section class="disp-col disp-col-colors">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.68-.75 1.68-1.68 0-.44-.17-.84-.44-1.14-.27-.3-.43-.69-.43-1.13a1.68 1.68 0 0 1 1.68-1.68h1.99A5.52 5.52 0 0 0 22 10.9C22 6.02 17.5 2 12 2Z"/><circle cx="7.6" cy="10.6" r=".7" fill="currentColor"/><circle cx="10" cy="6.9" r=".7" fill="currentColor"/><circle cx="15" cy="7.1" r=".7" fill="currentColor"/></svg></span>${t('display_colors')}</div>
-                                <div class="palette-grid">${dispPaletteCards(disp.palette)}</div>
-                            </section>
-
-                            <section class="disp-col disp-col-type">
-                                <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></span>${t('display_font_block')}</div>
-                                <div class="disp-toolbar">
-                                    <span class="disp-field disp-field-font">
-                                        <button type="button" class="disp-box disp-box-font" id="disp-font-box" style="font-family:${dispFontStack(disp.font)};" onclick="dispToggleFontList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font')}">
-                                            <span id="disp-font-val">${dispFontLabel(disp.font)}</span>
-                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                        </button>
-                                        <div class="disp-list disp-font-list" id="disp-font-list" role="listbox" aria-label="${t('display_font')}" hidden>${dispFontList(disp.font)}</div>
-                                    </span>
-                                    <span class="disp-field disp-field-size">
-                                        <button type="button" class="disp-box disp-box-size" id="disp-size-box" onclick="dispToggleSizeList(event)" aria-haspopup="listbox" aria-expanded="false" title="${t('display_font_size')}">
-                                            <span id="disp-font-size-val">${disp.fontSize || 100}%</span>
-                                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                        </button>
-                                        <div class="disp-list disp-size-list" id="disp-size-list" role="listbox" aria-label="${t('display_font_size')}" hidden>${dispSizeList(disp.fontSize)}</div>
-                                    </span>
-                                </div>
-                            </section>
-
-                        </div>
 
                         <div class="disp-save-row">
                             <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveDisplaySettings()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>${t('save_display')}</button>
@@ -7915,32 +7918,27 @@
 
                     <!-- Tab 4: Excel & Master Data Export -->
                     <div id="tab-export-settings" style="display:${_currentSettingsTab==='export'?'block':'none'};">
-                        <div class="card" style="padding:22px; border:1px solid var(--border); background:var(--bg); border-radius:12px; margin-bottom:18px;">
-                            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                                <div style="color:var(--success); display:flex;"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg></div>
-                                <div>
-                                    <h4 style="color:var(--primary-text); margin:0; font-size:1.15rem;">تصدير تقرير الإكسيل الشامل للنظام (Master Excel Workbook)</h4>
-                                    <div style="font-size:0.85rem; color:var(--text-secondary);">استخراج كافة بيانات النظام مجمعة ومبوبة في شيتات متعددة</div>
-                                </div>
+                        <section class="acc-card">
+                            <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>تصدير تقرير الإكسيل الشامل للنظام</div>
+                            <div class="acc-row-s" style="margin-bottom:14px;">استخراج كافة بيانات النظام مجمعة ومبوبة في شيتات متعددة.</div>
+                            <div class="exp-grid">
+                                <div class="exp-item"><b>شيت العمال</b><span>بيانات العمال وأرقام هاتفهم وسكنهم وموقف العهد.</span></div>
+                                <div class="exp-item"><b>شيت الإداريين</b><span>كافة بيانات المشرفين ومصانعهم.</span></div>
+                                <div class="exp-item"><b>شيت السكن والشقق</b><span>عمارات السكن والشقق والعمال المسكنين وعهد كل شقة.</span></div>
+                                <div class="exp-item"><b>شيت المخازن</b><span>أرصدة المخازن المتاحة والتوالف والمفقودات لكل صنف.</span></div>
+                                <div class="exp-item exp-item-wide"><b>شيت حركات العهد</b><span>السجل التاريخي الكامل لعمليات التوريد والصرف والإعدام والرد.</span></div>
                             </div>
-                            <p style="color:var(--text); font-size:0.92rem; line-height:1.7; margin-bottom:18px; background:var(--surface); padding:12px; border-radius:8px; border:1px solid var(--border);">
-                                يولد هذا الخيار <strong>ملف إكسيل واحد كامل ومُنظم (.xlsx)</strong> يضم 5 تبويبات (Sheets) رئيسية منفصلة:<br>
-                                • <strong>شيت العمال:</strong> يضم بيانات العمال وأرقام هاتفهم وسكنهم وموقف العهد.<br>
-                                • <strong>شيت الإداريين:</strong> يضم كافة بيانات المشرفين ومصانعهم.<br>
-                                • <strong>شيت السكن والشقق:</strong> يضم عمارات السكن والشقق والعمال المسكنين وعهد كل شقة.<br>
-                                • <strong>شيت المخازن:</strong> يضم أرصده المخازن المتاحة والتوالف والمفقودات لكل صنف.<br>
-                                • <strong>شيت حركات العهد:</strong> السجل التاريخي الكامل لعمليات التوريد والصرف والإعدام والرد.
-                            </p>
-                            <button class="btn btn-success" style="padding:12px 24px; font-weight:bold; font-size:1.05rem; width:100%; justify-content:center; gap:8px;" onclick="exportMasterComprehensiveExcel()">
-                                <span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span> تصدير وتحميل ملف الإكسيل الشامل للمحتوى بالكامل
-                            </button>
-                        </div>
+                            <div class="acc-foot">
+                                <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="exportMasterComprehensiveExcel()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>تصدير وتحميل ملف الإكسل الشامل</button>
+                            </div>
+                        </section>
                     </div>
 
                 </div>
             `;
         }
 
+        // سجل التعديلات داخل البرنامج: أي تعديل يتنشر لازم يتسجل هنا كمان، مش في CHANGES.md بس
         const APP_CHANGES = [
             { n: 1, date: '6 ديسمبر', title: 'ألوان وخطوط وأيقونات جديدة وإصلاحات المراجعة', details: 'ألوان جديدة، مجموعة خطوط عربية، أيقونات مرسومة، وحزمة إصلاحات خرجت من المراجعة.' },
             { n: 2, date: '6 ديسمبر', title: 'حماية اسم الشركة والشعار من الضياع', details: 'اسم الشركة والشعار يبقيان بعد المزامنة حتى لو كانت نسخة السحابة فارغة أو وصلت متأخرة، وأربع أيقونات تواصل في أسفل القائمة.' },
@@ -7952,10 +7950,25 @@
             { n: 9, date: '7 ديسمبر', title: 'جدول العمال المختصر وسجل العامل الكامل', details: 'جدول العمال في شاشة العمال وفي صفحة المصنع فيه الاسم والمسمى الوظيفي والمصنع والحالة وزر «عرض» فقط. «عرض» يفتح سجل العامل كاملاً في شاشة واحدة قابلة للتعديل مباشرة: البيانات الأساسية والسكن والعهد والملاحظات، والعهد يُضاف ويُعدَّل ويُحذف من داخل الشاشة نفسها بدون أي نوافذ منفصلة. زر «حفظ التعديلات» يظهر فقط عند وجود تغيير، والخروج بتعديلات غير محفوظة يسأل قبل التجاهل. تقرير الطباعة يفضل بالبيانات الكاملة.' },
             { n: 10, date: '7 ديسمبر', title: 'عناوين أقسام سجل العامل بشريط ملوّن', details: 'كل عنوان قسم في سجل العامل (البيانات الأساسية، السكن، العهد، الملاحظات والمستندات) بقى في شريط بلون خفيف من نفس ألوان البرنامج، عشان يبان بسرعة إن قسم جديد بدأ.' },
             { n: 11, date: '7 ديسمبر', title: 'قسم العهد في سجل العامل للعرض فقط', details: 'قسم العهد بقى للعرض فقط: بيّن كل صنف مع العامل وكام قطعة، وكام اتسلّم وكام لسه عليه، وحالة كل صنف (تم التسليم أو عهدة معلقة)، وإجماليات القسم. الصرف والرد بيتسجلوا من شاشة العهد زي ما هما.' },
-            { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' }
+            { n: 8, date: '7 ديسمبر', title: 'شاشة الدخول والتسجيل الجديدة وتأكيد البريد', details: 'الدخول بالبريد وكلمة المرور فقط. التسجيل: الاسم والبريد وكلمة المرور، ثم رابط تأكيد على البريد ولا يفتح البرنامج قبل التأكيد. الحسابات القديمة تدخل كالمعتاد مع شريط «بريدك غير مؤكد» وخيار تغيير البريد. حُذف رقم الموبايل من التسجيل، وأُضيف هذا القسم.' },
+            { n: 12, date: '7 ديسمبر', title: 'عمود «المرتجع» في قسم العهد', details: 'تسمية العمود بقت «المرتجع» بدل «المسلَّم»، وكلمة الوحدة اتشالت من خانة الصنف.' },
+            { n: 13, date: '7 ديسمبر', title: 'شاشة إضافة عامل كاملة', details: 'إضافة العامل بقت شاشة كاملة بأقسام، وكود العامل بيتولد تلقائي ومقفول ومش بيتكتب ولا بيتعدل ولا بيتكرر، وبيفضل مع العامل بعد الاستقالة.' },
+            { n: 14, date: '7 ديسمبر', title: 'مسار إنهاء خدمة العامل', details: 'رد العهدة الأول، ثم ملخص وجدول للعهد، وبيانات الخروج (نوع وتاريخ وسبب) بدون تسوية مالية، وشريط خروج في السجل والمخالصة.' },
+            { n: 15, date: '7 ديسمبر', title: 'نافذة رد العهدة', details: 'الاتجاه بيجي من المدخل من غير اختيار، والمخزن في نفس بار الجهة، وكروت الأصناف بقت أصغر.' },
+            { n: 16, date: '7 ديسمبر', title: 'شاشة العمال: بحث وفلاتر وأدوات', details: 'البحث بقى أول الصف، و«الفترة» بدل تاريخين، و«إضافة عامل جديد» على يمين صف الفلاتر، وقائمة ⋮ ملوّنة في آخر الصف فيها التصدير والاستيراد والقالب والطباعة، وعنواني «قائمة العمال» و«تصفية وبحث» والعدّاد اتشالوا.' },
+            { n: 17, date: '7 ديسمبر', title: 'جدول العمال أهدى', details: 'الشريط الأحمر اتشال من صفوف المستقيل اللي عليهم عهدة، ولون مرور الماوس بقى رمادي محايد، وألوان الحالة زي ما هي.' },
+            { n: 18, date: '7 ديسمبر', title: 'تالف/مفقود منفصل عن المرتجع', details: 'عمود «تالف/مفقود» بقى منفصل عن المرتجع في سجل العامل وسطر الإجماليات، والحركة الملغية بتتخصم من المصروف بدل ما تتحسب تالف، وجدول أرقام في مخالصة الطباعة.' },
+            { n: 19, date: '7 ديسمبر', title: 'زر «إنهاء خدمة» أهدى', details: 'بقى إطار أحمر في آخر السجل بدل الزر الأحمر المليان فوق، وبيبقى مليان جوه خطوة التأكيد بس.' },
+            { n: 20, date: '7 ديسمبر', title: 'كارت سجل العامل وأوامر السجل', details: 'فترات المصانع وفترات الخروج مع سطر ملخص ومدة حية، وأوامر السجل (إنهاء خدمة / إعادة تعيين / إضافة فترة سابقة) في قائمة النقاط الثلاث بهيدر السجل، والملاحظات بقت سطر واحد تحت.' },
+            { n: 21, date: '7 ديسمبر', title: 'اسم التطبيق Omaly', details: 'الاسم بخط Inter 800 في عنوان التبويب والقائمة الجانبية وبطاقة الدخول، وأيقونة تبويب وخط مصغّر مستضاف في الريبو، وأيقونات التطبيق للجوال.' },
+            { n: 22, date: '7 ديسمبر', title: 'إعدادات شاشة زي إكسل', details: '١٢ لون، وصندوق اسم الخط بقايمة ٢٨ خط كل واحد بشكله، وصندوق المقاس من ٧٠ لـ٢٠٠٪ بخطوات ظاهرة، ومقاس الشاشة بقى بيكبّر الواجهة كلها.' },
+            { n: 23, date: '9 ديسمبر', title: 'الترحيب ومواقيت الصلاة في الشريط', details: 'الترحيب أقصى شمال الشريط العلوي ومواقيت الصلاة الخمس في صندوق واحد جنبه مع الصلاة الجاية والوقت الباقي، واسم الصفحة على اليمين، وزرار المظهر واللغة اتنقلوا لتبويب إعدادات الشاشة في إعدادات النظام.' },
+            { n: 24, date: '9 ديسمبر', title: 'اللغة بتتحفظ بعد تحديث الصفحة', details: 'اللغة بقت بتتحفظ في مفتاح جديد لوحدها، والافتراضي عربي، ومفيش أي إعداد محفوظ تاني اتأثر.' },
+            { n: 25, date: '9 ديسمبر', title: 'صفحة «حسابي والأمان» بشكل جديد', details: 'كروت هادية، والاسم والبريد في صف واحد، واسم المستخدم والموبايل اتشالوا من الكارت، والحفظ بقى يحدّث اسم الحساب فيظهر بعد التحديث وفي الترحيب وسجل التدقيق، والترحيب بقى عربي مع العربي.' },
+            { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
         ];
         function renderUpdatesTabHtml() {
-            const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).slice(0, 10).map(c => `
+            const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
                 <div style="border-bottom:1px solid var(--border);">
                     <button type="button" class="update-row" onclick="toggleUpdateDetails(${c.n})" style="width:100%; text-align:right; background:transparent; border:none; padding:12px 4px; font-family:inherit; font-size:0.97rem; color:var(--text-primary, inherit); cursor:pointer;">
                         <strong style="color:var(--primary-text);">تعديل ${c.n}</strong> — ${c.title} — ${c.date}
@@ -11149,17 +11162,21 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         });
         const DISP_SIZE_STEPS = [70, 80, 90, 100, 110, 120, 135, 150, 175, 200];
 
-        // كروت الألوان والخطوط والمقاسات (تتولد من نفس البيانات المحفوظة)
-        function dispPaletteCards(selected) {
+        // قوائم منسدلة للألوان والخط والمقاس: الاختيار بيحصل بالضغط على العنصر، مفيش معاينة بالمرور
+        function dispPaletteOptions(selected) {
             return Object.keys(DISP_PALETTES).map(function (k) {
-                var p = DISP_PALETTES[k];
-                return '<label class="palette-card" style="--c1l:' + p.ptl + ';--c1d:' + p.ptd + ';--c2l:' + p.stl + ';--c2d:' + p.std + ';"'
-                    + ' onmouseenter="dispPreviewPalette(\'' + k + '\')" onmouseleave="dispRestore()" onclick="dispPickPalette(\'' + k + '\')">'
-                    + '<input type="radio" name="disp-palette" value="' + k + '"' + (selected === k ? ' checked' : '') + '>'
-                    + '<span class="palette-swatch"><i style="flex:2 1 0;"></i><i></i><i style="background:rgba(' + p.pr + ',0.22);"></i></span>'
-                    + '<span class="palette-name"><span>' + t('pal_' + k) + '</span><span class="palette-check">'
-                    + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
-                    + '</span></span></label>';
+                return '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + t('pal_' + k) + '</option>';
+            }).join('');
+        }
+        function dispFontOptions(selected) {
+            return DISP_FONT_ORDER.map(function (k) {
+                return '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + dispFontLabel(k) + '</option>';
+            }).join('');
+        }
+        function dispSizeOptions(current) {
+            var cur = Number(current) || 100;
+            return DISP_SIZE_STEPS.map(function (v) {
+                return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + v + '%</option>';
             }).join('');
         }
         function dispFontLabel(k) {
@@ -11181,65 +11198,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             link.href = 'https://fonts.googleapis.com/css2?family=' + fresh.join('&family=') + '&display=swap';
             document.head.appendChild(link);
         }
-        function dispFontList(current) {
-            var tick = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-            return DISP_FONT_ORDER.map(function (k) {
-                var on = (k === current);
-                return '<button type="button" class="font-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-font="' + k + '"'
-                    + ' style="font-family:' + dispFontStack(k) + ';"'
-                    + ' onmouseenter="dispPreviewFont(\'' + k + '\')" onmouseleave="dispRestore()" onclick="dispPickFont(\'' + k + '\')">'
-                    + '<span>' + dispFontLabel(k) + '</span><span class="font-tick">' + (on ? tick : '') + '</span></button>';
-            }).join('');
-        }
-        function dispToggleFontList(e) {
-            if (e) e.stopPropagation();
-            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
-            if (!list || !box) return;
-            if (list.hasAttribute('hidden')) {
-                dispCloseSizeList();
-                dispEnsureFonts(DISP_FONT_ORDER);
-                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
-            } else {
-                dispCloseFontList();
-            }
-        }
-        function dispCloseFontList() {
-            var list = document.getElementById('disp-font-list'), box = document.getElementById('disp-font-box');
-            if (list) list.setAttribute('hidden', '');
-            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
-        }
-        function dispSizeList(current) {
-            var cur = Number(current) || 100;
-            var tick = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-            return DISP_SIZE_STEPS.map(function (v) {
-                var on = (v === cur);
-                return '<button type="button" class="size-item' + (on ? ' is-cur' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-size="' + v + '"'
-                    + ' onmouseenter="dispPreviewSize(' + v + ')" onmouseleave="dispRestore()" onclick="dispPickSize(' + v + ')">'
-                    + '<span>' + v + '%</span><span class="size-tick">' + (on ? tick : '') + '</span></button>';
-            }).join('');
-        }
-        function dispToggleSizeList(e) {
-            if (e) e.stopPropagation();
-            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
-            if (!list || !box) return;
-            if (list.hasAttribute('hidden')) {
-                list.removeAttribute('hidden'); box.classList.add('is-open'); box.setAttribute('aria-expanded', 'true');
-            } else {
-                dispCloseSizeList();
-            }
-        }
-        function dispCloseSizeList() {
-            var list = document.getElementById('disp-size-list'), box = document.getElementById('disp-size-box');
-            if (list) list.setAttribute('hidden', '');
-            if (box) { box.classList.remove('is-open'); box.setAttribute('aria-expanded', 'false'); }
-        }
-        document.addEventListener('click', function (e) {
-            var sb = document.getElementById('disp-size-box'), sl = document.getElementById('disp-size-list');
-            if (sb && sl && !sb.contains(e.target) && !sl.contains(e.target)) dispCloseSizeList();
-            var fb = document.getElementById('disp-font-box'), fl = document.getElementById('disp-font-list');
-            if (fb && fl && !fb.contains(e.target) && !fl.contains(e.target)) dispCloseFontList();
-        });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dispCloseSizeList(); dispCloseFontList(); } });
         function dispFontStack(key) { return DISP_FONT_STACKS[key] || DISP_FONT_STACKS.plex; }
         function dispPreviewPx(pct) { return Math.round(16 * (Number(pct) || 100) / 100); }
         function updateDispPreview() { dispSyncPreviewBox(); }
@@ -11318,35 +11276,23 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             var val = document.getElementById('disp-font-size-val');
             if (val) val.textContent = (Number(e.fontSize) || 100) + '%';
         }
-        function dispPreviewPalette(k) { var e = dispEffective(); e.palette = k; dispApply(e); dispSyncPreviewBox(e); }
-        function dispPreviewFont(k) { dispEnsureFonts([k]); var e = dispEffective(); e.font = k; dispApply(e); dispSyncPreviewBox(e); }
-        function dispPreviewSize(v) { var e = dispEffective(); e.fontSize = v; dispApply(e); dispSyncPreviewBox(e); }
         function dispRestore() { dispApply(dispEffective()); dispSyncPreviewBox(); }
         function dispPickPalette(k) {
             dispPending = dispPending || {}; dispPending.palette = k;
-            var r = document.querySelector('input[name="disp-palette"][value="' + k + '"]');
-            if (r) r.checked = true;
+            var sw = document.getElementById('disp-pal-sw');
+            var pal = DISP_PALETTES[k];
+            if (sw && pal) sw.style.background = 'linear-gradient(90deg,' + pal.p + ',' + pal.s + ')';
             dispRestore();
         }
         function dispPickFont(k) {
             dispPending = dispPending || {}; dispPending.font = k;
             dispEnsureFonts([k]);
-            var val = document.getElementById('disp-font-val');
-            if (val) val.textContent = dispFontLabel(k);
-            var box = document.getElementById('disp-font-box');
-            if (box) box.style.fontFamily = dispFontStack(k);
-            var list = document.getElementById('disp-font-list');
-            if (list) list.innerHTML = dispFontList(k);
-            dispCloseFontList();
+            var sel = document.getElementById('disp-font-select');
+            if (sel) sel.style.fontFamily = dispFontStack(k);
             dispRestore();
         }
         function dispPickSize(v) {
             dispPending = dispPending || {}; dispPending.fontSize = Number(v);
-            var val = document.getElementById('disp-font-size-val');
-            if (val) val.textContent = Number(v) + '%';
-            var list = document.getElementById('disp-size-list');
-            if (list) list.innerHTML = dispSizeList(v);
-            dispCloseSizeList();
             dispRestore();
         }
 
