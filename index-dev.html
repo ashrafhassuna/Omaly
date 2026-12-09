@@ -6333,7 +6333,7 @@
                         <input type="text" id="assign-worker-search" placeholder="🔍 ابحث باسم العامل، الكود، الوظيفة، أو رقم الهاتف..." oninput="filterHousingAssignWorkerOptions()" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:0.95rem;">
                     </div>
                     <select id="assign-worker-id" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:1rem;">
-                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}">${w.code} - ${w.name} ${w.buildingId ? '(مسكن حالياً)' : '(بدون سكن)'}</option>`).join('')}
+                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code||''}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}">${w.code ? w.code + ' - ' : ''}${w.name} ${w.buildingId ? '(مسكن حالياً)' : '(بدون سكن)'}</option>`).join('')}
                     </select>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
@@ -8373,7 +8373,7 @@
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
             { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
             { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
-            ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن.' }
+            ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن. وقوايم العمال في شاشات الصرف ما بقتش تكتب «undefined» لو العامل أو المشرف من غير كود، بتكتب الاسم بس.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -10297,7 +10297,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         <input type="text" id="m-iss-worker-search" placeholder="🔍 ابحث باسم العامل، الكود، الوظيفة، أو رقم الهاتف..." oninput="filterIssueWorkerOptions()" style="background:var(--surface);">
                     </div>
                     <select id="m-iss-worker">
-                        ${activeWorkers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}" ${preTargetId&&Number(preTargetId)===Number(w.id)?'selected':''}>${w.code} - ${w.name} ${w.jobTitle?`(${w.jobTitle})`:''}</option>`).join('')}
+                        ${activeWorkers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code||''}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}" ${preTargetId&&Number(preTargetId)===Number(w.id)?'selected':''}>${w.code ? w.code + ' - ' : ''}${w.name} ${w.jobTitle?`(${w.jobTitle})`:''}</option>`).join('')}
                     </select>
                 </div>
 
@@ -10305,7 +10305,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div id="iss-container-supervisor" class="form-group" style="${preTargetType==='SUPERVISOR'?'':'display:none;'}">
                     <label style="font-weight:bold;">الإداري المستلم للعهدة الإدارية *</label>
                     <select id="m-iss-supervisor">
-                        ${activeSupervisors.map(s => `<option value="${s.id}" ${preTargetId&&Number(preTargetId)===Number(s.id)?'selected':''}>${s.code} - ${s.name} (${s.mobile})</option>`).join('')}
+                        ${activeSupervisors.map(s => `<option value="${s.id}" ${preTargetId&&Number(preTargetId)===Number(s.id)?'selected':''}>${s.code ? s.code + ' - ' : ''}${s.name}${s.mobile ? ' (' + s.mobile + ')' : ''}</option>`).join('')}
                     </select>
                 </div>
 
