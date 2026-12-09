@@ -1139,6 +1139,32 @@
         .seg-btn:hover { color:var(--text); }
         .seg-btn.is-on { background:rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
         .seg-btn svg { width:16px; height:16px; }
+        /* صفحة حسابي والأمان: كروت هادية، شبكة عمودين، ولون مميز لزرار واحد بس */
+        .acc-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; margin-bottom:14px; }
+        .acc-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.98rem; color:var(--text); margin-bottom:14px; }
+        .acc-head svg { width:18px; height:18px; color:var(--text-secondary); }
+        .acc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
+        .acc-field label { display:block; font-size:0.82rem; color:var(--text-secondary); font-weight:600; margin-bottom:5px; }
+        .acc-field input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:0.95rem; outline:none; transition:border-color 0.2s; }
+        .acc-field input:focus { border-color:var(--primary); }
+        .acc-field input[readonly] { opacity:0.75; cursor:not-allowed; }
+        .acc-email { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .acc-email input { flex:1 1 190px; min-width:0; }
+        .acc-badge { font-size:0.76rem; font-weight:700; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+        .acc-badge.is-warn { color:var(--warning); background:rgba(245,158,11,0.14); }
+        .acc-badge.is-ok { color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); }
+        .acc-foot { display:flex; justify-content:flex-start; margin-top:16px; }
+        .acc-row { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+        .acc-row-t { font-weight:600; font-size:0.92rem; color:var(--text); }
+        .acc-row-s { font-size:0.84rem; color:var(--text-secondary); margin-top:2px; }
+        .acc-sync { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; padding:2px; font-size:0.86rem; color:var(--text-secondary); }
+        .acc-sync b { color:var(--text); font-weight:600; font-size:0.9rem; }
+        .acc-link { border:0; background:transparent; padding:0; font:inherit; font-size:0.86rem; font-weight:700; color:var(--primary-text); cursor:pointer; text-decoration:underline; }
+        .acc-link:hover { opacity:0.75; }
+        @media (max-width: 900px) {
+            .acc-grid { grid-template-columns:1fr; }
+            .acc-row { flex-wrap:wrap; }
+        }
         .disp-col-head { font-weight:bold; display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.95rem; color:var(--text); }
         .disp-col-colors .palette-grid { grid-template-columns: repeat(2, 132px); gap:8px; }
         .disp-col-colors .palette-card { padding:8px; gap:6px; border-radius:10px; }
@@ -8237,48 +8263,52 @@
 
             return `
                 <div id="account-alert-msg"></div>
-                <!-- بيانات الحساب -->
-                <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
-                    <h4 style="color:var(--primary-text); margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> بيانات حسابي</h4>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>اسم المستخدم</label>
-                            <input type="text" id="acc-username" value="${username}" readonly style="opacity:0.7; cursor:not-allowed;">
-                        </div>
-                        <div class="form-group">
-                            <label>البريد الإلكتروني</label>
-                            <input type="email" id="acc-email" value="${email}" readonly style="opacity:0.7; cursor:not-allowed;">
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>الاسم الكامل *</label>
+
+                <section class="acc-card">
+                    <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>بياناتي</div>
+                    <div class="acc-grid">
+                        <div class="acc-field">
+                            <label for="acc-fullname">الاسم الكامل</label>
                             <input type="text" id="acc-fullname" value="${fullName}" placeholder="الاسم الكامل">
                         </div>
-                        <div class="form-group">
-                            <label>رقم الموبايل</label>
+                        <div class="acc-field">
+                            <label for="acc-username">اسم المستخدم</label>
+                            <input type="text" id="acc-username" value="${username}" readonly>
+                        </div>
+                        <div class="acc-field">
+                            <label for="acc-mobile">رقم الموبايل</label>
                             <input type="tel" id="acc-mobile" value="${mobile}" placeholder="01xxxxxxxxx">
                         </div>
+                        <div class="acc-field">
+                            <label for="acc-email">البريد الإلكتروني</label>
+                            <div class="acc-email">
+                                <input type="email" id="acc-email" value="${email}" readonly>
+                                ${fbUser ? (fbUser.emailVerified
+                                    ? `<span class="acc-badge is-ok">مؤكد</span><button type="button" class="acc-link" onclick="openChangeEmailModal()">تغيير البريد</button>`
+                                    : `<span class="acc-badge is-warn">غير مؤكد</span><button type="button" class="btn btn-sm" onclick="bannerSendVerification()">تأكيد البريد</button>`) : ''}
+                            </div>
+                        </div>
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:14px; font-size:0.92rem; color:var(--text-secondary);">
-                        <span>${fbUser ? (fbUser.emailVerified ? 'البريد مؤكد' : 'بريدك غير مؤكد — أكّده أو غيّره') : ''}</span>
-                        <button type="button" class="btn btn-sm" onclick="openChangeEmailModal()">تغيير البريد</button>
+                    <div class="acc-foot">
+                        <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveUserProfile()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>حفظ بياناتي</button>
                     </div>
-                    <button class="btn btn-success" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="saveUserProfile()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> حفظ بيانات الحساب</button>
-                </div>
+                </section>
 
-                <!-- تغيير كلمة المرور -->
-                <div style="background:var(--bg); border:2px solid var(--primary); border-radius:var(--radius); padding:18px; margin-bottom:18px;">
-                    <h4 style="color:var(--primary-text); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</h4>
-                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">وإذا نسيت كلمة المرور، استخدم رابط «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك الإلكتروني المسجل.</p>
-                    <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px; margin-bottom:12px;" onclick="openChangePasswordModal()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg></span> تغيير كلمة المرور</button>
-                </div>
+                <section class="acc-card">
+                    <div class="acc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>الأمان</div>
+                    <div class="acc-row">
+                        <div>
+                            <div class="acc-row-t">كلمة المرور</div>
+                            <div class="acc-row-s">لو نسيتها، استخدم «نسيت كلمة المرور؟» في شاشة الدخول لإرسال رابط إعادة التعيين إلى بريدك.</div>
+                        </div>
+                        <button class="btn btn-sm" onclick="openChangePasswordModal()">تغيير</button>
+                    </div>
+                </section>
 
-                <!-- رفع المزامنة إلى السحابة (انتقل من الشريط الأعلى) -->
-                <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:18px;">
-                    <h4 style="color:var(--primary-text); margin-bottom:6px; display:flex; align-items:center; gap:8px;"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.5A3.75 3.75 0 0 0 6.5 19z"/></svg></span> رفع المزامنة</h4>
-                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">يرفع ويؤكد كل البيانات المسجلة من هذا الجهاز إلى السحابة والموبايل.</p>
-                    <button class="btn btn-primary" style="padding:10px 22px; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="resyncLocalToFirebase()"><span class="icon-inline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.5A3.75 3.75 0 0 0 6.5 19z"/></svg></span> رفع المزامنة</button>
+                <div class="acc-sync">
+                    <b>المزامنة</b>
+                    <span>ترفع وتؤكد كل البيانات المسجلة من هذا الجهاز إلى السحابة.</span>
+                    <button type="button" class="acc-link" onclick="resyncLocalToFirebase()">رفع المزامنة</button>
                 </div>`;
         }
 
