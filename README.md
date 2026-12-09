@@ -5,7 +5,7 @@
 
 ## 🌐 رابط البرنامج المباشر:
 
-### [(https://ashrafhassuna.github.io/Staff-and-Warehouse-Management/)
+### [(https://ashrafhassuna.github.io/Omaly/)
 
 ---
 
@@ -24,4 +24,4 @@
 ## 🔧 التقنيات المستخدمة:
 - HTML5 / CSS3 / JavaScript
 - Google Firebase (Auth + Realtime Database)
-- Hosted on Netlify (Auto-deploy from GitHub)
+- Hosted on GitHub Pages (Auto-deploy from GitHub)
