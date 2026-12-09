@@ -381,6 +381,10 @@
             align-items: center;
             gap: 10px;
         }
+        /* ترحيب المستخدم في البار العلوي */
+        .top-greet { font-size:0.82rem; color:var(--text-secondary); white-space:nowrap; font-weight:500; }
+        .top-greet .tg-name { color:var(--text); font-weight:700; }
+        @media (max-width: 560px) { .top-greet { display:none; } }
         .operator-box {
             display: flex;
             align-items: center;
@@ -1603,6 +1607,7 @@
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
             <div class="top-bar-actions">
+                <span class="top-greet" id="top-greet" aria-live="polite"></span>
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
                 <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
             </div>
@@ -2316,6 +2321,43 @@
             });
         }
 
+        // ترحيب البار العلوي: اسم المستخدم الحالي + وقت القاهرة
+        function greetName() {
+            var raw = ((document.getElementById('current-user-display') || {}).textContent || '').trim();
+            if (!raw) { try { raw = String(DB.getCurrentUsername() || ''); } catch (e) { raw = ''; } }
+            if (raw.indexOf('@') > -1) raw = raw.split('@')[0];
+            raw = raw.replace(/[._-]+/g, ' ').trim();
+            if (/^[A-Za-z]/.test(raw)) raw = raw.replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+            return raw || 'User';
+        }
+        function greetingForHour(h) {
+            if (h >= 5 && h < 12) return 'Good morning';
+            if (h >= 12 && h < 17) return 'Good afternoon';
+            if (h >= 17 && h < 22) return 'Good evening';
+            return 'Good night';
+        }
+        function cairoHourNow() {
+            try {
+                var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                for (var i = 0; i < parts.length; i++) if (parts[i].type === 'hour') return Number(parts[i].value) % 24;
+            } catch (e) {}
+            return new Date().getHours();
+        }
+        function updateTopGreeting(hourOverride) {
+            var el = document.getElementById('top-greet');
+            if (!el) return '';
+            var h = (typeof hourOverride === 'number') ? hourOverride : cairoHourNow();
+            var txt = greetingForHour(h) + ' Mr. ';
+            el.innerHTML = '';
+            el.appendChild(document.createTextNode(txt));
+            var b = document.createElement('span');
+            b.className = 'tg-name';
+            b.textContent = greetName();
+            el.appendChild(b);
+            return el.textContent;
+        }
+        setInterval(function () { updateTopGreeting(); }, 60000);
+
         function checkAuth() {
             const currentUser = DB.getCurrentUsername();
             const authScreen = document.getElementById('auth-screen');
@@ -2330,6 +2372,7 @@
                 const fbUser = firebase.auth().currentUser;
                 const displayName = fbUser ? (fbUser.displayName || fbUser.email) : currentUser;
                 document.getElementById('current-user-display').textContent = displayName;
+                if (typeof updateTopGreeting === 'function') updateTopGreeting();
                 document.getElementById('company-name-sub').textContent = (DB.getOne('CompanySettings') || {}).name || '';
             }
             if (typeof renderSyncState === 'function') renderSyncState();
