@@ -3101,6 +3101,25 @@
             return getStock(warehouseId, itemId, 'NEW') + getStock(warehouseId, itemId, 'RETURNED_USED');
         }
 
+        // حارس الصرف: يرجّع رسالة عربية توضح سبب المنع، أو null لو الصرف مسموح
+        function issueBlockReason(warehouseId, itemId, cond, qty) {
+            const items = DB.get('CustodyItems');
+            const itm = items.find(i => Number(i.id) === Number(itemId));
+            const itemName = itm ? itm.name : `صنف #${itemId}`;
+            const condText = cond === 'NEW' ? 'جديد (NEW)' : (cond === 'RETURNED_USED' ? 'مستعمل صالح' : (cond || 'غير محدد'));
+            const wh = DB.get('Warehouses').find(w => Number(w.id) === Number(warehouseId));
+            const whName = wh ? wh.name : `مخزن #${warehouseId}`;
+            const q = Number(qty) || 0;
+            if (!itm) return `الصنف المطلوب صرفه مش موجود في قايمة الأصناف. راجع السطر واختار صنف صحيح.`;
+            if (q <= 0) return `كمية الصرف لازم تكون أكبر من صفر للصنف "${itemName}".`;
+            const inWh = DB.get('Transactions').some(t => Number(t.warehouseId) === Number(warehouseId) && Number(t.itemId) === Number(itemId) && (t.type === 'STOCK_IN' || t.type === 'RETURN_USED'));
+            const avail = getStock(warehouseId, itemId, cond);
+            if (!inWh && avail <= 0) return `الصنف "${itemName}" مش موجود في مخزن "${whName}" خالص. سجّل توريد له الأول وبعدها اصرفه.`;
+            if (avail < 0) return `الصنف "${itemName}" بحالة ${condText} عليه عجز ${Math.abs(avail)} قطعة في مخزن "${whName}" (صرف مسجل أكتر من التوريد)، فما ينفعش نصرف منه. غطّ العجز بتوريد الأول.`;
+            if (q > avail) return `الصنف "${itemName}" بحالة ${condText}: المطلوب ${q} والمتاح في مخزن "${whName}" ${avail} قطعة فقط.`;
+            return null;
+        }
+
         let _wrEpochMap = null, _wrEpochAt = 0;
         function wrEpochCacheReset() { _wrEpochMap = null; _wrEpochAt = 0; }
         function wrEpochOf(workerId) {
@@ -7970,13 +7989,8 @@
                 const itemId = Number(itemIdStr);
                 const needed = stockNeeded[k];
                 // التحقق لكل حالة على حدة: ما ينفعش نصرف «جديد» من رصيد «مستعمل صالح»
-                const avail  = getStock(whId, itemId, cond);
-                if (needed > avail) {
-                    const itemName = DB.get('CustodyItems').find(i => Number(i.id) === itemId)?.name || `#${itemId}`;
-                    const condName = cond === 'NEW' ? 'جديد (NEW)' : 'مستعمل صالح';
-                    showErr(`الصنف "${itemName}" بحالة ${condName}: المطلوب ${needed} والمتاح ${avail > 0 ? avail : 0} فقط! راجع حالة الصنف في كل سطر.`);
-                    return;
-                }
+                const block = issueBlockReason(whId, itemId, cond, needed);
+                if (block) { showErr(block); return; }
             }
 
             // Save all transactions
@@ -8359,7 +8373,7 @@
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
             { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
             { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
-            ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشة صرف العهد متعددة السطور بقت تتحقق من رصيد كل حالة على حدة، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح».' }
+            ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -10492,13 +10506,9 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 const [itemIdStr, cond] = key.split('|');
                 const itemId = Number(itemIdStr);
                 const reqQty = reqStockMap[key];
-                const availableStock = getStock(whId, itemId, cond);
-
-                if (availableStock < reqQty) {
-                    const itemObj = custodyItems.find(it => Number(it.id) === itemId);
-                    const itemName = itemObj ? itemObj.name : `صنف #${itemId}`;
-                    const condText = cond === 'NEW' ? 'جديد' : 'مستعمل صالح';
-                    alertBox.innerHTML = `<div class="alert alert-danger">الكمية المطلوبة للصنف <strong>${itemName}</strong> بحالة (${condText}) هي <strong>${reqQty}</strong> قطعة، ولكن المتاح حالياً بالمخزن هو <strong>${availableStock}</strong> قطعة فقط!</div>`;
+                const block = issueBlockReason(whId, itemId, cond, reqQty);
+                if (block) {
+                    alertBox.innerHTML = `<div class="alert alert-danger">${block}</div>`;
                     return;
                 }
             }
