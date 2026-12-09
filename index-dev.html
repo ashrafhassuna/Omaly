@@ -381,10 +381,39 @@
             align-items: center;
             gap: 10px;
         }
-        /* ترحيب المستخدم في البار العلوي */
-        .top-greet { font-size:0.82rem; color:var(--text-secondary); white-space:nowrap; font-weight:500; }
-        .top-greet .tg-name { color:var(--text); font-weight:700; }
-        @media (max-width: 560px) { .top-greet { display:none; } }
+        /* الترحيب ومواقيت الصلاة في البار العلوي */
+        .top-bar-mid { display:flex; flex-direction:column; gap:5px; align-items:flex-end; margin-inline:auto; min-width:0; }
+        .pb-greet { font-size:0.82rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; }
+        .pb-greet b { color:var(--text); font-weight:700; }
+        .pb-row { display:flex; align-items:center; gap:7px; }
+        .pb-t { font-size:0.78rem; color:var(--text-secondary); white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .pb-sep { color:var(--border); font-size:0.7rem; }
+        .pb-t.is-next { color:var(--primary-text); font-weight:700; }
+        .pb-cd { font-size:0.72rem; color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); border-radius:999px; padding:1px 8px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .pb-cells { display:flex; align-items:stretch; gap:6px; }
+        .pb-cell { display:flex; flex-direction:column; align-items:center; gap:1px; padding:3px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); min-width:62px; }
+        .pb-cell .n { font-size:0.67rem; color:var(--text-secondary); }
+        .pb-cell .t { font-size:0.8rem; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
+        .pb-cell .cd { font-size:0.65rem; font-weight:700; color:var(--primary-text); font-variant-numeric:tabular-nums; }
+        .pb-cell.is-next { border-color:var(--primary); background:rgba(var(--primary-rgb),0.08); }
+        .pb-cell.is-next .n, .pb-cell.is-next .t { color:var(--primary-text); }
+        .pb-pill { display:inline-flex; align-items:center; gap:8px; padding:3px 11px; border-radius:999px; background:rgba(var(--primary-rgb),0.10); border:1px solid var(--primary); }
+        .pb-pill .pn { font-size:0.75rem; color:var(--primary-text); font-weight:700; }
+        .pb-pill .pt { font-size:0.8rem; color:var(--primary-text); font-weight:700; font-variant-numeric:tabular-nums; }
+        /* كارت مواقيت الصلاة في لوحة التحكم */
+        .prayer-card { grid-column: 1 / -1; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+        .pc-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+        .pc-title { font-size:0.92rem; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; }
+        .pc-title .pc-city { font-size:0.78rem; font-weight:500; color:var(--text-secondary); }
+        .pc-next-chip { font-size:0.8rem; font-weight:700; color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); border-radius:999px; padding:3px 12px; font-variant-numeric:tabular-nums; }
+        .pc-grid { display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; }
+        .pc-item { display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px; border-radius:10px; border:1px solid var(--border); background: var(--bg); }
+        .pc-item .n { font-size:0.8rem; color:var(--text-secondary); }
+        .pc-item .t { font-size:1.15rem; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
+        .pc-item.is-next { border-color:var(--primary); background:rgba(var(--primary-rgb),0.08); }
+        .pc-item.is-next .n, .pc-item.is-next .t { color:var(--primary-text); }
+        .pc-item .cd { font-size:0.72rem; font-weight:700; color:var(--primary-text); font-variant-numeric:tabular-nums; }
+        @media (max-width: 900px) { .top-bar-mid { display:none; } .pc-grid { grid-template-columns: repeat(2, 1fr); } }
         .operator-box {
             display: flex;
             align-items: center;
@@ -1606,8 +1635,8 @@
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
+            <div class="top-bar-mid" id="prayer-bar" aria-live="polite"></div>
             <div class="top-bar-actions">
-                <span class="top-greet" id="top-greet" aria-live="polite"></span>
                 <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
                 <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
             </div>
@@ -2343,20 +2372,156 @@
             } catch (e) {}
             return new Date().getHours();
         }
-        function updateTopGreeting(hourOverride) {
-            var el = document.getElementById('top-greet');
-            if (!el) return '';
-            var h = (typeof hourOverride === 'number') ? hourOverride : cairoHourNow();
-            var txt = greetingForHour(h) + ' Mr. ';
-            el.innerHTML = '';
-            el.appendChild(document.createTextNode(txt));
-            var b = document.createElement('span');
-            b.className = 'tg-name';
-            b.textContent = greetName();
-            el.appendChild(b);
-            return el.textContent;
+        // ===== مواقيت الصلاة — حساب محلي داخل الصفحة (بدون إنترنت ولا خدمة خارجية) =====
+        // المدينة: القاهرة (30.0444 شمالًا، 31.2357 شرقًا) — الطريقة: الهيئة المصرية العامة للمساحة
+        // الفجر 19.5° — العشاء 17.5° — العصر قياسي (الشافعي) — الشروق 0.833°
+        var PRAYER_CITY = { name: 'القاهرة', lat: 30.0444, lng: 31.2357 };
+        var PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        var PRAYER_AR = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+        var PRAYER_MODE = 3;        // 1 = سطر واحد في البار | 2 = خلايا في البار | 3 = كارت في اللوحة + شريحة في البار
+        var PRAYER_FAKE_NOW = null; // للتجربة فقط: {y:2026,m:12,d:9,hh:13,mm:0}
+
+        function dtr(d) { return d * Math.PI / 180; }
+        function rtd(r) { return r * 180 / Math.PI; }
+        function fixAngle(a) { return a - 360 * Math.floor(a / 360); }
+        function fixHour(a) { return a - 24 * Math.floor(a / 24); }
+        function pJulian(y, m, d) {
+            if (m <= 2) { y -= 1; m += 12; }
+            var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+            return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
         }
-        setInterval(function () { updateTopGreeting(); }, 60000);
+        function pSunPos(jd) {
+            var D = jd - 2451545.0;
+            var g = fixAngle(357.529 + 0.98560028 * D), q = fixAngle(280.459 + 0.98564736 * D);
+            var L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+            var e = 23.439 - 0.00000036 * D;
+            var RA = fixHour(rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15);
+            var decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+            return { decl: decl, eqT: q / 15 - RA };
+        }
+        function pMidDay(jd, t) { return fixHour(12 - pSunPos(jd + t).eqT); }
+        function pSunAngleTime(angle, jd, t, ccw) {
+            var lat = PRAYER_CITY.lat;
+            var decl = pSunPos(jd + t).decl, noon = pMidDay(jd, t);
+            var c = (-Math.sin(dtr(angle)) - Math.sin(dtr(decl)) * Math.sin(dtr(lat))) / (Math.cos(dtr(decl)) * Math.cos(dtr(lat)));
+            if (c > 1) c = 1; if (c < -1) c = -1;
+            var T = (1 / 15) * rtd(Math.acos(c));
+            return noon + (ccw ? -T : T);
+        }
+        function pAsrTime(factor, jd, t) {
+            var lat = PRAYER_CITY.lat, decl = pSunPos(jd + t).decl;
+            var angle = -rtd(Math.atan(1 / (factor + Math.tan(dtr(Math.abs(lat - decl))))));
+            return pSunAngleTime(angle, jd, t, false);
+        }
+        function pCairoOffset(utcMs) {
+            try {
+                var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'longOffset' }).formatToParts(new Date(utcMs));
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i].type === 'timeZoneName') {
+                        var m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(parts[i].value);
+                        if (m) return (m[1] === '-' ? -1 : 1) * (Number(m[2]) + Number(m[3] || 0) / 60);
+                    }
+                }
+            } catch (e) {}
+            return 2;
+        }
+        function pCairoNow() {
+            if (PRAYER_FAKE_NOW) return PRAYER_FAKE_NOW;
+            try {
+                var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                var o = {};
+                parts.forEach(function (x) { o[x.type] = x.value; });
+                return { y: Number(o.year), m: Number(o.month), d: Number(o.day), hh: Number(o.hour) % 24, mm: Number(o.minute) };
+            } catch (e) {
+                var n = new Date();
+                return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate(), hh: n.getHours(), mm: n.getMinutes() };
+            }
+        }
+        function prayerTimesForDay(y, m, d) {
+            var jDate = pJulian(y, m, d) - PRAYER_CITY.lng / (15 * 24);
+            var tz = pCairoOffset(Date.UTC(y, m - 1, d, 12, 0, 0));
+            var t = {
+                fajr: pSunAngleTime(19.5, jDate, 5 / 24, true),
+                dhuhr: pMidDay(jDate, 12 / 24),
+                asr: pAsrTime(1, jDate, 13 / 24),
+                maghrib: pSunAngleTime(0.833, jDate, 18 / 24, false),
+                isha: pSunAngleTime(17.5, jDate, 18 / 24, false)
+            };
+            var out = {};
+            PRAYER_KEYS.forEach(function (k) { out[k] = fixHour(t[k] + tz - PRAYER_CITY.lng / 15); });
+            return out;
+        }
+        function pMinutes(hours) { return Math.round(hours * 60); }
+        function fmtClock(hours) {
+            var tot = pMinutes(hours) % 1440; if (tot < 0) tot += 1440;
+            var hh = Math.floor(tot / 60), mi = tot % 60;
+            var ap = hh < 12 ? 'ص' : 'م', h12 = hh % 12; if (h12 === 0) h12 = 12;
+            return h12 + ':' + (mi < 10 ? '0' + mi : mi) + ' ' + ap;
+        }
+        function fmtRemain(min) {
+            if (min < 1) return 'الآن';
+            var hh = Math.floor(min / 60), mi = min % 60;
+            if (hh === 0) return 'باقي ' + mi + ' د';
+            if (mi === 0) return 'باقي ' + hh + ' س';
+            return 'باقي ' + hh + ' س ' + mi + ' د';
+        }
+        function prayerState() {
+            var n = pCairoNow();
+            var today = prayerTimesForDay(n.y, n.m, n.d);
+            var nowMin = n.hh * 60 + n.mm;
+            var next = null;
+            for (var i = 0; i < PRAYER_KEYS.length; i++) {
+                var k = PRAYER_KEYS[i], mm = pMinutes(today[k]);
+                if (mm > nowMin) { next = { key: k, min: mm }; break; }
+            }
+            if (!next) {
+                var tm = new Date(Date.UTC(n.y, n.m - 1, n.d + 1));
+                var tom = prayerTimesForDay(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
+                next = { key: 'fajr', min: 1440 + pMinutes(tom.fajr) };
+            }
+            return { times: today, next: next, remain: next.min - nowMin, hour: n.hh };
+        }
+        function pEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function prayerBarHtml(st, hourOverride) {
+            var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
+            var greet = '<div class="pb-greet">' + greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b></div>';
+            var nxName = PRAYER_AR[st.next.key];
+            if (PRAYER_MODE === 1) {
+                var parts = PRAYER_KEYS.map(function (k) {
+                    return '<span class="pb-t' + (k === st.next.key ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' ' + fmtClock(st.times[k]) + '</span>';
+                }).join('<span class="pb-sep">·</span>');
+                return greet + '<div class="pb-row">' + parts + '<span class="pb-cd">' + fmtRemain(st.remain) + '</span></div>';
+            }
+            if (PRAYER_MODE === 2) {
+                var cells = PRAYER_KEYS.map(function (k) {
+                    var isN = (k === st.next.key);
+                    return '<div class="pb-cell' + (isN ? ' is-next' : '') + '"><span class="n">' + PRAYER_AR[k] + '</span><span class="t">' + fmtClock(st.times[k]) + '</span>' + (isN ? '<span class="cd">' + fmtRemain(st.remain) + '</span>' : '') + '</div>';
+                }).join('');
+                return greet + '<div class="pb-cells">' + cells + '</div>';
+            }
+            return greet + '<div class="pb-row"><span class="pb-pill"><span class="pn">' + nxName + '</span><span class="pt">' + fmtClock(st.times[st.next.key]) + '</span></span><span class="pb-cd">' + fmtRemain(st.remain) + '</span></div>';
+        }
+        function prayerCardInner() {
+            var st = prayerState();
+            var items = PRAYER_KEYS.map(function (k) {
+                var isN = (k === st.next.key);
+                return '<div class="pc-item' + (isN ? ' is-next' : '') + '"><span class="n">' + PRAYER_AR[k] + '</span><span class="t">' + fmtClock(st.times[k]) + '</span>' + (isN ? '<span class="cd">' + fmtRemain(st.remain) + '</span>' : '') + '</div>';
+            }).join('');
+            var chip = PRAYER_AR[st.next.key] + ' ' + fmtClock(st.times[st.next.key]) + ' · ' + fmtRemain(st.remain);
+            return '<div class="pc-head"><div class="pc-title">مواقيت الصلاة <span class="pc-city">— ' + PRAYER_CITY.name + '</span></div><span class="pc-next-chip">' + chip + '</span></div><div class="pc-grid">' + items + '</div>';
+        }
+        function prayerCardHtml() {
+            return '<div class="prayer-card" id="prayer-card">' + prayerCardInner() + '</div>';
+        }
+        function updateTopGreeting(hourOverride) {
+            var st = prayerState();
+            var el = document.getElementById('prayer-bar');
+            if (el) el.innerHTML = prayerBarHtml(st, hourOverride);
+            var card = document.getElementById('prayer-card');
+            if (card) card.innerHTML = prayerCardInner();
+            return el ? el.textContent : '';
+        }
+        setInterval(function () { updateTopGreeting(); }, 30000);
 
         function checkAuth() {
             const currentUser = DB.getCurrentUsername();
@@ -3429,6 +3594,7 @@
 
                 <!-- 2. All Cards Are Clickable Hyperlinks -->
                                                                 <div class="dashboard-cards">
+                    ${(typeof PRAYER_MODE !== 'undefined' && PRAYER_MODE === 3) ? prayerCardHtml() : ''}
                     <div class="dash-group-title">العمال</div>
                     <div class="card" onclick="navigate('workers', { workerFilter: 'all' })" title="انقر لعرض جميع العمال">
                         <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
