@@ -2897,7 +2897,10 @@
             const txs = DB.get('Transactions');
             const reversedSeen = new Set();
             let balance = 0;
-            txs.forEach(tx => {
+            // شاشة تعديل الحركة كانت بتكتب «USED»، والرصيد بيعرفها باسم RETURNED_USED — بنعاملها زيها بالظبط
+            const fixCond = c => (c === 'USED' ? 'RETURNED_USED' : c);
+            txs.forEach(tx0 => {
+                const tx = (tx0.condition === 'USED') ? Object.assign({}, tx0, { condition: 'RETURNED_USED' }) : tx0;
                 if (Number(tx.warehouseId) === Number(warehouseId) && Number(tx.itemId) === Number(itemId)) {
                     if (tx.type === 'STOCK_IN' && tx.condition === condition) balance += Number(tx.quantity);
                     if (tx.type === 'ISSUE' && tx.condition === condition) balance -= Number(tx.quantity);
@@ -2905,9 +2908,10 @@
                     if (tx.type === 'RETURN_USED' && condition === 'RETURNED_USED') balance += Number(tx.quantity);
                     if (tx.type === 'DAMAGED' && condition === 'DAMAGED') balance += Number(tx.quantity);
                     if (tx.type === 'LOST' && condition === 'LOST') balance += Number(tx.quantity);
-                    
+
                     if (tx.type === 'REVERSAL') {
-                        const orig = getReversedOrigin(txs, tx);
+                        const origRaw = getReversedOrigin(txs, tx);
+                        const orig = (origRaw && origRaw.condition === 'USED') ? Object.assign({}, origRaw, { condition: 'RETURNED_USED' }) : origRaw;
                         if (orig && Number(orig.warehouseId) === Number(warehouseId) && Number(orig.itemId) === Number(itemId) && !isDuplicateReversal(orig, reversedSeen)) {
                             if (orig.type === 'STOCK_IN' && orig.condition === condition) balance -= Number(orig.quantity);
                             if (orig.type === 'ISSUE' && orig.condition === condition) balance += Number(orig.quantity);
@@ -3956,6 +3960,20 @@
             const wh = warehouses.find(w => Number(w.id) === Number(whId));
             if (!wh) return;
 
+            // ما ينفعش نحذف مخزن فيه رصيد أو حركات
+            let whStock = 0;
+            DB.get('CustodyItems').forEach(i => {
+                whStock += getAvailableStock(whId, i.id) + getStock(whId, i.id, 'DAMAGED') + getStock(whId, i.id, 'LOST');
+            });
+            const whMoves = DB.get('Transactions').filter(t => Number(t.warehouseId) === Number(whId)).length;
+            if (whStock > 0 || whMoves > 0) {
+                const why = [];
+                if (whStock > 0) why.push(`فيه ${whStock} قطعة`);
+                if (whMoves > 0) why.push(`فيه ${whMoves} حركة مسجلة`);
+                alert(`مش هينفع نحذف مخزن «${wh.name}» لأنه ${why.join(' و ')}.\nحوّل حالته لـ Inactive (معطل) من «تعديل المخزن» بدل الحذف، عشان الحركات والرصيد يفضلوا محفوظين.`);
+                return;
+            }
+
             if (!confirm(`هل أنت متأكد من حذف مخزن (${wh.name}) نهائياً؟`)) return;
 
             const updated = warehouses.filter(w => Number(w.id) !== Number(whId));
@@ -3969,6 +3987,20 @@
             const items = DB.get('CustodyItems');
             const itm = items.find(i => Number(i.id) === Number(itemId));
             if (!itm) return;
+
+            // ما ينفعش نحذف صنف عليه رصيد أو حركات: الحركات هتفضل معلقة والرصيد يضيع
+            let itemStock = 0;
+            DB.get('Warehouses').forEach(w => {
+                itemStock += getAvailableStock(w.id, itemId) + getStock(w.id, itemId, 'DAMAGED') + getStock(w.id, itemId, 'LOST');
+            });
+            const itemMoves = DB.get('Transactions').filter(t => Number(t.itemId) === Number(itemId)).length;
+            if (itemStock > 0 || itemMoves > 0) {
+                const why = [];
+                if (itemStock > 0) why.push(`عليه ${itemStock} قطعة في المخازن`);
+                if (itemMoves > 0) why.push(`عليه ${itemMoves} حركة مسجلة`);
+                alert(`مش هينفع نحذف صنف «${itm.name}» لأنه ${why.join(' و ')}.\nلو مش بتستخدمه، اضغط «تعديل» على الصنف وحوّل حالته لـ Inactive (معطل): هيختفي من قوايم الصرف والاختيار، وحركاته ورصيده يفضلوا محفوظين.`);
+                return;
+            }
 
             if (!confirm(`هل أنت متأكد من حذف منتج (${itm.name})؟\nيمكنك حذف هذا المنتج وكتابة أي منتج غيره في أي وقت.`)) return;
 
@@ -7011,23 +7043,30 @@
                 return;
             }
 
-            // Get items that have ever been stocked in this warehouse
+            // أصناف المخزن بتظهر الأول، وبعدها باقي الأصناف — عشان تقدر تورّد صنف جديد لمخزن فيه رصيد بالفعل
+            const keep = itemSelect.value;
             const txs = DB.get('Transactions').filter(t =>
                 Number(t.warehouseId) === whId && t.type === 'STOCK_IN'
             );
-            const warehouseItemIds = new Set(txs.map(t => Number(t.itemId)));
+            const inWh = new Set(txs.map(t => Number(t.itemId)));
+            const whItems = allItems.filter(i => inWh.has(Number(i.id)));
+            const otherItems = allItems.filter(i => !inWh.has(Number(i.id)));
+            const optHtml = i => `<option value="${i.id}"${String(i.id) === String(keep) ? ' selected' : ''}>${i.name} (${i.code||''})</option>`;
 
-            if (warehouseItemIds.size > 0) {
-                // Show ONLY items that belong to this warehouse
-                const warehouseItems = allItems.filter(i => warehouseItemIds.has(Number(i.id)));
-                itemSelect.innerHTML = `<option value="">-- اختر الصنف (${warehouseItems.length} صنف) --</option>` +
-                    warehouseItems.map(i => `<option value="${i.id}">${i.name} (${i.code||''})</option>`).join('');
-                if (hintEl) hintEl.innerHTML = `✅ ${warehouseItems.length} صنف مسجل في هذا المخزن`;
-            } else {
-                // New warehouse with no stock history - show all items for first stocking
-                itemSelect.innerHTML = `<option value="">-- اختر الصنف --</option>` +
-                    allItems.map(i => `<option value="${i.id}">${i.name} (${i.code||''})</option>`).join('');
-                if (hintEl) hintEl.innerHTML = '📋 مخزن جديد - يعرض جميع الأصناف لأول توريد';
+            let html = `<option value="">-- اختر الصنف (${allItems.length} صنف) --</option>`;
+            if (whItems.length) {
+                html += `<optgroup label="موجود في هذا المخزن (${whItems.length})">${whItems.map(optHtml).join('')}</optgroup>`;
+            }
+            if (otherItems.length) {
+                html += `<optgroup label="باقي الأصناف — أول توريد لهذا المخزن (${otherItems.length})">${otherItems.map(optHtml).join('')}</optgroup>`;
+            }
+            itemSelect.innerHTML = html;
+            const stillThere = Array.prototype.some.call(itemSelect.options, o => o.value === keep);
+            itemSelect.value = stillThere ? keep : '';
+            if (hintEl) {
+                hintEl.innerHTML = otherItems.length
+                    ? `✅ ${whItems.length} صنف موجود في المخزن • ${otherItems.length} صنف تقدر تورّده لأول مرة`
+                    : `✅ كل الأصناف (${whItems.length}) مسجلة في هذا المخزن`;
             }
         }
 
@@ -7096,7 +7135,7 @@
             logAudit('Purchases', 'ADD_PURCHASE', newPurch.id, null, newPurch, `توريد ${qty} قطعة ${itmName} من مورد "${supplier}" لمخزن ${whName}`);
 
             closeModal();
-            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}" بنجاح!`);
+            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}".\nالرصيد المتاح بعد التوريد: ${getAvailableStock(whId, itemId)}`);
             navigate('purchases');
         }
 
@@ -7111,6 +7150,13 @@
             if (purch.reversed) { alert('هذه الحركة ملغاة بالفعل.'); return; }
             if (purch.txId && DB.get('Transactions').some(t => t.type === 'REVERSAL' && (Number(t.relatedTransactionId) === Number(purch.txId) || Number(t.reversedTxId) === Number(purch.txId)))) {
                 alert('يوجد قيد عكسي مسجل لحركة التوريد هذه بالفعل، ولا يمكن إلغاؤها مرتين.');
+                return;
+            }
+
+            // ما ينفعش نلغي توريد كمية اتصرفت: الخصم هينزل بالرصيد تحت الصفر والفرق يضيع
+            const curStock = getStock(purch.warehouseId, purch.itemId, purch.condition);
+            if (curStock < Number(purch.quantity)) {
+                alert(`مش هينفع نلغي توريد ${purch.quantity} قطعة: المتاح حالياً في المخزن ${curStock} قطعة بس، يعني الكمية اتصرفت أو اتحركت.\nرجّع الكمية للمخزن الأول من شاشة العهد، وبعد كده الغِ المشتريات.`);
                 return;
             }
 
@@ -7152,7 +7198,7 @@
             const itmName = DB.get('CustodyItems').find(i => Number(i.id) === Number(purch.itemId))?.name || `صنف #${purch.itemId}`;
             logAudit('Purchases', 'CANCEL_PURCHASE', purchId, purch, purchases[idx], `إلغاء توريد ${purch.quantity} قطعة ${itmName} من مورد "${purch.supplier}" لمخزن ${whName}`);
 
-            alert(`✅ تم إلغاء حركة التوريد وخصم ${purch.quantity} قطعة من رصيد "${whName}" بنجاح.`);
+            alert(`✅ تم إلغاء حركة التوريد وخصم ${purch.quantity} قطعة من رصيد "${whName}".\nالرصيد المتاح بعد الإلغاء: ${getAvailableStock(purch.warehouseId, purch.itemId)}`);
             navigate('purchases');
         }
 
@@ -7988,7 +8034,8 @@
             { n: 24, date: '9 ديسمبر', title: 'اللغة بتتحفظ بعد تحديث الصفحة', details: 'اللغة بقت بتتحفظ في مفتاح جديد لوحدها، والافتراضي عربي، ومفيش أي إعداد محفوظ تاني اتأثر.' },
             { n: 25, date: '9 ديسمبر', title: 'صفحة «حسابي والأمان» بشكل جديد', details: 'كروت هادية، والاسم والبريد في صف واحد، واسم المستخدم والموبايل اتشالوا من الكارت، والحفظ بقى يحدّث اسم الحساب فيظهر بعد التحديث وفي الترحيب وسجل التدقيق، والترحيب بقى عربي مع العربي.' },
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
-            { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' }
+            { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
+            { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -8134,12 +8181,13 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>حالة العهدة (Condition)</label>
-                        <select id="edittx-condition">
+                        <select id="edittx-condition" disabled style="opacity:0.7; cursor:not-allowed;">
                             <option value="NEW" ${tx.condition==='NEW'?'selected':''}>جديد (NEW)</option>
-                            <option value="USED" ${tx.condition==='USED'?'selected':''}>مستعمل صالح (USED)</option>
+                            <option value="RETURNED_USED" ${(tx.condition==='RETURNED_USED'||tx.condition==='USED')?'selected':''}>مستعمل صالح (RETURNED_USED)</option>
                             <option value="DAMAGED" ${tx.condition==='DAMAGED'?'selected':''}>تالف (DAMAGED)</option>
                             <option value="LOST" ${tx.condition==='LOST'?'selected':''}>مفقود (LOST)</option>
                         </select>
+                        <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">حالة الحركة ما بتتغيرش من هنا عشان الرصيد ما يختلش. لو مسجلة بحالة غلط، الغِ الحركة واعملها من جديد.</div>
                     </div>
                 </div>
                 <div class="form-group">
@@ -8171,7 +8219,7 @@
             const oldTx = { ...txs[idx] };
             txs[idx].date = newDate;
             txs[idx].operator = newOperator;
-            txs[idx].condition = newCondition;
+            // حالة الحركة ثابتة: تغييرها بيحرّك الرصيد بين خانات مختلفة وبيخلي أرقام المخزن غلط
             txs[idx].notes = newNotes;
 
             DB.set('Transactions', txs);
