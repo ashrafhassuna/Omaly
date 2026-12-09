@@ -2380,6 +2380,10 @@
             return raw || 'User';
         }
         function greetingForHour(h) {
+            if (currentLang === 'ar') {
+                if (h >= 5 && h < 12) return 'صباح الخير';
+                return 'مساء الخير';
+            }
             if (h >= 5 && h < 12) return 'Good morning';
             if (h >= 12 && h < 17) return 'Good afternoon';
             if (h >= 17 && h < 22) return 'Good evening';
@@ -2527,7 +2531,7 @@
             var st = prayerState();
             var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
             if (unit) { unit.innerHTML = prayerUnitHtml(st); }
-            if (gEl) gEl.innerHTML = greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b>';
+            if (gEl) gEl.innerHTML = greetingForHour(hr) + (currentLang === 'ar' ? ' <b>' : ' Mr. <b>') + pEsc(greetName()) + '</b>';
             fitPrayerBar();
             return gEl ? gEl.textContent : '';
         }
@@ -11840,6 +11844,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             updateSidebarLabels();
             const activeNav = document.querySelector('.nav-menu .nav-item.active');
             if (activeNav) navigate(activeNav.dataset.view);
+            if (typeof updateTopGreeting === 'function') updateTopGreeting();
             syncAppearControls();
         }
 
