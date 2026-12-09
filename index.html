@@ -2923,11 +2923,31 @@
                     }
                 }
             });
-            return Math.max(0, balance);
+            // الرصيد بيرجع زي ما هو حتى لو بالسالب: العجز لازم يبان بدل ما يتخفي عند صفر
+            return balance;
         }
 
         function getAvailableStock(warehouseId, itemId) {
             return getStock(warehouseId, itemId, 'NEW') + getStock(warehouseId, itemId, 'RETURNED_USED');
+        }
+
+        // حارس الصرف: يرجّع رسالة عربية توضح سبب المنع، أو null لو الصرف مسموح
+        function issueBlockReason(warehouseId, itemId, cond, qty) {
+            const items = DB.get('CustodyItems');
+            const itm = items.find(i => Number(i.id) === Number(itemId));
+            const itemName = itm ? itm.name : `صنف #${itemId}`;
+            const condText = cond === 'NEW' ? 'جديد (NEW)' : (cond === 'RETURNED_USED' ? 'مستعمل صالح' : (cond || 'غير محدد'));
+            const wh = DB.get('Warehouses').find(w => Number(w.id) === Number(warehouseId));
+            const whName = wh ? wh.name : `مخزن #${warehouseId}`;
+            const q = Number(qty) || 0;
+            if (!itm) return `الصنف المطلوب صرفه مش موجود في قايمة الأصناف. راجع السطر واختار صنف صحيح.`;
+            if (q <= 0) return `كمية الصرف لازم تكون أكبر من صفر للصنف "${itemName}".`;
+            const inWh = DB.get('Transactions').some(t => Number(t.warehouseId) === Number(warehouseId) && Number(t.itemId) === Number(itemId) && (t.type === 'STOCK_IN' || t.type === 'RETURN_USED'));
+            const avail = getStock(warehouseId, itemId, cond);
+            if (!inWh && avail <= 0) return `الصنف "${itemName}" مش موجود في مخزن "${whName}" خالص. سجّل توريد له الأول وبعدها اصرفه.`;
+            if (avail < 0) return `الصنف "${itemName}" بحالة ${condText} عليه عجز ${Math.abs(avail)} قطعة في مخزن "${whName}" (صرف مسجل أكتر من التوريد)، فما ينفعش نصرف منه. غطّ العجز بتوريد الأول.`;
+            if (q > avail) return `الصنف "${itemName}" بحالة ${condText}: المطلوب ${q} والمتاح في مخزن "${whName}" ${avail} قطعة فقط.`;
+            return null;
         }
 
         let _wrEpochMap = null, _wrEpochAt = 0;
@@ -3805,6 +3825,18 @@
             const workers = DB.get('Workers');
 
             let totalAvail = 0;
+            let deficitSum = 0;
+            const deficitList = [];
+            items.forEach(i => {
+                const parts = [['NEW', getStock(wh.id, i.id, 'NEW')], ['RETURNED_USED', getStock(wh.id, i.id, 'RETURNED_USED')],
+                               ['DAMAGED', getStock(wh.id, i.id, 'DAMAGED')], ['LOST', getStock(wh.id, i.id, 'LOST')]];
+                const neg = parts.filter(p => p[1] < 0);
+                if (neg.length) {
+                    const lbl = c => c === 'NEW' ? 'جديد' : (c === 'RETURNED_USED' ? 'مستعمل صالح' : (c === 'DAMAGED' ? 'تالف' : 'مفقود'));
+                    deficitList.push(`${i.name} (${neg.map(p => lbl(p[0]) + ' ' + Math.abs(p[1])).join(' • ')})`);
+                    deficitSum += neg.reduce((sum, p) => sum + Math.abs(p[1]), 0);
+                }
+            });
             let productRows = items.map(i => {
                 const newS = getStock(wh.id, i.id, 'NEW');
                 const retS = getStock(wh.id, i.id, 'RETURNED_USED');
@@ -3812,6 +3844,10 @@
                 const losS = getStock(wh.id, i.id, 'LOST');
                 const avail = newS + retS;
                 const isLow = avail <= (i.minStock || 0);
+                const deficit = [newS, retS, damS, losS].filter(v => v < 0).reduce((sum, v) => sum + Math.abs(v), 0);
+                const numCell = (v, cls) => v < 0
+                    ? `<span class="badge badge-danger" title="عجز: صرف مسجل أكتر من التوريد">${v}</span>`
+                    : `<span class="badge ${cls}">${v}</span>`;
 
                 totalAvail += avail;
 
@@ -3822,13 +3858,13 @@
                             <strong>${i.name}</strong>
                             <div style="font-size:0.8rem; color:var(--text-secondary);">${i.type || 'عام'} • الوحدة: ${i.unit || 'قطعة'}</div>
                         </td>
-                        <td><span class="badge badge-success">${newS}</span></td>
-                        <td><span class="badge badge-primary">${retS}</span></td>
-                        <td><strong style="color:var(--primary-text); font-size:1.15rem;">${avail}</strong></td>
-                        <td><span class="badge badge-danger">${damS}</span></td>
-                        <td><span class="badge badge-danger">${losS}</span></td>
+                        <td>${numCell(newS, 'badge-success')}</td>
+                        <td>${numCell(retS, 'badge-primary')}</td>
+                        <td><strong style="color:${avail < 0 ? 'var(--danger)' : 'var(--primary-text)'}; font-size:1.15rem;">${avail}</strong>${avail < 0 ? ' <span class="badge badge-danger">عجز</span>' : ''}</td>
+                        <td>${numCell(damS, 'badge-danger')}</td>
+                        <td>${numCell(losS, 'badge-danger')}</td>
                         <td>${i.minStock || 0}</td>
-                        <td>${isLow ? `<span class="badge badge-warning">⚠️ منخفض</span>` : `<span class="badge badge-success">كافي</span>`}</td>
+                        <td>${deficit > 0 ? `<span class="badge badge-danger">⚠️ عجز ${deficit}</span>` : (isLow ? `<span class="badge badge-warning">⚠️ منخفض</span>` : `<span class="badge badge-success">كافي</span>`)}</td>
                         <td>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                 <button class="btn btn-sm btn-primary" onclick="openCustodyItemEditModal(${i.id}, ${wh.id})">✏️ تعديل</button>
@@ -3890,7 +3926,7 @@
                     <div>📍 الموقع: <strong>${wh.location || 'غير محدد'}</strong></div>
                     <div>👤 الشخص المسؤول: <strong>${wh.responsible || 'غير محدد'}</strong></div>
                     <div>الحالة: <span class="badge ${wh.status==='Active'?'badge-success':'badge-danger'}">${wh.status}</span></div>
-                    <div style="margin-right:auto;">إجمالي القطع المتاحة للصرف: <strong style="color:var(--secondary-text); font-size:1.15rem;">${totalAvail} قطعة</strong></div>
+                    <div style="margin-right:auto;">إجمالي القطع المتاحة للصرف: <strong style="color:${totalAvail < 0 ? 'var(--danger)' : 'var(--secondary-text)'}; font-size:1.15rem;">${totalAvail} قطعة</strong>${deficitSum > 0 ? ` <span class="badge badge-danger">منها عجز ${deficitSum}</span>` : ''}</div>
                 </div>
 
                 <div style="margin-bottom:30px;">
@@ -3898,6 +3934,7 @@
                         <h3 style="color:var(--primary-text); font-size:1.25rem;">📦 المنتجات والكميات المتوفرة داخل مخزن (${wh.name})</h3>
                         <input type="text" id="wh-items-search" placeholder="بحث في منتجات هذا المخزن..." onkeyup="filterWarehouseItemsTable(this.value)" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:240px;">
                     </div>
+                    ${deficitList.length ? `<div class="alert alert-danger" style="margin-bottom:10px; line-height:1.7;">⚠️ فيه عجز في رصيد ${deficitList.length} صنف في المخزن ده: ${deficitList.join(' — ')}.<br>العجز معناه إن فيه صرف مسجل أكتر من التوريد، وبيظهر بالسالب. أي توريد جديد بيغطي العجز الأول قبل ما الرصيد يزيد.</div>` : ''}
                     <div class="table-responsive">
                         <table id="wh-items-table">
                             <thead>
@@ -6006,7 +6043,7 @@
                         <input type="text" id="assign-worker-search" placeholder="🔍 ابحث باسم العامل، الكود، الوظيفة، أو رقم الهاتف..." oninput="filterHousingAssignWorkerOptions()" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:0.95rem;">
                     </div>
                     <select id="assign-worker-id" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:1rem;">
-                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}">${w.code} - ${w.name} ${w.buildingId ? '(مسكن حالياً)' : '(بدون سكن)'}</option>`).join('')}
+                        ${workers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code||''}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}">${w.code ? w.code + ' - ' : ''}${w.name} ${w.buildingId ? '(مسكن حالياً)' : '(بدون سكن)'}</option>`).join('')}
                     </select>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
@@ -7090,6 +7127,9 @@
             if (!itemId) { showErr('يرجى اختيار الصنف'); return; }
             if (!qty || qty <= 0) { showErr('يرجى كتابة كمية صحيحة أكبر من صفر'); return; }
 
+            // الرصيد قبل التوريد بالحالة المختارة: بنستخدمه عشان نقول لو الكمية غطّت عجز قديم
+            const stockBefore = getStock(whId, itemId, cond);
+
             // 1. Create purchase record
             const purchases = DB.get('Purchases');
             const newPurch = {
@@ -7135,7 +7175,17 @@
             logAudit('Purchases', 'ADD_PURCHASE', newPurch.id, null, newPurch, `توريد ${qty} قطعة ${itmName} من مورد "${supplier}" لمخزن ${whName}`);
 
             closeModal();
-            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}".\nالرصيد المتاح بعد التوريد: ${getAvailableStock(whId, itemId)}`);
+            const stockAfter = getStock(whId, itemId, cond);
+            const condName = cond === 'NEW' ? 'جديد' : 'مستعمل صالح';
+            let deficitNote = '';
+            if (stockBefore < 0) {
+                const covered = Math.min(qty, Math.abs(stockBefore));
+                const left = stockAfter < 0 ? Math.abs(stockAfter) : 0;
+                deficitNote = left > 0
+                    ? `\n⚠️ مهم: فيه عجز قديم في رصيد «${condName}» للصنف ده. من الكمية دي ${covered} قطعة راحت لتغطية العجز، ولسه فاضل عجز ${left} قطعة.`
+                    : `\n⚠️ مهم: فيه عجز قديم في رصيد «${condName}» للصنف ده. من الكمية دي ${covered} قطعة راحت لتغطية العجز، والباقي ${qty - covered} قطعة زوّد رصيد «${condName}».`;
+            }
+            alert(`✅ تم تسجيل المشتريات وتوريد ${qty} قطعة "${itmName}" لمخزن "${whName}".\nالرصيد المتاح بعد التوريد: ${getAvailableStock(whId, itemId)}${deficitNote}`);
             navigate('purchases');
         }
 
@@ -7153,10 +7203,16 @@
                 return;
             }
 
-            // ما ينفعش نلغي توريد كمية اتصرفت: الخصم هينزل بالرصيد تحت الصفر والفرق يضيع
+            // ما ينفعش نلغي توريد لو الإلغاء هينزل رصيد الحالة تحت الصفر
             const curStock = getStock(purch.warehouseId, purch.itemId, purch.condition);
-            if (curStock < Number(purch.quantity)) {
-                alert(`مش هينفع نلغي توريد ${purch.quantity} قطعة: المتاح حالياً في المخزن ${curStock} قطعة بس، يعني الكمية اتصرفت أو اتحركت.\nرجّع الكمية للمخزن الأول من شاشة العهد، وبعد كده الغِ المشتريات.`);
+            const afterStock = curStock - Number(purch.quantity);
+            if (afterStock < 0) {
+                const itmObj = DB.get('CustodyItems').find(i => Number(i.id) === Number(purch.itemId));
+                const itemName = itmObj ? itmObj.name : `صنف #${purch.itemId}`;
+                const condName = purch.condition === 'NEW' ? 'جديد (NEW)' : (purch.condition === 'RETURNED_USED' ? 'مستعمل صالح' : (purch.condition || 'غير محدد'));
+                const whObj = DB.get('Warehouses').find(w => Number(w.id) === Number(purch.warehouseId));
+                const whName = whObj ? whObj.name : `مخزن #${purch.warehouseId}`;
+                alert(`مش هينفع نلغي التوريد: الصنف "${itemName}" بحالة ${condName} رصيده في مخزن "${whName}" ${curStock} قطعة، ولو اتلغى توريد ${purch.quantity} قطعة هيبقى ${afterStock}.\nيعني الكمية دي اتصرفت أو اتحركت. رجّعها الأول من شاشة العهد، أو سجّل حركة إعدام/تسوية بدل الإلغاء.`);
                 return;
             }
 
@@ -7640,20 +7696,17 @@
             // Check available stock (aggregate same item+cond)
             const stockNeeded = {};
             entries.forEach(e => {
-                const k = `${e.itemId}_${e.cond}`;
+                const k = `${e.itemId}|${e.cond}`;
                 stockNeeded[k] = (stockNeeded[k] || 0) + e.qty;
             });
 
             for (const k in stockNeeded) {
-                const [itemIdStr, cond] = k.split('_');
+                const [itemIdStr, cond] = k.split('|');
                 const itemId = Number(itemIdStr);
                 const needed = stockNeeded[k];
-                const avail  = getAvailableStock(whId, itemId);
-                if (needed > avail) {
-                    const itemName = DB.get('CustodyItems').find(i => Number(i.id) === itemId)?.name || `#${itemId}`;
-                    showErr(`الصنف "${itemName}" بحالة ${cond === 'NEW' ? 'جديد' : 'مستعمل'}: المطلوب ${needed} والمتاح ${avail} فقط!`);
-                    return;
-                }
+                // التحقق لكل حالة على حدة: ما ينفعش نصرف «جديد» من رصيد «مستعمل صالح»
+                const block = issueBlockReason(whId, itemId, cond, needed);
+                if (block) { showErr(block); return; }
             }
 
             // Save all transactions
@@ -8036,6 +8089,7 @@
             { n: 26, date: '9 ديسمبر', title: 'إعدادات الشاشة بقوائم منسدلة، وسجل التحديثات بقى كامل، وتبويب تصدير الإكسل بشكل الصفحة', details: 'الألوان والخط والمقاس بقوا قوائم منسدلة والتأثير بيحصل بالضغط على العنصر مش بالمرور عليه. سجل آخر التحديثات بقى فيه كل التعديلات من ١ لـ٢٦ من غير ما يقف عند حد. تبويب تصدير الإكسل بقى كارت واحد فيه الشيتات الخمسة كبطاقات وزرار واحد للتحميل، وطريقة التصدير والملف نفسه ما اتغيروش.' },
             { n: 27, date: '9 ديسمبر', title: 'الرابط الجديد وإعدادات الشركة بشكل جديد', details: 'مسار البرنامج بقى ashrafhassuna.github.io/Omaly بدل الاسم الطويل القديم، والدخول والبيانات المحفوظة زي ما هما، والروابط القديمة بقت ما بتفتحش. وإعدادات الشركة بقيت بشكل جديد: شعار صغير جنب اسم الشركة بزرارين للتغيير والحذف، والبيانات اتقسمت كروت (البيانات الأساسية وبيانات التواصل) في عمودين مرتبين، وزرار الحفظ في كارت لوحده، والنسخ الاحتياطي في كارت منفصل تحت بشرح قصير.' },
             { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
+            ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن. وقوايم العمال في شاشات الصرف ما بقتش تكتب «undefined» لو العامل أو المشرف من غير كود، بتكتب الاسم بس. وإلغاء توريد بقى بيترفض لو الإلغاء هينزل رصيد الصنف بالسالب، والرسالة بتقول الصنف وحالته والرصيد الحالي واللي هيبقى بعد الإلغاء، وبتقترح ترجّع الكمية أو تسجّل تسوية بدل الإلغاء.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -9947,7 +10001,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                         <input type="text" id="m-iss-worker-search" placeholder="🔍 ابحث باسم العامل، الكود، الوظيفة، أو رقم الهاتف..." oninput="filterIssueWorkerOptions()" style="background:var(--surface);">
                     </div>
                     <select id="m-iss-worker">
-                        ${activeWorkers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}" ${preTargetId&&Number(preTargetId)===Number(w.id)?'selected':''}>${w.code} - ${w.name} ${w.jobTitle?`(${w.jobTitle})`:''}</option>`).join('')}
+                        ${activeWorkers.map(w => `<option value="${w.id}" data-name="${w.name}" data-code="${w.code||''}" data-job="${w.jobTitle||''}" data-phone="${w.mobile||''}" ${preTargetId&&Number(preTargetId)===Number(w.id)?'selected':''}>${w.code ? w.code + ' - ' : ''}${w.name} ${w.jobTitle?`(${w.jobTitle})`:''}</option>`).join('')}
                     </select>
                 </div>
 
@@ -9955,7 +10009,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 <div id="iss-container-supervisor" class="form-group" style="${preTargetType==='SUPERVISOR'?'':'display:none;'}">
                     <label style="font-weight:bold;">الإداري المستلم للعهدة الإدارية *</label>
                     <select id="m-iss-supervisor">
-                        ${activeSupervisors.map(s => `<option value="${s.id}" ${preTargetId&&Number(preTargetId)===Number(s.id)?'selected':''}>${s.code} - ${s.name} (${s.mobile})</option>`).join('')}
+                        ${activeSupervisors.map(s => `<option value="${s.id}" ${preTargetId&&Number(preTargetId)===Number(s.id)?'selected':''}>${s.code ? s.code + ' - ' : ''}${s.name}${s.mobile ? ' (' + s.mobile + ')' : ''}</option>`).join('')}
                     </select>
                 </div>
 
@@ -10147,22 +10201,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     return;
                 }
 
-                const key = `${itemId}_${cond}`;
+                const key = `${itemId}|${cond}`;
                 reqStockMap[key] = (reqStockMap[key] || 0) + qty;
                 issueItems.push({ itemId, cond, qty });
             }
 
             for (const key in reqStockMap) {
-                const [itemIdStr, cond] = key.split('_');
+                const [itemIdStr, cond] = key.split('|');
                 const itemId = Number(itemIdStr);
                 const reqQty = reqStockMap[key];
-                const availableStock = getStock(whId, itemId, cond);
-
-                if (availableStock < reqQty) {
-                    const itemObj = custodyItems.find(it => Number(it.id) === itemId);
-                    const itemName = itemObj ? itemObj.name : `صنف #${itemId}`;
-                    const condText = cond === 'NEW' ? 'جديد' : 'مستعمل صالح';
-                    alertBox.innerHTML = `<div class="alert alert-danger">الكمية المطلوبة للصنف <strong>${itemName}</strong> بحالة (${condText}) هي <strong>${reqQty}</strong> قطعة، ولكن المتاح حالياً بالمخزن هو <strong>${availableStock}</strong> قطعة فقط!</div>`;
+                const block = issueBlockReason(whId, itemId, cond, reqQty);
+                if (block) {
+                    alertBox.innerHTML = `<div class="alert alert-danger">${block}</div>`;
                     return;
                 }
             }
