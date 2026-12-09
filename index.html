@@ -380,6 +380,26 @@
             align-items: center;
             gap: 10px;
         }
+        /* وحدة المواقيت والترحيب في البار العلوي — الترحيب أقصى شمال البار */
+        @media (min-width: 769px) { .top-bar-left h1 { white-space:nowrap; } }
+        .top-bar-mid { display:flex; align-items:center; gap:16px; margin-inline-start:auto; margin-inline-end:16px; min-width:0; }
+        .top-greet { font-size:0.8rem; color:var(--text-secondary); font-weight:500; white-space:nowrap; line-height:1.2; }
+        .top-greet b { color:var(--text); font-weight:700; }
+        .prayer-bar { display:flex; align-items:center; min-width:0; font-variant-numeric:tabular-nums; }
+        .pb-cd { font-size:0.71rem; color:var(--primary-text); background:rgba(var(--primary-rgb),0.10); border-radius:999px; padding:1px 9px; font-weight:700; white-space:nowrap; line-height:1.35; }
+        /* وحدة المواقيت: صندوق خفيف بإطار، والصلاة الجاية بلون الأساس */
+        .pb-box { display:inline-flex; align-items:center; gap:12px; border:1px solid var(--border); background:var(--bg); border-radius:10px; padding:3px 14px; }
+        .pb-bx { font-size:0.72rem; color:var(--text-secondary); white-space:nowrap; }
+        .pb-bx b { font-size:0.76rem; font-weight:700; color:var(--text); }
+        .pb-bx.is-next, .pb-bx.is-next b { color:var(--primary-text); font-weight:700; }
+        /* نسخة مضغوطة تلقائيًا لما البار يضيق (زووم 135% مثلًا): الترحيب فوق والمواقيت تحته */
+        .top-bar-mid[data-compact="1"] { flex-direction:column-reverse; align-items:flex-end; gap:2px; }
+        .top-bar-mid[data-compact="1"] .top-greet { font-size:0.71rem; }
+        .top-bar-mid[data-compact="1"] .pb-cd { font-size:0.64rem; padding:0 7px; }
+        .top-bar-mid[data-compact="1"] .pb-box { padding:2px 10px; gap:9px; }
+        .top-bar-mid[data-compact="1"] .pb-bx { font-size:0.64rem; }
+        .top-bar-mid[data-compact="1"] .pb-bx b { font-size:0.68rem; }
+        @media (max-width: 1000px) { .prayer-bar { display:none; } }
         .operator-box {
             display: flex;
             align-items: center;
@@ -939,7 +959,7 @@
         .print-header { display: none; }
         .print-signatures-footer { display: none; }
         @media print {
-            .sidebar, .top-bar, .btn, .modal-overlay, #lang-toggle, #theme-toggle, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
+            .sidebar, .top-bar, .btn, .modal-overlay, .no-print, .sidebar-hover-zone, .auth-overlay, .mobile-menu-btn, .sidebar-backdrop, .workers-filter-panel, input, select, label, .badge {
                 display: none !important;
             }
             body { background: #fff !important; color: #000 !important; font-size: 11pt; display: block; direction: rtl; }
@@ -1009,8 +1029,6 @@
         .icon-inline svg { display:block; }
         .nav-icon { display:inline-flex; align-items:center; justify-content:center; width:26px; height:22px; }
         .nav-icon svg { width:20px; height:20px; }
-        #theme-toggle { display:inline-flex; align-items:center; justify-content:center; }
-        #theme-toggle svg { width:18px; height:18px; }
 
         /* تبويبات الإعدادات: شريط واحد مقسّم بدل أزرار منفصلة */
         .settings-tabs {
@@ -1096,6 +1114,16 @@
         .size-item.is-cur { color:var(--primary-text); font-weight:700; }
         .size-item .size-tick { width:12px; height:12px; display:flex; align-items:center; justify-content:center; color:var(--primary); }
         .disp-save-row { display:flex; justify-content:flex-start; margin-top:14px; }
+        /* المظهر واللغة: أدوات واضحة داخل إعدادات النظام بدل أزرار البار العلوي */
+        .disp-col-appear { display:block; width:100%; margin-bottom:14px; }
+        .appear-row { display:flex; align-items:center; gap:26px; flex-wrap:wrap; }
+        .appear-field { display:flex; align-items:center; gap:10px; }
+        .appear-label { font-size:0.88rem; color:var(--text-secondary); font-weight:600; }
+        .seg { display:inline-flex; align-items:center; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+        .seg-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; background:transparent; color:var(--text-secondary); font:inherit; font-size:0.86rem; font-weight:600; padding:6px 14px; border-radius:8px; cursor:pointer; }
+        .seg-btn:hover { color:var(--text); }
+        .seg-btn.is-on { background:rgba(var(--primary-rgb),0.12); color:var(--primary-text); }
+        .seg-btn svg { width:16px; height:16px; }
         .disp-col-head { font-weight:bold; display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.95rem; color:var(--text); }
         .disp-col-colors .palette-grid { grid-template-columns: repeat(2, 132px); gap:8px; }
         .disp-col-colors .palette-card { padding:8px; gap:6px; border-radius:10px; }
@@ -1435,9 +1463,9 @@
                 <button class="mobile-menu-btn" id="mobile-hamburger-btn" onclick="toggleMobileSidebar(true)" title="القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
                 <h1 id="page-title">لوحة التحكم</h1>
             </div>
-            <div class="top-bar-actions">
-                <button class="btn" id="lang-toggle" title="تغيير اللغة (Change Language)">EN</button>
-                <button class="btn" id="theme-toggle" title="تغيير المظهر (Theme)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+            <div class="top-bar-mid" id="top-bar-mid">
+                <div class="prayer-bar" id="prayer-bar"></div>
+                <span class="top-greet" id="top-greet" aria-live="polite"></span>
             </div>
 
         </div>
@@ -2147,6 +2175,170 @@
             });
         }
 
+        // ترحيب البار العلوي: اسم المستخدم الحالي + وقت القاهرة
+        function greetName() {
+            var raw = ((document.getElementById('current-user-display') || {}).textContent || '').trim();
+            if (!raw) { try { raw = String(DB.getCurrentUsername() || ''); } catch (e) { raw = ''; } }
+            if (raw.indexOf('@') > -1) raw = raw.split('@')[0];
+            raw = raw.replace(/[._-]+/g, ' ').trim();
+            if (/^[A-Za-z]/.test(raw)) raw = raw.replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+            return raw || 'User';
+        }
+        function greetingForHour(h) {
+            if (h >= 5 && h < 12) return 'Good morning';
+            if (h >= 12 && h < 17) return 'Good afternoon';
+            if (h >= 17 && h < 22) return 'Good evening';
+            return 'Good night';
+        }
+        function cairoHourNow() {
+            try {
+                var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                for (var i = 0; i < parts.length; i++) if (parts[i].type === 'hour') return Number(parts[i].value) % 24;
+            } catch (e) {}
+            return new Date().getHours();
+        }
+        // ===== مواقيت الصلاة — حساب محلي داخل الصفحة (بدون إنترنت ولا خدمة خارجية) =====
+        // المدينة: القاهرة (30.0444 شمالًا، 31.2357 شرقًا) — الطريقة: الهيئة المصرية العامة للمساحة
+        // الفجر 19.5° — العشاء 17.5° — العصر قياسي — المغرب عند 0.833°
+        var PRAYER_CITY = { name: 'القاهرة', lat: 30.0444, lng: 31.2357 };
+        var PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        var PRAYER_AR = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+        var PRAYER_FAKE_NOW = null; // للتجربة فقط: {y:2026,m:12,d:9,hh:13,mm:0}
+
+        function dtr(d) { return d * Math.PI / 180; }
+        function rtd(r) { return r * 180 / Math.PI; }
+        function fixAngle(a) { return a - 360 * Math.floor(a / 360); }
+        function fixHour(a) { return a - 24 * Math.floor(a / 24); }
+        function pJulian(y, m, d) {
+            if (m <= 2) { y -= 1; m += 12; }
+            var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+            return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+        }
+        function pSunPos(jd) {
+            var D = jd - 2451545.0;
+            var g = fixAngle(357.529 + 0.98560028 * D), q = fixAngle(280.459 + 0.98564736 * D);
+            var L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+            var e = 23.439 - 0.00000036 * D;
+            var RA = fixHour(rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15);
+            var decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+            return { decl: decl, eqT: q / 15 - RA };
+        }
+        function pMidDay(jd, t) { return fixHour(12 - pSunPos(jd + t).eqT); }
+        function pSunAngleTime(angle, jd, t, ccw) {
+            var lat = PRAYER_CITY.lat;
+            var decl = pSunPos(jd + t).decl, noon = pMidDay(jd, t);
+            var c = (-Math.sin(dtr(angle)) - Math.sin(dtr(decl)) * Math.sin(dtr(lat))) / (Math.cos(dtr(decl)) * Math.cos(dtr(lat)));
+            if (c > 1) c = 1; if (c < -1) c = -1;
+            var T = (1 / 15) * rtd(Math.acos(c));
+            return noon + (ccw ? -T : T);
+        }
+        function pAsrTime(factor, jd, t) {
+            var lat = PRAYER_CITY.lat, decl = pSunPos(jd + t).decl;
+            var angle = -rtd(Math.atan(1 / (factor + Math.tan(dtr(Math.abs(lat - decl))))));
+            return pSunAngleTime(angle, jd, t, false);
+        }
+        function pCairoOffset(utcMs) {
+            try {
+                var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'longOffset' }).formatToParts(new Date(utcMs));
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i].type === 'timeZoneName') {
+                        var m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(parts[i].value);
+                        if (m) return (m[1] === '-' ? -1 : 1) * (Number(m[2]) + Number(m[3] || 0) / 60);
+                    }
+                }
+            } catch (e) {}
+            return 2;
+        }
+        function pCairoNow() {
+            if (PRAYER_FAKE_NOW) return PRAYER_FAKE_NOW;
+            try {
+                var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                var o = {};
+                parts.forEach(function (x) { o[x.type] = x.value; });
+                return { y: Number(o.year), m: Number(o.month), d: Number(o.day), hh: Number(o.hour) % 24, mm: Number(o.minute) };
+            } catch (e) {
+                var n = new Date();
+                return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate(), hh: n.getHours(), mm: n.getMinutes() };
+            }
+        }
+        function prayerTimesForDay(y, m, d) {
+            var jDate = pJulian(y, m, d) - PRAYER_CITY.lng / (15 * 24);
+            var tz = pCairoOffset(Date.UTC(y, m - 1, d, 12, 0, 0));
+            var t = {
+                fajr: pSunAngleTime(19.5, jDate, 5 / 24, true),
+                dhuhr: pMidDay(jDate, 12 / 24),
+                asr: pAsrTime(1, jDate, 13 / 24),
+                maghrib: pSunAngleTime(0.833, jDate, 18 / 24, false),
+                isha: pSunAngleTime(17.5, jDate, 18 / 24, false)
+            };
+            var out = {};
+            PRAYER_KEYS.forEach(function (k) { out[k] = fixHour(t[k] + tz - PRAYER_CITY.lng / 15); });
+            return out;
+        }
+        function pMinutes(hours) { return Math.round(hours * 60); }
+        function fmtClock(hours) {
+            var tot = pMinutes(hours) % 1440; if (tot < 0) tot += 1440;
+            var hh = Math.floor(tot / 60), mi = tot % 60;
+            var ap = hh < 12 ? 'ص' : 'م', h12 = hh % 12; if (h12 === 0) h12 = 12;
+            return h12 + ':' + (mi < 10 ? '0' + mi : mi) + ' ' + ap;
+        }
+        function fmtRemain(min) {
+            if (min < 1) return 'الآن';
+            var hh = Math.floor(min / 60), mi = min % 60;
+            if (hh === 0) return 'باقي ' + mi + ' د';
+            if (mi === 0) return 'باقي ' + hh + ' س';
+            return 'باقي ' + hh + ' س ' + mi + ' د';
+        }
+        function prayerState() {
+            var n = pCairoNow();
+            var today = prayerTimesForDay(n.y, n.m, n.d);
+            var nowMin = n.hh * 60 + n.mm;
+            var next = null;
+            for (var i = 0; i < PRAYER_KEYS.length; i++) {
+                var k = PRAYER_KEYS[i], mm = pMinutes(today[k]);
+                if (mm > nowMin) { next = { key: k, min: mm }; break; }
+            }
+            if (!next) {
+                var tm = new Date(Date.UTC(n.y, n.m - 1, n.d + 1));
+                var tom = prayerTimesForDay(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
+                next = { key: 'fajr', min: 1440 + pMinutes(tom.fajr) };
+            }
+            return { times: today, next: next, remain: next.min - nowMin, nowMin: nowMin, hour: n.hh };
+        }
+        function pEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function prayerUnitHtml(st) {
+            var T = st.times, nx = st.next.key;
+            var bx = PRAYER_KEYS.map(function (k) {
+                return '<span class="pb-bx' + (k === nx ? ' is-next' : '') + '">' + PRAYER_AR[k] + ' <b>' + fmtClock(T[k]) + '</b></span>';
+            }).join('');
+            return '<span class="pb-box">' + bx + '<span class="pb-cd">' + fmtRemain(st.remain) + '</span></span>';
+        }
+        function fitPrayerBar() {
+            var mid = document.getElementById('top-bar-mid');
+            if (!mid) return;
+            mid.removeAttribute('data-compact');
+            var bar = mid.parentNode;
+            if (!bar) return;
+            var barW = bar.getBoundingClientRect().width;
+            if (!barW) return;
+            var t = document.querySelector('.top-bar-left');
+            var gap = t ? (t.getBoundingClientRect().left - mid.getBoundingClientRect().right) : 99;
+            if (mid.scrollWidth > mid.clientWidth + 1 || gap < 20) mid.setAttribute('data-compact', '1');
+        }
+        function updateTopGreeting(hourOverride) {
+            var unit = document.getElementById('prayer-bar');
+            var gEl = document.getElementById('top-greet');
+            if (!unit && !gEl) return '';
+            var st = prayerState();
+            var hr = (typeof hourOverride === 'number') ? hourOverride : st.hour;
+            if (unit) { unit.innerHTML = prayerUnitHtml(st); }
+            if (gEl) gEl.innerHTML = greetingForHour(hr) + ' Mr. <b>' + pEsc(greetName()) + '</b>';
+            fitPrayerBar();
+            return gEl ? gEl.textContent : '';
+        }
+        window.addEventListener('resize', function () { fitPrayerBar(); });
+        setInterval(function () { updateTopGreeting(); }, 30000);
+
         function checkAuth() {
             const currentUser = DB.getCurrentUsername();
             const authScreen = document.getElementById('auth-screen');
@@ -2161,6 +2353,7 @@
                 const fbUser = firebase.auth().currentUser;
                 const displayName = fbUser ? (fbUser.displayName || fbUser.email) : currentUser;
                 document.getElementById('current-user-display').textContent = displayName;
+                if (typeof updateTopGreeting === 'function') updateTopGreeting();
                 document.getElementById('company-name-sub').textContent = (DB.getOne('CompanySettings') || {}).name || '';
             }
             if (typeof renderSyncState === 'function') renderSyncState();
@@ -7541,6 +7734,7 @@
         function renderSettingsView() {
             const s = DB.getOne('CompanySettings') || {};
             const disp = getDisplaySettings();
+            const themeIsDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
             return `
                                 <div style="max-width: none;">
@@ -7623,6 +7817,26 @@
                     <!-- Tab 2: Display Settings (Colors, Font, Font Size) -->
                     <div id="tab-display-settings" style="display:${_currentSettingsTab==='display'?'block':'none'};">
                         <p style="color:var(--text-secondary); margin-bottom:15px; font-size:0.95rem;">تخصيص ألوان النظام والخطوط وحجم الخط حسب رغبتك.</p>
+
+                        <section class="disp-col disp-col-appear">
+                            <div class="disp-col-head"><span class="icon-inline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>المظهر واللغة</div>
+                            <div class="appear-row">
+                                <div class="appear-field">
+                                    <span class="appear-label">المظهر</span>
+                                    <div class="seg" role="group" aria-label="المظهر">
+                                        <button type="button" class="seg-btn ${themeIsDark ? '' : 'is-on'}" data-theme-opt="light" onclick="setTheme('light')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>فاتح</button>
+                                        <button type="button" class="seg-btn ${themeIsDark ? 'is-on' : ''}" data-theme-opt="dark" onclick="setTheme('dark')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>داكن</button>
+                                    </div>
+                                </div>
+                                <div class="appear-field">
+                                    <span class="appear-label">اللغة</span>
+                                    <div class="seg" role="group" aria-label="اللغة">
+                                        <button type="button" class="seg-btn ${currentLang === 'ar' ? 'is-on' : ''}" data-lang-opt="ar" onclick="setLang('ar')">العربية</button>
+                                        <button type="button" class="seg-btn ${currentLang === 'en' ? 'is-on' : ''}" data-lang-opt="en" onclick="setLang('en')">English</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
                         <div class="disp-cols">
                             <section class="disp-col disp-col-colors">
@@ -11271,32 +11485,37 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             if (item) navigate(item.dataset.view);
         });
 
-        // أيقونات المظهر مرسومة (SVG) بدل الإيموجي، تظهر بنفس الشكل على كل جهاز
-        const THEME_ICON_MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-        const THEME_ICON_SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            const html = document.documentElement;
-            const current = html.getAttribute('data-theme');
-            const next = current === 'light' ? 'dark' : 'light';
-            html.setAttribute('data-theme', next);
-            document.getElementById('theme-toggle').innerHTML = next === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
-            localStorage.setItem('sistym_theme', next);
-        });
+        // المظهر واللغة: أدوات في إعدادات النظام بدل أزرار البار العلوي (نفس المفاتيح والسلوك)
+        function syncAppearControls() {
+            const th = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            document.querySelectorAll('[data-theme-opt]').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-theme-opt') === th);
+            });
+            document.querySelectorAll('[data-lang-opt]').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-lang-opt') === currentLang);
+            });
+        }
 
-        document.getElementById('lang-toggle').addEventListener('click', () => {
-            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        function setTheme(next) {
+            const val = next === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', val);
+            try { localStorage.setItem('sistym_theme', val); } catch (e) {}
+            syncAppearControls();
+        }
+
+        function setLang(lang) {
+            currentLang = lang === 'en' ? 'en' : 'ar';
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-            document.getElementById('lang-toggle').textContent = currentLang === 'ar' ? 'EN' : 'ع';
             updateSidebarLabels();
             const activeNav = document.querySelector('.nav-menu .nav-item.active');
             if (activeNav) navigate(activeNav.dataset.view);
-        });
+            syncAppearControls();
+        }
 
         // Start
         const savedTheme = localStorage.getItem('sistym_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('theme-toggle').innerHTML = savedTheme === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
         updateSidebarLabels();
         renderFooterSocial();
         applySidebarState();
