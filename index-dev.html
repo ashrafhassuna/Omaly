@@ -1148,6 +1148,8 @@
         .acc-field input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:0.95rem; outline:none; transition:border-color 0.2s; }
         .acc-field input:focus { border-color:var(--primary); }
         .acc-field input[readonly] { opacity:0.75; cursor:not-allowed; }
+        .acc-field-wide { grid-column: 1 / -1; }
+        .acc-field-wide input { max-width:340px; }
         .acc-email { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
         .acc-email input { flex:1 1 190px; min-width:0; }
         .acc-badge { font-size:0.76rem; font-weight:700; padding:2px 9px; border-radius:999px; white-space:nowrap; }
@@ -8256,7 +8258,6 @@
         function renderAccountTabHtml() {
             const fbUser = firebase.auth().currentUser;
             const profileRaw = DB.getOne('profile') || {};
-            const username = DB.getCurrentUsername() || '';
             const fullName = fbUser ? (fbUser.displayName || profileRaw.fullName || '') : (profileRaw.fullName || '');
             const email = fbUser ? fbUser.email : (profileRaw.email || '');
             const mobile = profileRaw.mobile || '';
@@ -8272,14 +8273,6 @@
                             <input type="text" id="acc-fullname" value="${fullName}" placeholder="الاسم الكامل">
                         </div>
                         <div class="acc-field">
-                            <label for="acc-username">اسم المستخدم</label>
-                            <input type="text" id="acc-username" value="${username}" readonly>
-                        </div>
-                        <div class="acc-field">
-                            <label for="acc-mobile">رقم الموبايل</label>
-                            <input type="tel" id="acc-mobile" value="${mobile}" placeholder="01xxxxxxxxx">
-                        </div>
-                        <div class="acc-field">
                             <label for="acc-email">البريد الإلكتروني</label>
                             <div class="acc-email">
                                 <input type="email" id="acc-email" value="${email}" readonly>
@@ -8287,6 +8280,10 @@
                                     ? `<span class="acc-badge is-ok">مؤكد</span><button type="button" class="acc-link" onclick="openChangeEmailModal()">تغيير البريد</button>`
                                     : `<span class="acc-badge is-warn">غير مؤكد</span><button type="button" class="btn btn-sm" onclick="bannerSendVerification()">تأكيد البريد</button>`) : ''}
                             </div>
+                        </div>
+                        <div class="acc-field acc-field-wide">
+                            <label for="acc-mobile">رقم الموبايل <span style="font-weight:500; opacity:0.8;">(اختياري)</span></label>
+                            <input type="tel" id="acc-mobile" value="${mobile}" placeholder="01xxxxxxxxx">
                         </div>
                     </div>
                     <div class="acc-foot">
