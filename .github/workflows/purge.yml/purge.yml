@@ -1,0 +1,24 @@
+name: purge-history
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge two files from all history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --no-single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" work
+          cd work
+          git fetch --tags origin
+          git checkout --detach
+          for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin | grep -v '^HEAD$'); do git branch -f "$b" "refs/remotes/origin/$b"; done
+          python3 -m pip install --quiet git-filter-repo
+          git filter-repo --force --invert-paths --path index-dev.html --path frontend/system_v2.html
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --all
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --tags
+          git log --oneline -1
