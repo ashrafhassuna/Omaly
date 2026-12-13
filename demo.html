@@ -6055,7 +6055,7 @@
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة عمارة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" value="${nextBuildingNumber()}" placeholder="بيتحدد تلقائي"></div>
+                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${nextBuildingNumber()}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>اسم / وصف العمارة *</label><input type="text" id="b-name" placeholder="مثال: عمارة الأمل، سكن العمال أ"></div>
                 </div>
                 <div class="form-group"><label>العنوان / موقع العمارة</label><input type="text" id="b-addr" placeholder="مثال: الحي العاشر، المجاورة الثانية"></div>
@@ -6072,7 +6072,7 @@
             openModal(`
                 <div class="modal-header"><h3>✏️ تعديل بيانات العمارة السكنية</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم العمارة *</label><input type="text" id="b-num" value="${b.number || ''}"></div>
+                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${b.number || nextBuildingNumber()}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>اسم / وصف العمارة *</label><input type="text" id="b-name" value="${b.name || ''}"></div>
                 </div>
                 <div class="form-group"><label>العنوان / موقع العمارة</label><input type="text" id="b-addr" value="${b.address || ''}"></div>
@@ -6139,7 +6139,7 @@
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة شقة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="apt-num" value="${nextApartmentNumber(buildingId)}" placeholder="بيتحدد تلقائي"></div>
+                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${nextApartmentNumber(buildingId)}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
                 </div>
                 <div class="form-group"><label>ملاحظات الشقة</label><textarea id="apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة..."></textarea></div>
@@ -6202,7 +6202,7 @@
             openModal(`
                 <div class="modal-header"><h3>✏️ تعديل بيانات الشقة رقم: ${apt.number}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم الشقة *</label><input type="text" id="edit-apt-num" value="${apt.number}"></div>
+                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="edit-apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${apt.number}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>الدور / الطابق</label><input type="text" id="edit-apt-floor" value="${apt.floor || ''}" placeholder="مثال: الأول أو 2"></div>
                 </div>
                 <div class="form-group"><label>ملاحظات وسعة الشقة</label><textarea id="edit-apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة...">${apt.notes || ''}</textarea></div>
@@ -12044,6 +12044,26 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-back:active{transform:scale(.97);}',
             '.hv2-back:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
             '.hv2-back .ar{font-size:.9rem;line-height:1;}',
+            '.hv2-menuwrap{position:relative;display:inline-block;}',
+            '.hv2-kebab{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;cursor:pointer;font-size:1.1rem;line-height:1;padding:0;}',
+            '.hv2-kebab:hover{border-color:var(--primary);color:var(--primary);}',
+            '.hv2-kebab:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
+            '.hv2-lvlbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:0 0 12px;}',
+            '.hv2-lvlbar .hv2-back{flex:0 0 auto;}',
+            '.hv2-lvlbar .hv2-lvltitle{flex:1 1 auto;min-width:0;}',
+            '.hv2-lvlbar .hv2-lvltitle h2{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.hv2-lvlbar .hv2-lvlsub{font-size:.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;}',
+            '.hv2-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:80;min-width:178px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);padding:6px;display:none;}',
+            '.hv2-menu.is-open{display:block;}',
+            '.hv2-menu button{display:block;width:100%;text-align:start;border:0;background:transparent;color:var(--text);font:inherit;font-size:.86rem;padding:10px 11px;border-radius:8px;cursor:pointer;}',
+            '.hv2-menu button:hover{background:var(--bg);}',
+            '.hv2-menu button.is-danger{color:var(--danger);}',
+            '.hv2-menu button[disabled]{opacity:.45;cursor:not-allowed;}',
+            '.hv2-menu .sep{height:1px;background:var(--border);margin:4px 2px;}',
+            '.hv2-btn.sm{padding:5px 11px;font-size:.76rem;}',
+            '.hv2-sec .hv2-add{margin-inline-start:auto;}',
+            '.hv2-numro{background:var(--bg);border:1px solid var(--border);color:var(--text);font-weight:600;cursor:default;pointer-events:none;}',
+            '.hv2-numro:focus,.hv2-numro:active{border-color:var(--border);outline:none;box-shadow:none;}',
             '.hv2-btop{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
             '.hv2-btitle{font-weight:700;font-size:1rem;}',
             '.hv2-bstats{display:flex;gap:6px;flex-wrap:wrap;}',
@@ -12180,10 +12200,25 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return { apts: apts.length, beds: beds, occ: occ, free: Math.max(0, beds - occ), noBeds: noBeds, empty: empty };
     }
 
-    function hv2_sec(label, count) {
+    function hv2_sec(label, count, extra) {
         return '<div class="hv2-sec"><span class="t">' + label + '</span>' +
-            (count === undefined || count === null ? '' : '<span class="n">· ' + count + '</span>') + '</div>';
+            (count === undefined || count === null ? '' : '<span class="n">· ' + count + '</span>') +
+            (extra || '') + '</div>';
     }
+
+    function hv2_closeMenus() {
+        Array.prototype.forEach.call(document.querySelectorAll('.hv2-menu.is-open'), function (m) { m.classList.remove('is-open'); });
+    }
+    function hv2_toggleMenu(id, ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        var el = document.getElementById(id);
+        if (!el) return;
+        var wasOpen = el.classList.contains('is-open');
+        hv2_closeMenus();
+        if (!wasOpen) el.classList.add('is-open');
+    }
+    document.addEventListener('click', function () { hv2_closeMenus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hv2_closeMenus(); });
 
     function hv2_kpisHtml() {
         var t = hv2_totals();
@@ -12203,7 +12238,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
         var head = '<div class="hv2-head"><h2>🏠 السكن</h2>' +
             '<div class="hv2-actions">' +
-            '<button class="hv2-btn primary" onclick="openBuildingAddModal()">＋ عمارة</button>' +
             '<button class="hv2-btn" onclick="printReport(\'تقرير السكن والعماير\')">🖨️ طباعة</button>' +
             '</div></div>';
 
@@ -12231,7 +12265,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }).join('');
             return '<div class="hv2-wrap">' + head +
                 '<div class="hv2-band">' + hv2_sec('ملخص السكن') + hv2_kpisHtml() + '</div>' +
-                hv2_sec('العماير', housing.length) + '<div class="hv2-bgrid">' + cards + '</div></div>';
+                hv2_sec('العماير', housing.length, '<button class="hv2-btn sm hv2-add" onclick="openBuildingAddModal()">＋ عمارة</button>') +
+                '<div class="hv2-bgrid">' + cards + '</div></div>';
         }
 
         /* ---------- level 2: one building's apartments ---------- */
@@ -12257,20 +12292,26 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     : '<button disabled>' + (bedsD === 0 ? '＋ تسكين (مفيش سراير)' : '＋ تسكين (ممتلئة)') + '</button>';
 
                 return '<div class="hv2-wrap">' +
-                    '<div class="hv2-head" style="margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                    '<div class="hv2-lvlbar">' +
                     '<button class="hv2-back" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })"><span class="ar">→</span> رجوع</button>' +
-                    '<h2 style="margin:0;font-size:1.05rem;">شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
+                    '<div class="hv2-lvltitle"><h2>شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2></div>' +
+                    '<div class="hv2-menuwrap">' +
+                    '<button class="hv2-kebab" aria-label="خيارات الشقة" onclick="hv2_toggleMenu(\'hv2-menu-a\', event)">⋮</button>' +
+                    '<div class="hv2-menu" id="hv2-menu-a">' +
+                    '<button onclick="openApartmentEditModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل الشقة</button>' +
+                    ((bedsD > 0 && freeD > 0)
+                        ? '<button onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تسكين</button>'
+                        : '<button disabled>' + (bedsD === 0 ? 'تسكين (مفيش سراير)' : 'تسكين (ممتلئة)') + '</button>') +
+                    '<div class="sep"></div>' +
+                    '<button class="is-danger" onclick="deleteApartment(' + current.id + ', \'' + hv2_esc(openApt) + '\')">حذف الشقة</button>' +
                     '</div></div>' +
+                    '</div>' +
                     '<div class="hv2-band">' + hv2_sec('أرقام الشقة') +
                     '<div class="hv2-bstats">' +
                     '<span><b>' + bedsD + '</b>سرير</span><span><b>' + occD + '</b>مشغول</span><span><b>' + freeD + '</b>فاضي</span></div></div>' +
                     '<div class="hv2-card" style="margin-bottom:10px;"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
                     '<div class="hv2-cactions"><button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل المحتويات</button></div></div>' +
-                    '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">👥 الساكنين</h4>' + peopleD +
-                    '<div class="hv2-cactions">' + assignD + '</div></div>' +
-                    '<div class="hv2-cactions" style="border:0;margin-top:10px;">' +
-                    '<button onclick="openApartmentEditModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل الشقة</button>' +
-                    '<button class="is-danger" onclick="deleteApartment(' + current.id + ', \'' + hv2_esc(openApt) + '\')">حذف الشقة</button></div>' +
+                    '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">👥 الساكنين</h4>' + peopleD + '</div>' +
                     '</div>';
             }
         }
@@ -12289,13 +12330,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 '</button>';
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
-        var sub = '<div class="hv2-head" style="margin-bottom:10px;">' +
-            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        var sub = '<div class="hv2-lvlbar">' +
             '<button class="hv2-back" onclick="navigate(\'housing\', {})"><span class="ar">→</span> العماير</button>' +
-            '<h2 style="margin:0;font-size:1.05rem;">' + hv2_esc(current.name || current.number || '') + (current.address ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(current.address) + '</span>' : '') + '</h2>' +
-            '</div>' +
-            '<div class="hv2-actions"><button class="hv2-btn" onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
-            '<button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ شقة</button></div>' +
+            '<div class="hv2-lvltitle"><h2>' + hv2_esc(current.name || current.number || '') + '</h2>' +
+            (current.address ? '<div class="hv2-lvlsub">' + hv2_esc(current.address) + '</div>' : '') + '</div>' +
+            '<div class="hv2-menuwrap">' +
+            '<button class="hv2-kebab" aria-label="خيارات العمارة" onclick="hv2_toggleMenu(\'hv2-menu-b\', event)">⋮</button>' +
+            '<div class="hv2-menu" id="hv2-menu-b">' +
+            '<button onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
+            '<button onclick="openApartmentAddModal(' + current.id + ')">إضافة شقة</button>' +
+            '<div class="sep"></div>' +
+            '<button class="is-danger" onclick="deleteBuilding(' + current.id + ')">حذف العمارة</button>' +
+            '</div></div>' +
             '</div>' +
             '<div class="hv2-band">' + hv2_sec('أرقام العمارة') +
             '<div class="hv2-bstats">' +
