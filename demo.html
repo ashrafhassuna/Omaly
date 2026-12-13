@@ -12077,8 +12077,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-pick{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);cursor:pointer;}',
             '.hv2-pick input{width:18px;height:18px;flex:0 0 auto;}',
             '.hv2-picklist{max-height:44vh;overflow:auto;margin:8px 0;}',
-            '.hv2-qtyrow{content-visibility:auto;contain-intrinsic-size:auto 38px;}',
-            '.hv2-qtybox{max-height:52vh;overflow:auto;}',
+            '.hv2-cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:46vh;overflow:auto;}',
+            '@media(max-width:560px){.hv2-cgrid{grid-template-columns:1fr;}}',
+            '.hv2-citem{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--bg);}',
+            '.hv2-cname{font-size:.82rem;color:var(--text);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.hv2-step{display:flex;align-items:center;gap:6px;}',
+            '.hv2-step button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;line-height:1;cursor:pointer;}',
+            '.hv2-step input{width:58px;text-align:center;padding:5px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-family:inherit;}',
+            '.hv2-addline{display:flex;gap:8px;align-items:center;margin-top:10px;}',
+            '.hv2-totalbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}',
             '.hv2-btop{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
             '.hv2-btitle{font-weight:700;font-size:1rem;}',
             '.hv2-bstats{display:flex;gap:6px;flex-wrap:wrap;}',
@@ -12397,32 +12404,89 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="hv2-btn" onclick="closeModal()">إلغاء</button></div>');
     }
 
+    function hv2ContentRow(i, q) {
+        return '<div class="hv2-citem" id="hv2-crow-' + i.id + '">' +
+            '<div class="hv2-cname">' + hv2_esc(i.name) + '</div>' +
+            '<div class="hv2-step">' +
+            '<button type="button" onclick="hv2Step(' + i.id + ',-1)">−</button>' +
+            '<input class="hv2-qty" type="number" min="0" step="1" value="' + q + '" id="hv2-q-' + i.id + '" oninput="hv2BedTotal()">' +
+            '<button type="button" onclick="hv2Step(' + i.id + ',1)">+</button>' +
+            '</div></div>';
+    }
+    function hv2Step(itemId, delta) {
+        var el = document.getElementById('hv2-q-' + itemId);
+        if (!el) return;
+        el.value = Math.max(0, Math.floor(Number(el.value) || 0) + delta);
+        hv2BedTotal();
+    }
+    function hv2BedTotal() {
+        var bedEl = document.getElementById('hv2-bed-item');
+        var out = document.getElementById('hv2-bedcount');
+        if (!out) return;
+        var q = 0;
+        if (bedEl && bedEl.value) {
+            var inp = document.getElementById('hv2-q-' + bedEl.value);
+            if (inp) q = Math.max(0, Math.floor(Number(inp.value) || 0));
+        }
+        out.textContent = q;
+    }
+    function hv2AddContentRow() {
+        var sel = document.getElementById('hv2-add-item');
+        if (!sel || !sel.value) return;
+        var id = sel.value;
+        var it = hv2_item(id);
+        var grid = document.getElementById('hv2-cgrid');
+        var empty = document.getElementById('hv2-cempty');
+        if (empty) empty.style.display = 'none';
+        if (grid && it && !document.getElementById('hv2-q-' + id)) {
+            grid.insertAdjacentHTML('beforeend', hv2ContentRow(it, 1));
+        }
+        sel.value = '';
+        hv2RefreshAddOptions();
+        hv2BedTotal();
+    }
+    function hv2RefreshAddOptions() {
+        var sel = document.getElementById('hv2-add-item');
+        if (!sel) return;
+        var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
+        var opts = '<option value="">اختار صنف…</option>';
+        items.forEach(function (i) {
+            if (document.getElementById('hv2-q-' + i.id)) return;
+            opts += '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+        });
+        sel.innerHTML = opts;
+    }
     function openApartmentContentsModal(buildingId, aptNumber) {
         var apt = hv2_apt(buildingId, aptNumber);
         if (!apt) return;
         var cur = {};
         hv2_contents(apt).forEach(function (c) { cur[Number(c.itemId)] = Number(c.qty) || 0; });
         var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
-        var rows = items.map(function (i) {
-            var q = cur[Number(i.id)] || 0;
-            return '<div class="hv2-row hv2-qtyrow" style="margin-bottom:6px;"><span>' + hv2_esc(i.name) + '</span>' +
-                '<input class="hv2-qty" type="number" min="0" step="1" value="' + q + '" id="hv2-q-' + i.id + '"></div>';
-        }).join('');
-        var opts = '<option value="">— بدون —</option>' + items.map(function (i) {
+        var shown = items.filter(function (i) { return (cur[Number(i.id)] || 0) > 0; });
+        var rows = shown.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
+        var bedOpts = '<option value="">— بدون —</option>' + shown.map(function (i) {
             var sel = Number(apt.bedItemId) === Number(i.id) ? ' selected' : '';
             return '<option value="' + i.id + '"' + sel + '>' + hv2_esc(i.name) + '</option>';
         }).join('');
-
         openModal('' +
             '<div class="modal-header"><h3>📦 محتويات شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
-            '<p class="hv2-muted">اكتب الكمية الموجودة في الشقة. عدد السراير هو السعة: كل سرير = ساكن واحد.</p>' +
-            '<div class="form-group"><label>صنف السرير (منه بتتحسب السعة) *</label>' +
-            '<select id="hv2-bed-item" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
-            '<div class="form-group"><label>محتويات الشقة</label><div class="hv2-qtybox">' + rows + '</div></div>' +
-            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">' +
+            '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
+            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 10px;">مفيش محتويات مسجلة. ضيف صنف من تحت.</div>' +
+            '<div class="hv2-addline">' +
+            '<select id="hv2-add-item" style="flex:1 1 auto;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' +
+            '<option value="">اختار صنف…</option>' + items.filter(function (i) { return (cur[Number(i.id)] || 0) <= 0; }).map(function (i) {
+                return '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+            }).join('') + '</select>' +
+            '<button class="hv2-btn" onclick="hv2AddContentRow()">＋ إضافة صنف</button>' +
+            '</div>' +
+            '<div class="form-group" style="margin-top:12px;"><label>صنف السرير (منه بتتحسب السعة)</label>' +
+            '<select id="hv2-bed-item" onchange="hv2BedTotal()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + bedOpts + '</select></div>' +
+            '<div class="hv2-totalbar"><span>إجمالي السراير: <b id="hv2-bedcount">0</b></span>' +
+            '<span style="display:inline-flex;gap:10px;">' +
             '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
             '<button class="hv2-btn primary" onclick="saveApartmentContents(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 حفظ</button>' +
-            '</div>');
+            '</span></div>');
+        hv2BedTotal();
     }
 
     function saveApartmentContents(buildingId, aptNumber) {
