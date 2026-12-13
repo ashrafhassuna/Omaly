@@ -1522,7 +1522,7 @@
         put("Warehouses", [{"id": 1, "code": "WH-D1", "name": "المخزن الرئيسي", "location": "الدور الأرضي", "responsible": "أ. كريم منصور", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 2, "code": "WH-D2", "name": "مخزن السكن", "location": "بجوار عمارة العاملين", "responsible": "أ. منى رشاد", "status": "Active", "notes": "بيانات تجريبية"}]);
         put("CustodyItems", [{"id": 1, "code": "ITM-D1", "name": "خوذة أمان", "category": "EMPLOYEE", "type": "Uniform", "unit": "قطعة", "minStock": 10, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 2, "code": "ITM-D2", "name": "جاكيت عمل", "category": "EMPLOYEE", "type": "Uniform", "unit": "قطعة", "minStock": 10, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 3, "code": "ITM-D3", "name": "حذاء سيفتي", "category": "EMPLOYEE", "type": "Shoes", "unit": "زوج", "minStock": 5, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 4, "code": "ITM-D4", "name": "لابتوب", "category": "ADMIN", "type": "Electronics", "unit": "جهاز", "minStock": 1, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 5, "code": "ITM-D5", "name": "سرير مفرد", "category": "HOUSING", "type": "Furniture", "unit": "قطعة", "minStock": 2, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 6, "code": "ITM-D6", "name": "بوتاجاز", "category": "HOUSING", "type": "Furniture", "unit": "جهاز", "minStock": 1, "status": "Active", "notes": "بيانات تجريبية"}, {"id": 7, "code": "ITM-D7", "name": "مروحة سقف", "category": "HOUSING", "type": "Furniture", "unit": "جهاز", "minStock": 1, "status": "Active", "notes": "بيانات تجريبية"}]);
         put("Supervisors", [{"id": 1, "code": "SUP-D1", "name": "أ. كريم منصور", "jobTitle": "مشرف عهد", "mobile": "01000000003", "personalMobile": "", "factoryIds": [1, 2], "status": "Active", "notes": "بيانات تجريبية"}]);
-        put("Housing", [{"id": 1, "number": "1", "name": "عمارة العاملين أ", "address": "شارع المصانع", "notes": "بيانات تجريبية", "apartments": [{"number": "1", "floor": "أرضي", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 4}, {"itemId": 6, "qty": 1}]}, {"number": "2", "floor": "أول", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 2}, {"itemId": 7, "qty": 1}]}]}, {"id": 2, "number": "2", "name": "عمارة العاملين ب", "address": "شارع المصانع", "notes": "بيانات تجريبية", "apartments": [{"number": "1", "floor": "أرضي", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 3}, {"itemId": 6, "qty": 1}]}, {"number": "2", "floor": "أول", "notes": "", "bedItemId": 5, "contents": []}]}]);
+        put("Housing", [{"id": 1, "number": "1", "name": "عمارة العاملين أ", "address": "شارع المصانع", "notes": "بيانات تجريبية", "apartments": [{"number": "1", "name": "الشقة الأرضية", "floor": "أرضي", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 4}, {"itemId": 6, "qty": 1}]}, {"number": "2", "name": "الشقة الأولي", "floor": "أول", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 2}, {"itemId": 7, "qty": 1}]}]}, {"id": 2, "number": "2", "name": "عمارة العاملين ب", "address": "شارع المصانع", "notes": "بيانات تجريبية", "apartments": [{"number": "1", "name": "الشقة الأرضية", "floor": "أرضي", "notes": "", "bedItemId": 5, "contents": [{"itemId": 5, "qty": 3}, {"itemId": 6, "qty": 1}]}, {"number": "2", "name": "الشقة الأولي", "floor": "أول", "notes": "", "bedItemId": 5, "contents": []}]}]);
         put("Workers", [{"id": 1, "code": "W-D001", "name": "أحمد سعيد إبراهيم", "mobile": "01000000101", "nationalId": "", "factoryId": 1, "buildingId": 1, "apartment": "1", "startDate": "2025-03-01", "jobTitle": "عامل إنتاج", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 2, "code": "W-D002", "name": "محمد عبد الله حسن", "mobile": "01000000102", "nationalId": "", "factoryId": 1, "buildingId": 1, "apartment": "2", "startDate": "2025-05-11", "jobTitle": "عامل إنتاج", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 3, "code": "W-D003", "name": "مصطفى كامل رمضان", "mobile": "01000000103", "nationalId": "", "factoryId": 2, "buildingId": "", "apartment": "", "startDate": "2025-08-20", "jobTitle": "عامل تعبئة", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 4, "code": "W-D004", "name": "سيد إبراهيم علي", "mobile": "01000000104", "nationalId": "", "factoryId": 2, "buildingId": "", "apartment": "", "startDate": "2026-01-14", "jobTitle": "عامل تعبئة", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 5, "code": "W-D005", "name": "هدى محمد صالح", "mobile": "01000000105", "nationalId": "", "factoryId": 1, "buildingId": "", "apartment": "", "startDate": "2026-02-02", "jobTitle": "مراقب جودة", "status": "Active", "notes": "بيانات تجريبية"}, {"id": 6, "code": "W-D006", "name": "علاء فتحي عبد الحميد", "mobile": "01000000106", "nationalId": "", "factoryId": 1, "buildingId": "", "apartment": "", "startDate": "2025-09-09", "jobTitle": "عامل إنتاج", "status": "Left", "exitDate": "2026-11-20", "exitNotes": "استقالة — بيانات تجريبية", "prevHousingText": "", "notes": "بيانات تجريبية"}]);
         put("Transactions", [{"id": 1, "date": "2026-11-01", "type": "STOCK_IN", "warehouseId": 1, "workerId": null, "itemId": 1, "quantity": 50, "condition": "NEW", "operator": "demo", "notes": "توريد تجريبي"}, {"id": 2, "date": "2026-11-01", "type": "STOCK_IN", "warehouseId": 1, "workerId": null, "itemId": 2, "quantity": 40, "condition": "NEW", "operator": "demo", "notes": "توريد تجريبي"}, {"id": 3, "date": "2026-11-01", "type": "STOCK_IN", "warehouseId": 1, "workerId": null, "itemId": 3, "quantity": 30, "condition": "NEW", "operator": "demo", "notes": "توريد تجريبي"}, {"id": 4, "date": "2026-11-02", "type": "STOCK_IN", "warehouseId": 2, "workerId": null, "itemId": 5, "quantity": 12, "condition": "NEW", "operator": "demo", "notes": "توريد تجريبي"}, {"id": 5, "date": "2026-11-05", "type": "ISSUE", "targetType": "WORKER", "workerId": 1, "warehouseId": 1, "itemId": 1, "quantity": 2, "condition": "NEW", "operator": "demo", "notes": "صرف تجريبي"}, {"id": 6, "date": "2026-11-05", "type": "ISSUE", "targetType": "WORKER", "workerId": 1, "warehouseId": 1, "itemId": 2, "quantity": 2, "condition": "NEW", "operator": "demo", "notes": "صرف تجريبي"}, {"id": 7, "date": "2026-11-06", "type": "ISSUE", "targetType": "WORKER", "workerId": 2, "warehouseId": 1, "itemId": 1, "quantity": 1, "condition": "NEW", "operator": "demo", "notes": "صرف تجريبي", "reversed": true}, {"id": 8, "date": "2026-11-06", "type": "ISSUE", "targetType": "WORKER", "workerId": 2, "warehouseId": 1, "itemId": 3, "quantity": 1, "condition": "NEW", "operator": "demo", "notes": "صرف تجريبي"}, {"id": 9, "date": "2026-11-10", "type": "ISSUE", "targetType": "WORKER", "workerId": 6, "warehouseId": 1, "itemId": 1, "quantity": 3, "condition": "NEW", "operator": "demo", "notes": "صرف لعامل خرج معه عهدة — بيانات تجريبية"}, {"id": 10, "date": "2026-11-12", "type": "RETURN_USED", "targetType": "WORKER", "workerId": 1, "warehouseId": 1, "itemId": 2, "quantity": 1, "condition": "RETURNED_USED", "operator": "demo", "notes": "رد عهدة - مستعمل صالح"}, {"id": 11, "date": "2026-11-15", "type": "LOST", "targetType": "WORKER", "workerId": 2, "warehouseId": 1, "itemId": 3, "quantity": 1, "condition": "LOST", "operator": "demo", "notes": "رد عهدة - مفقود"}, {"id": 12, "date": "2026-11-18", "type": "ISSUE", "targetType": "SUPERVISOR", "supervisorId": 1, "warehouseId": 1, "itemId": 4, "quantity": 1, "condition": "NEW", "operator": "demo", "notes": "صرف تجريبي"}, {"id": 13, "date": "2026-11-20", "type": "REVERSAL", "targetType": "WORKER", "workerId": 2, "warehouseId": 1, "itemId": 1, "quantity": 1, "condition": "NEW", "operator": "demo", "notes": "إلغاء صرف عهدة #7", "relatedTransactionId": 7, "reversedTxId": 7}]);
         put("Purchases", [{"id": 1, "date": "2026-11-01", "supplier": "مورد تجريبي", "warehouseId": 1, "itemId": 1, "quantity": 50, "condition": "NEW", "operator": "demo", "notes": "بيانات تجريبية", "reversed": false, "txId": 1}]);
@@ -12082,6 +12082,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-citem:last-child{border-bottom:none;}',
             '.hv2-cname{flex:1 1 auto;min-width:0;font-size:.85rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
             '.hv2-step{display:flex;align-items:center;gap:4px;flex:0 0 auto;}',
+            '.hv2-cdel{border:none;background:transparent;color:var(--muted,#94a3b8);font-size:15px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer;flex:0 0 auto;}',
+            '.hv2-cdel:hover{color:#dc2626;background:rgba(220,38,38,.09);}',
+            '.hv2-citem.hv2-gone{display:none;}',
+            '.hv2-restoreline{margin:6px 0 0;display:none;}',
+            '.hv2-restoreline button{border:none;background:transparent;color:var(--primary,#4f46e5);font:inherit;font-size:.78rem;cursor:pointer;padding:2px 0;text-decoration:underline;}',
             '.hv2-step button{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem;line-height:1;padding:0;cursor:pointer;}',
             '.hv2-step input{width:44px;text-align:center;padding:3px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:inherit;font-size:.85rem;}',
             '.hv2-addline{display:flex;gap:8px;align-items:center;margin-top:10px;}',
@@ -12414,7 +12419,30 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<button type="button" onclick="hv2Step(' + i.id + ',-1)">−</button>' +
             '<input class="hv2-qty" type="number" min="0" step="1" value="' + q + '" id="hv2-q-' + i.id + '" oninput="hv2BedTotal()">' +
             '<button type="button" onclick="hv2Step(' + i.id + ',1)">+</button>' +
-            '</div></div>';
+            '</div>' +
+            '<button type="button" class="hv2-cdel" title="حذف الصنف" aria-label="حذف الصنف" onclick="hv2RemoveContentRow(' + i.id + ')">×</button>' +
+            '</div>';
+    }
+    function hv2RemoveContentRow(itemId) {
+        var row = document.getElementById('hv2-crow-' + itemId);
+        if (!row) return;
+        var inp = document.getElementById('hv2-q-' + itemId);
+        if (inp) inp.value = 0;
+        row.classList.add('hv2-gone');
+        hv2BedTotal();
+        hv2RefreshRestore();
+    }
+    function hv2RestoreContentRows() {
+        Array.prototype.forEach.call(document.querySelectorAll('.hv2-citem.hv2-gone'), function (r) { r.classList.remove('hv2-gone'); });
+        hv2RefreshRestore();
+    }
+    function hv2RefreshRestore() {
+        var line = document.getElementById('hv2-restoreline');
+        if (!line) return;
+        var n = document.querySelectorAll('.hv2-citem.hv2-gone').length;
+        line.style.display = n ? 'block' : 'none';
+        var b = line.querySelector('button');
+        if (b) b.textContent = '↺ رجّع اللي شلته (' + n + ')';
     }
     function hv2Step(itemId, delta) {
         var el = document.getElementById('hv2-q-' + itemId);
@@ -12435,51 +12463,17 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         });
         out.textContent = total;
     }
-    function hv2AddContentRow() {
-        var sel = document.getElementById('hv2-add-item');
-        if (!sel || !sel.value) return;
-        var id = sel.value;
-        var it = hv2_item(id);
-        var grid = document.getElementById('hv2-cgrid');
-        var empty = document.getElementById('hv2-cempty');
-        if (empty) empty.style.display = 'none';
-        if (grid && it && !document.getElementById('hv2-q-' + id)) {
-            grid.insertAdjacentHTML('beforeend', hv2ContentRow(it, 1));
-        }
-        sel.value = '';
-        hv2RefreshAddOptions();
-        hv2BedTotal();
-    }
-    function hv2RefreshAddOptions() {
-        var sel = document.getElementById('hv2-add-item');
-        if (!sel) return;
-        var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
-        var opts = '<option value="">اختار صنف…</option>';
-        items.forEach(function (i) {
-            if (document.getElementById('hv2-q-' + i.id)) return;
-            opts += '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
-        });
-        sel.innerHTML = opts;
-    }
     function openApartmentContentsModal(buildingId, aptNumber) {
         var apt = hv2_apt(buildingId, aptNumber);
         if (!apt) return;
         var cur = {};
         hv2_contents(apt).forEach(function (c) { cur[Number(c.itemId)] = Number(c.qty) || 0; });
         var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
-        var shown = items.filter(function (i) { return (cur[Number(i.id)] || 0) > 0; });
-        var rows = shown.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
+        var rows = items.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
         openModal('' +
-            '<div class="modal-header"><h3>📦 محتويات شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
-            '<div class="hv2-addline" style="margin:0 0 10px;">' +
-            '<select id="hv2-add-item" style="flex:1 1 auto;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' +
-            '<option value="">اختار صنف…</option>' + items.filter(function (i) { return (cur[Number(i.id)] || 0) <= 0; }).map(function (i) {
-                return '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
-            }).join('') + '</select>' +
-            '<button class="hv2-btn" onclick="hv2AddContentRow()">＋ إضافة صنف</button>' +
-            '</div>' +
+            '<div class="modal-header"><h3>📦 محتويات ' + hv2_esc(hv2_aptName(apt)) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
             '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
-            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 10px;">مفيش محتويات مسجلة. ضيف صنف من فوق.</div>' +
+            '<div class="hv2-restoreline" id="hv2-restoreline"><button type="button" onclick="hv2RestoreContentRows()">↺ رجّع اللي شلته</button></div>' +
             '<div class="hv2-totalbar" style="justify-content:flex-end;">' +
             '<span style="display:inline-flex;gap:10px;">' +
             '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
