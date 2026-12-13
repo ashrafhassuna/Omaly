@@ -12268,10 +12268,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var sel = Number(selectedBuildingId || (currentFilterState && currentFilterState.selectedBuildingId) || 0);
         var current = sel ? hv2_building(sel) : null;
 
-        var head = '<div class="hv2-head"><h2>🏠 السكن</h2>' +
-            '<div class="hv2-actions">' +
-            '<button class="hv2-btn" onclick="printReport(\'تقرير السكن والعماير\')">🖨️ طباعة</button>' +
-            '</div></div>';
+        var head = '<div class="hv2-lvlbar">' +
+            '<div class="hv2-lvltitle"><h2>🏠 السكن</h2></div>' +
+            '<div class="hv2-menuwrap">' +
+            '<button class="hv2-kebab" aria-label="خيارات السكن" onclick="hv2_toggleMenu(\'hv2-menu-h\', event)">⋮</button>' +
+            '<div class="hv2-menu" id="hv2-menu-h">' +
+            '<button onclick="openBuildingAddModal()">إضافة عمارة</button>' +
+            '<button onclick="printReport(\'تقرير السكن والعماير\')">طباعة</button>' +
+            '</div></div>' +
+            '</div>';
 
         if (!housing.length) {
             return '<div class="hv2-wrap">' + head +
@@ -12297,7 +12302,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }).join('');
             return '<div class="hv2-wrap">' + head +
                 '<div class="hv2-band">' + hv2_sec('ملخص السكن') + hv2_kpisHtml() + '</div>' +
-                hv2_sec('العماير', housing.length, '<button class="hv2-btn sm hv2-add" onclick="openBuildingAddModal()">＋ عمارة</button>') +
+                hv2_sec('العماير', housing.length) +
                 '<div class="hv2-bgrid">' + cards + '</div></div>';
         }
 
