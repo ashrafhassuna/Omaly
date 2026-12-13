@@ -12331,7 +12331,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
         var sub = '<div class="hv2-lvlbar">' +
-            '<button class="hv2-back" onclick="navigate(\'housing\', {})"><span class="ar">→</span> العماير</button>' +
+            '<button class="hv2-back" onclick="navigate(\'housing\', {})"><span class="ar">→</span> رجوع</button>' +
             '<div class="hv2-lvltitle"><h2>' + hv2_esc(current.name || current.number || '') + '</h2>' +
             (current.address ? '<div class="hv2-lvlsub">' + hv2_esc(current.address) + '</div>' : '') + '</div>' +
             '<div class="hv2-menuwrap">' +
