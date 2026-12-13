@@ -12566,7 +12566,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             showPhoneEntryNote();
             return true;
         }
-        ['deleteFactory','deleteWarehouse','deleteCustodyItem','confirmImportExecution','saveSupervisorData','deleteSupervisor','saveBuildingData','deleteBuilding','saveApartmentData','deleteApartment','saveApartmentEdit','saveWorkerHousingAssignment','unassignWorkerFromHousing','executeAuditRollback','executeAuditRestore','savePurchaseEntry','cancelPurchaseEntry','saveIssuanceEntry','cancelIssuanceEntry','saveUserProfile','saveTransactionEdit','saveWorkerData','saveFactoryData','saveWarehouseData','saveCustodyItemData','submitModalScrap','submitStockIn','submitModalIssue','submitModalReturn','confirmWorkerExit','saveCompanySettings'].forEach(function (fnName) {
+        ['deleteFactory','deleteWarehouse','deleteCustodyItem','confirmImportExecution','saveSupervisorData','deleteSupervisor','executeAuditRollback','executeAuditRestore','savePurchaseEntry','cancelPurchaseEntry','saveIssuanceEntry','cancelIssuanceEntry','saveUserProfile','saveTransactionEdit','saveWorkerData','saveFactoryData','saveWarehouseData','saveCustodyItemData','submitModalScrap','submitStockIn','submitModalIssue','submitModalReturn','confirmWorkerExit','saveCompanySettings'].forEach(function (fnName) {
             var orig = window[fnName];
             if (typeof orig !== 'function') return;
             window[fnName] = function () {
