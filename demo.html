@@ -12215,7 +12215,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     ? '<button class="is-primary" onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">＋ تسكين</button>'
                     : '<button disabled>' + (bedsD === 0 ? '＋ تسكين (مفيش سراير)' : '＋ تسكين (ممتلئة)') + '</button>';
 
-                return '<div class="hv2-wrap">' + head + hv2_kpisHtml() +
+                return '<div class="hv2-wrap">' +
                     '<div class="hv2-head" style="margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                     '<button class="hv2-btn" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })">← شقق عمارة ' + hv2_esc(current.number || '') + '</button>' +
                     '<h2 style="margin:0;font-size:1.05rem;">🚪 شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted">· ' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
@@ -12234,8 +12234,19 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         }
 
         var aptCards = apts.map(function (apt) {
+            var ab = hv2_beds(apt);
+            var ao = Math.min(hv2_occupants(current.id, apt.number).length, ab);
+            var af = Math.max(0, ab - ao);
+            var apill = ab === 0
+                ? '<span class="hv2-pill is-full">مفيش سراير</span>'
+                : '<span class="hv2-pill ' + (af > 0 ? 'is-ok' : 'is-full') + '">' + (af > 0 ? af + ' سرير فاضي' : 'ممتلئة') + '</span>';
             return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
-                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span><span class="hv2-muted">›</span></div>' +
+                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span>' + apill + '</div>' +
+                '<div class="hv2-bstats">' +
+                '<span><b>' + ab + '</b>سرير</span>' +
+                '<span><b>' + ao + '</b>مشغول</span>' +
+                '<span><b>' + af + '</b>فاضي</span>' +
+                '</div>' +
                 '</button>';
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
@@ -12247,9 +12258,14 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<div class="hv2-actions"><button class="hv2-btn" onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
             '<button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ شقة</button></div>' +
             '</div>' +
-            '<p class="hv2-sub">' + bs.apts + ' شقة · ' + bs.beds + ' سرير · مشغول ' + bs.occ + ' · فاضي ' + bs.free + '</p>';
+            '<div class="hv2-bstats" style="margin-bottom:12px;">' +
+            '<span><b>' + bs.apts + '</b>شقة</span>' +
+            '<span><b>' + bs.beds + '</b>سرير</span>' +
+            '<span><b>' + bs.occ + '</b>مشغول</span>' +
+            '<span><b>' + bs.free + '</b>فاضي</span>' +
+            '</div>';
 
-        return '<div class="hv2-wrap">' + head + hv2_kpisHtml() + sub + '<div class="hv2-grid">' + aptCards + '</div></div>';
+        return '<div class="hv2-wrap">' + sub + '<div class="hv2-grid">' + aptCards + '</div></div>';
     }
 
     function hv2_openVacateModal(buildingId, aptNumber) {
