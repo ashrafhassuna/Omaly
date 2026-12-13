@@ -9440,6 +9440,7 @@ function nextWorkerCode(reserved) {
                     workers[idx].prevApartment = curA;
                     workers[idx].prevHousingText = (bName + (curA ? ' (شقة ' + curA + ')' : '')).trim();
                 }
+                hv2_logHousing(workers[idx], curB, curA, '', '');
                 workers[idx].buildingId = '';
                 workers[idx].apartment = '';
             } else {
@@ -9617,6 +9618,7 @@ const jobTitle = document.getElementById('w-jobtitle').value.trim();
                         workers[idx].prevApartment = curApartment;
                         workers[idx].prevHousingText = `${bName} ${curApartment ? `(شقة ${curApartment})` : ''}`.trim();
                     }
+                    hv2_logHousing(workers[idx], curBuildingId, curApartment, '', '');
                     workers[idx].buildingId = '';
                     workers[idx].apartment = '';
                 } else {
@@ -11201,6 +11203,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 workers[idx].prevBuildingId = workers[idx].buildingId;
                 workers[idx].prevApartment = workers[idx].apartment || '';
                 workers[idx].prevHousingText = `${bName} ${workers[idx].apartment ? `(شقة ${workers[idx].apartment})` : ''}`.trim();
+                hv2_logHousing(workers[idx], workers[idx].buildingId, workers[idx].apartment, '', '');
                 workers[idx].buildingId = '';
                 workers[idx].apartment = '';
             }
@@ -12087,6 +12090,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-citem.hv2-gone{display:none;}',
             '.hv2-restoreline{margin:6px 0 0;display:none;}',
             '.hv2-restoreline button{border:none;background:transparent;color:var(--primary,#4f46e5);font:inherit;font-size:.78rem;cursor:pointer;padding:2px 0;text-decoration:underline;}',
+            '.hv2-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;}',
+            '@media(max-width:560px){.hv2-rgrid{grid-template-columns:1fr;}}',
+            '.hv2-rdef{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;padding:3px 0;border-bottom:1px solid var(--border);}',
+            '.hv2-rdef span{color:var(--muted,#94a3b8);}',
+            '.hv2-rdef b{font-weight:700;}',
             '.hv2-step button{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem;line-height:1;padding:0;cursor:pointer;}',
             '.hv2-step input{width:44px;text-align:center;padding:3px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:inherit;font-size:.85rem;}',
             '.hv2-addline{display:flex;gap:8px;align-items:center;margin-top:10px;}',
@@ -12322,8 +12330,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 var freeD = Math.max(0, bedsD - occD);
                 var peopleD = hv2_occupants(current.id, openApt).map(function (w) {
                     return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(w.name) + ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
-                        '<span style="display:inline-flex;gap:6px;"><button onclick="openMoveWorkerHousingModal(' + w.id + ', ' + current.id + ', \'' + hv2_esc(openApt) + '\')">نقل</button>' +
-                        '<button onclick="unassignWorkerFromHousing(' + w.id + ', ' + current.id + ')">إخلاء</button></span></div>';
+                        '<span style="display:inline-flex;gap:6px;"><button onclick="hv2OpenResidentModal(' + w.id + ', ' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل</button></span></div>';
                 }).join('') || '<div class="hv2-muted">مفيش ساكنين</div>';
                 var contentsD = hv2_contents(aptD).map(function (c) {
                     return '<div class="hv2-row" style="margin-bottom:6px;"><span>' + hv2_esc(hv2_itemName(c.itemId)) + '</span><b>' + (Number(c.qty) || 0) + '</b></div>';
@@ -12727,6 +12734,70 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         boxes.forEach(function (b) { hv2_assignOne(b.value, buildingId, aptNumber); });
         closeModal();
         navigate('housing', { selectedBuildingId: buildingId, apartment: String(aptNumber) });
+    }
+    function hv2OpenResidentModal(workerId, buildingId, aptNumber) {
+        var workers = DB.get('Workers') || [];
+        var w = null;
+        workers.forEach(function (x) { if (Number(x.id) === Number(workerId)) w = x; });
+        if (!w) return;
+        var fac = null;
+        (DB.get('Factories') || []).forEach(function (f) { if (Number(f.id) === Number(w.factoryId)) fac = f; });
+        function def(k, v) { return '<div class="hv2-rdef"><span>' + k + '</span><b>' + hv2_esc(v || '—') + '</b></div>'; }
+        var data =
+            def('الكود', w.code) + def('الاسم', w.name) +
+            def('الوظيفة', w.jobTitle) + def('المصنع', fac ? (fac.name || fac.number) : '') +
+            def('الموبايل', w.mobile) + def('السكن الحالي', hv2_housingLabel(w.buildingId, w.apartment)) +
+            def('الحالة', w.status === 'Active' ? 'على قوته' : (w.status === 'Left' ? 'مستقيل' : 'منتهي الخدمة')) +
+            def('تاريخ التعيين', w.startDate);
+        var housing = DB.get('Housing') || [];
+        var opts = '';
+        housing.forEach(function (b) {
+            (b.apartments || []).forEach(function (a) {
+                if (String(b.id) === String(w.buildingId) && String(a.number) === String(w.apartment)) return;
+                var fr = hv2_freeBeds(b.id, a.number);
+                if (fr <= 0) return;
+                opts += '<option value="' + b.id + '|' + hv2_esc(a.number) + '">' + hv2_esc(hv2_housingLabel(b.id, a.number)) +
+                    (a.name ? ' — ' + hv2_esc(a.name) : '') + ' · فاضي ' + fr + '</option>';
+            });
+        });
+        var moveBlock = opts
+            ? '<div class="form-group" style="margin-top:14px;"><label>انقله لسكن تاني</label>' +
+              '<select id="hv2-res-move" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
+              '<button class="hv2-btn" onclick="hv2ResidentMove(' + workerId + ')">↔️ نقل للسكن المختار</button>'
+            : '<p class="hv2-muted" style="margin-top:14px;">مفيش شقة تانية فيها سرير فاضي.</p>';
+        openModal('' +
+            '<div class="modal-header"><h3>👤 ' + hv2_esc(w.name) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-rgrid">' + data + '</div>' +
+            moveBlock +
+            '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">' +
+            '<button class="hv2-btn" style="color:#dc2626;border-color:#fca5a5;" onclick="hv2ResidentRemove(' + workerId + ', ' + buildingId + ')">إخراج من السكن (بدون سكن)</button>' +
+            '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إغلاق</button></div>');
+    }
+    function hv2ResidentMove(workerId) {
+        var sel = document.getElementById('hv2-res-move');
+        if (!sel || !sel.value) return;
+        var parts = String(sel.value).split('|');
+        if (hv2_freeBeds(parts[0], parts[1]) <= 0) { alert('الشقة دي مليانة.'); return; }
+        hv2_assignOne(workerId, parts[0], parts[1]);
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(parts[0]), apartment: String(parts[1]) });
+    }
+    function hv2ResidentRemove(workerId, buildingId) {
+        var workers = DB.get('Workers') || [];
+        var idx = -1;
+        workers.forEach(function (w, i) { if (Number(w.id) === Number(workerId)) idx = i; });
+        if (idx === -1) return;
+        var w = workers[idx];
+        if (!confirm('إخراج ' + w.name + ' من السكن؟ السرير هيرجع فاضي.')) return;
+        var oldB = w.buildingId || '', oldA = w.apartment || '';
+        hv2_logHousing(w, oldB, oldA, '', '');
+        w.buildingId = '';
+        w.apartment = '';
+        DB.set('Workers', workers);
+        logAudit('Workers', 'UNASSIGN_HOUSING', workerId, { buildingId: oldB, apartment: oldA }, { buildingId: '', apartment: '' }, 'إخراج ' + w.name + ' من السكن');
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(buildingId) });
     }
     function openMoveWorkerHousingModal(workerId, buildingId, aptNumber) {
         var workers = DB.get('Workers') || [];
