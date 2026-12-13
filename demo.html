@@ -12471,15 +12471,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var rows = shown.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
         openModal('' +
             '<div class="modal-header"><h3>📦 محتويات شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
-            '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
-            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 10px;">مفيش محتويات مسجلة. ضيف صنف من تحت.</div>' +
-            '<div class="hv2-addline">' +
+            '<div class="hv2-addline" style="margin:0 0 10px;">' +
             '<select id="hv2-add-item" style="flex:1 1 auto;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' +
             '<option value="">اختار صنف…</option>' + items.filter(function (i) { return (cur[Number(i.id)] || 0) <= 0; }).map(function (i) {
                 return '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
             }).join('') + '</select>' +
             '<button class="hv2-btn" onclick="hv2AddContentRow()">＋ إضافة صنف</button>' +
             '</div>' +
+            '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
+            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 10px;">مفيش محتويات مسجلة. ضيف صنف من فوق.</div>' +
             '<div class="hv2-totalbar" style="justify-content:flex-end;">' +
             '<span style="display:inline-flex;gap:10px;">' +
             '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
