@@ -12431,10 +12431,51 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         row.classList.add('hv2-gone');
         hv2BedTotal();
         hv2RefreshRestore();
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
+    }
+    function hv2PickContentItem(sel) {
+        if (!sel || !sel.value) return;
+        var id = sel.value;
+        var it = hv2_item(id);
+        if (!it) return;
+        var grid = document.getElementById('hv2-cgrid');
+        var row = document.getElementById('hv2-crow-' + id);
+        if (row && grid) {
+            row.classList.remove('hv2-gone');
+        } else if (grid) {
+            grid.insertAdjacentHTML('beforeend', hv2ContentRow(it, 1));
+        }
+        var inp = document.getElementById('hv2-q-' + id);
+        if (inp) { inp.value = 1; inp.focus(); inp.select(); }
+        sel.value = '';
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
+        hv2RefreshRestore();
+        hv2BedTotal();
+    }
+    function hv2RefreshAddOptions() {
+        var sel = document.getElementById('hv2-add-item');
+        if (!sel) return;
+        var opts = '<option value="">اختار صنف…</option>';
+        hv2_items().filter(function (i) { return i.status !== 'Inactive'; }).forEach(function (i) {
+            var row = document.getElementById('hv2-crow-' + i.id);
+            if (row && !row.classList.contains('hv2-gone')) return;
+            opts += '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+        });
+        sel.innerHTML = opts;
+    }
+    function hv2RefreshEmpty() {
+        var empty = document.getElementById('hv2-cempty');
+        if (!empty) return;
+        var n = document.querySelectorAll('#hv2-cgrid .hv2-citem:not(.hv2-gone)').length;
+        empty.style.display = n ? 'none' : '';
     }
     function hv2RestoreContentRows() {
         Array.prototype.forEach.call(document.querySelectorAll('.hv2-citem.hv2-gone'), function (r) { r.classList.remove('hv2-gone'); });
         hv2RefreshRestore();
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
     }
     function hv2RefreshRestore() {
         var line = document.getElementById('hv2-restoreline');
@@ -12469,10 +12510,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var cur = {};
         hv2_contents(apt).forEach(function (c) { cur[Number(c.itemId)] = Number(c.qty) || 0; });
         var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
-        var rows = items.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
+        var shown = items.filter(function (i) { return (cur[Number(i.id)] || 0) > 0; });
+        var rows = shown.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
+        var addOpts = '<option value="">اختار صنف…</option>' + items.filter(function (i) { return (cur[Number(i.id)] || 0) <= 0; }).map(function (i) {
+            return '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+        }).join('');
         openModal('' +
             '<div class="modal-header"><h3>📦 محتويات ' + hv2_esc(hv2_aptName(apt)) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-addline" style="margin:0 0 10px;">' +
+            '<select id="hv2-add-item" onchange="hv2PickContentItem(this)" style="flex:1 1 auto;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + addOpts + '</select>' +
+            '</div>' +
             '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
+            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 0;">مفيش محتويات مسجلة. ضيف صنف من فوق.</div>' +
             '<div class="hv2-restoreline" id="hv2-restoreline"><button type="button" onclick="hv2RestoreContentRows()">↺ رجّع اللي شلته</button></div>' +
             '<div class="hv2-totalbar" style="justify-content:flex-end;">' +
             '<span style="display:inline-flex;gap:10px;">' +
