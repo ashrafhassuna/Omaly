@@ -12086,6 +12086,17 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return out;
     }
 
+    /* the demo build blocks every modal on phones; the housing flow has to be usable there */
+    function openModal(htmlContent, isLarge) {
+        var mContent = document.getElementById('modal-content');
+        var isHousing = /hv2-|محتويات شقة|تسكين عامل/.test(String(htmlContent));
+        if (!isHousing && isPhoneView()) { showPhoneEntryNote(); return; }
+        mContent.innerHTML = htmlContent;
+        if (isLarge) mContent.classList.add('modal-lg');
+        else mContent.classList.remove('modal-lg');
+        document.getElementById('modal-overlay').classList.add('active');
+    }
+
     function hv2_migrate() {
         var items = DB.get('CustodyItems') || [], itemsChanged = false;
         if (!items.some(function (i) { return Number(i.id) === 6; })) { items.push({ id: 6, code: 'ITM-D6', name: 'بوتاجاز', category: 'HOUSING', type: 'Furniture', unit: 'جهاز', minStock: 1, status: 'Active', notes: 'بيانات تجريبية' }); itemsChanged = true; }
