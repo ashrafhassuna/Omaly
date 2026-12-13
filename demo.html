@@ -12480,12 +12480,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }).join('') + '</select>' +
             '<button class="hv2-btn" onclick="hv2AddContentRow()">＋ إضافة صنف</button>' +
             '</div>' +
-            '<div class="hv2-totalbar"><span>إجمالي السراير: <b id="hv2-bedcount">0</b></span>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;">' +
             '<span style="display:inline-flex;gap:10px;">' +
             '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
             '<button class="hv2-btn primary" onclick="saveApartmentContents(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 حفظ</button>' +
             '</span></div>');
-        hv2BedTotal();
     }
 
     function saveApartmentContents(buildingId, aptNumber) {
