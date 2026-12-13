@@ -12001,11 +12001,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
     (function hv2Styles() {
         var css = document.createElement('style');
         css.textContent = [
-            '.hv2-wrap{max-width:1000px;margin:0 auto;}',
+            '.hv2-wrap{max-width:820px;margin:0 auto;}',
             '.hv2-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}',
             '.hv2-head h3{margin:0;font-size:1.15rem;}',
             '.hv2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px;}',
-            '.hv2-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin:0 0 12px;}',
+            '.hv2-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin:0 0 12px;max-width:440px;}',
             '.hv2-scell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:8px 6px;border:none;background:transparent;font:inherit;color:inherit;text-align:center;}',
             '.hv2-scell + .hv2-scell{border-inline-start:1px solid var(--border);}',
             '.hv2-scell b{font-size:1.45rem;line-height:1.05;font-weight:700;color:var(--text);}',
@@ -12318,7 +12318,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<button class="hv2-kebab" aria-label="خيارات السكن" onclick="hv2_toggleMenu(\'hv2-menu-h\', event)">⋮</button>' +
             '<div class="hv2-menu" id="hv2-menu-h">' +
             '<button onclick="openBuildingAddModal()">إضافة عمارة</button>' +
-            '<button onclick="printReport(\'تقرير السكن والعماير\')">طباعة</button>' +
+            '<button onclick="hv2PrintRoster(0)">كشف سراير</button>' +
+            '<button onclick="printReport(\'تقرير السكن والعماير\')">طباعة التقرير العام</button>' +
             '</div></div>' +
             '</div>';
 
@@ -12433,6 +12434,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<div class="hv2-menu" id="hv2-menu-b">' +
             '<button onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
             '<button onclick="openApartmentAddModal(' + current.id + ')">إضافة شقة</button>' +
+            '<button onclick="hv2PrintRoster(' + current.id + ')">كشف سراير</button>' +
             '<div class="sep"></div>' +
             '<button class="is-danger" onclick="deleteBuilding(' + current.id + ')">حذف العمارة</button>' +
             '</div></div>' +
@@ -12697,6 +12699,77 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         DB.set('Workers', workers);
         logAudit('Workers', 'UNASSIGN_HOUSING', workerId, old, { buildingId: '', apartment: '' }, 'إخلاء ' + w.name + ' من السكن');
         navigate('housing', { selectedBuildingId: buildingId });
+    }
+
+    var HV2_ROSTER_CSS = [
+        '#hv2-roster{font-size:12px;color:#111;direction:rtl;}',
+        '#hv2-roster section.sheet{margin:0 0 18px;}',
+        '#hv2-roster section.sheet + section.sheet{page-break-before:always;break-before:page;}',
+        '#hv2-roster .bhead{border-bottom:2px solid #111;padding-bottom:6px;margin:0 0 10px;}',
+        '#hv2-roster h1{font-size:16px;margin:0 0 4px;font-weight:700;}',
+        '#hv2-roster .bmeta{font-size:11px;color:#444;}',
+        '#hv2-roster .apt{margin:0 0 12px;break-inside:avoid;page-break-inside:avoid;}',
+        '#hv2-roster .apt-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom:none;padding:5px 8px;font-size:12px;}',
+        '#hv2-roster .apt-h b{font-weight:700;}',
+        '#hv2-roster .apt-h span{color:#475569;font-size:11px;}',
+        '#hv2-roster table{width:100%;border-collapse:collapse;}',
+        '#hv2-roster th,#hv2-roster td{border:1px solid #cbd5e1 !important;padding:4px 7px !important;font-size:11.5px;text-align:right !important;}',
+        '#hv2-roster th{background:#f8fafc;font-weight:700;}',
+        '#hv2-roster td.c{text-align:center !important;}',
+        '#hv2-roster td.free{color:#64748b;}',
+        '#hv2-roster td.occ{font-weight:700;}'
+    ].join('');
+
+    function hv2RosterHtml(buildingId) {
+        var housing = DB.get('Housing') || [];
+        var list = buildingId ? housing.filter(function (b) { return Number(b.id) === Number(buildingId); }) : housing;
+        if (!list.length) return '<p>مفيش عمارة مسجّلة.</p>';
+        return list.map(function (b) {
+            var st = hv2_bstats(b);
+            var blocks = (b.apartments || []).map(function (a) {
+                var beds = hv2_beds(a);
+                var occ = hv2_occupants(b.id, a.number);
+                var rows = '';
+                for (var i = 0; i < beds; i++) {
+                    var w = occ[i] || null;
+                    rows += '<tr><td class="c">' + (i + 1) + '</td><td>' + (w ? hv2_esc(w.name) : '—') +
+                        '</td><td>' + (w ? hv2_esc(w.code || '') : '—') + '</td><td class="c ' + (w ? 'occ' : 'free') + '">' +
+                        (w ? 'مشغول' : 'فاضي') + '</td></tr>';
+                }
+                if (!beds) rows = '<tr><td colspan="4" class="c free">مفيش سراير مسجّلة في الشقة دي</td></tr>';
+                var busy = Math.min(occ.length, beds);
+                return '<div class="apt">' +
+                    '<div class="apt-h"><b>' + hv2_esc(hv2_aptName(a)) + '</b>' +
+                    '<span>شقة ' + hv2_esc(a.number) + (a.floor ? ' · ' + hv2_esc(a.floor) : '') + ' · ' + beds + ' سرير · ' +
+                    busy + ' مشغول · ' + Math.max(0, beds - busy) + ' فاضي</span></div>' +
+                    '<table><thead><tr><th style="width:56px;">السرير</th><th>الساكن</th><th style="width:110px;">الكود</th><th style="width:78px;">الحالة</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                    '</div>';
+            }).join('');
+            return '<section class="sheet">' +
+                '<div class="bhead"><h1>كشف سراير — ' + hv2_esc(b.name || ('عمارة ' + b.number)) + '</h1>' +
+                '<div class="bmeta">' + (b.address ? hv2_esc(b.address) + ' · ' : '') +
+                st.apts + ' شقة · ' + st.beds + ' سرير · ' + st.occ + ' مشغول · ' + st.free + ' فاضي</div></div>' +
+                (blocks || '<p>مفيش شقق مسجّلة.</p>') +
+                '</section>';
+        }).join('');
+    }
+    function hv2PrintRoster(buildingId) {
+        var vc = document.getElementById('view-container');
+        if (!vc) return;
+        var prev = vc.innerHTML;
+        vc.innerHTML = '<div id="hv2-roster">' + hv2RosterHtml(buildingId) + '</div>';
+        var st = document.createElement('style');
+        st.id = 'hv2-roster-css';
+        st.textContent = HV2_ROSTER_CSS;
+        document.head.appendChild(st);
+        var b = buildingId ? hv2_building(buildingId) : null;
+        var title = b ? ('كشف سراير — ' + (b.name || b.number)) : 'كشف سراير السكن';
+        try { printReport(title); } catch (e) { try { window.print(); } catch (e2) {} }
+        setTimeout(function () {
+            var s2 = document.getElementById('hv2-roster-css');
+            if (s2 && s2.parentNode) s2.parentNode.removeChild(s2);
+            vc.innerHTML = prev;
+        }, 1500);
     }
 
     function hv2Search(q) {
