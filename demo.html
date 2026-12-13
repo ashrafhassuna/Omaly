@@ -11993,13 +11993,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-band .hv2-kpi b{font-size:1.6rem;}',
             '.hv2-band .hv2-bstats span{background:transparent;border-color:transparent;padding:4px 6px;}',
             '.hv2-band .hv2-bstats b{font-size:1.35rem;}',
-            '.hv2-band .hv2-sec{margin:0 0 4px;}',
-            '.hv2-band .hv2-sec::after{display:none;}',
-            '.hv2-band .hv2-sec span{color:var(--primary);opacity:.9;}',
-            '.hv2-sec{display:flex;align-items:center;gap:10px;margin:18px 0 10px;}',
-            '.hv2-sec:first-child{margin-top:0;}',
-            '.hv2-sec span{font-size:.76rem;font-weight:700;letter-spacing:.2px;color:var(--text-secondary);white-space:nowrap;}',
-            '.hv2-sec::after{content:"";flex:1;height:1px;background:var(--border);}',
+            '.hv2-band .hv2-sec{margin:0 0 6px;padding-top:0;border-top:0;}',
+            '.hv2-band .hv2-sec .t{color:var(--primary);}',
+            '.hv2-band .hv2-sec .n{color:var(--primary);opacity:.75;}',
+            '.hv2-sec{display:flex;align-items:baseline;gap:7px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--border);}',
+            '.hv2-sec:first-child{margin-top:0;padding-top:0;border-top:0;}',
+            '.hv2-sec .t{font-size:.92rem;font-weight:700;color:var(--text);}',
+            '.hv2-sec .n{font-size:.78rem;font-weight:600;color:var(--text-secondary);}',
             '.hv2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;}',
             '.hv2-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}',
             '.hv2-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
@@ -12168,7 +12168,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return { apts: apts.length, beds: beds, occ: occ, free: Math.max(0, beds - occ), noBeds: noBeds, empty: empty };
     }
 
-    function hv2_sec(label) { return '<div class="hv2-sec"><span>' + label + '</span></div>'; }
+    function hv2_sec(label, count) {
+        return '<div class="hv2-sec"><span class="t">' + label + '</span>' +
+            (count === undefined || count === null ? '' : '<span class="n">· ' + count + '</span>') + '</div>';
+    }
 
     function hv2_kpisHtml() {
         var t = hv2_totals();
@@ -12205,7 +12208,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 var s = hv2_bstats(b);
                 var warn = s.noBeds ? '<div class="hv2-warn">⚠️ ' + s.noBeds + ' شقة بدون سراير — اضغط العمارة وحدد محتوياتها</div>' : '';
                 return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + b.id + ' })">' +
-                    '<div class="hv2-btop"><span class="hv2-btitle">🏢 ' + hv2_esc(b.name || b.number || '') + '</span><span class="hv2-chev">‹</span></div>' +
+                    '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(b.name || b.number || '') + '</span><span class="hv2-chev">‹</span></div>' +
                     (b.address ? '<div class="hv2-muted">' + hv2_esc(b.address) + '</div>' : '') +
                     '<div class="hv2-bstats">' +
                     '<span><b>' + s.apts + '</b>شقة</span>' +
@@ -12216,7 +12219,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             }).join('');
             return '<div class="hv2-wrap">' + head +
                 '<div class="hv2-band">' + hv2_sec('ملخص السكن') + hv2_kpisHtml() + '</div>' +
-                hv2_sec('العماير') + '<div class="hv2-bgrid">' + cards + '</div></div>';
+                hv2_sec('العماير', housing.length) + '<div class="hv2-bgrid">' + cards + '</div></div>';
         }
 
         /* ---------- level 2: one building's apartments ---------- */
@@ -12251,7 +12254,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     '</div>' +
                     '<div class="hv2-head" style="margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                     '<button class="hv2-back" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })"><span class="ar">→</span> رجوع</button>' +
-                    '<h2 style="margin:0;font-size:1.05rem;">🚪 شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
+                    '<h2 style="margin:0;font-size:1.05rem;">شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
                     '</div></div>' +
                     '<div class="hv2-band">' + hv2_sec('أرقام الشقة') +
                     '<div class="hv2-bstats">' +
@@ -12272,7 +12275,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             var ao = Math.min(hv2_occupants(current.id, apt.number).length, ab);
             var af = Math.max(0, ab - ao);
             return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
-                '<div class="hv2-btop"><span class="hv2-btitle">🚪 ' + hv2_esc(apt.number) + '</span><span class="hv2-chev">‹</span></div>' +
+                '<div class="hv2-btop"><span class="hv2-btitle">شقة ' + hv2_esc(apt.number) + '</span><span class="hv2-chev">‹</span></div>' +
                 '<div class="hv2-bstats">' +
                 '<span><b>' + ab + '</b>سرير</span>' +
                 '<span><b>' + ao + '</b>مشغول</span>' +
@@ -12301,7 +12304,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<span><b>' + bs.occ + '</b>مشغول</span>' +
             '<span><b>' + bs.free + '</b>فاضي</span>' +
             '</div></div>' +
-            hv2_sec('شقق العمارة');
+            hv2_sec('شقق العمارة', apts.length);
 
         return '<div class="hv2-wrap">' + sub + '<div class="hv2-grid">' + aptCards + '</div></div>';
     }
