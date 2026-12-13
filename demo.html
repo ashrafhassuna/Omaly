@@ -12039,13 +12039,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-bcard:active{transform:scale(.994);}',
             '.hv2-bcard:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
             '.hv2-chev{color:var(--text-secondary);font-size:1.15rem;line-height:1;flex:0 0 auto;}',
-            '.hv2-crumbs{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:.78rem;margin:0 0 10px;}',
-            '.hv2-crumbs button{border:0;background:transparent;color:var(--primary);font:inherit;font-size:.78rem;padding:2px 4px;cursor:pointer;border-radius:6px;}',
-            '.hv2-crumbs button:hover{background:rgba(67,56,202,.08);}',
-            '.hv2-crumbs .sep{color:var(--text-secondary);opacity:.5;padding:0 1px;}',
-            '.hv2-crumbs .is-current{color:var(--text);font-weight:700;}',
-            '.hv2-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;}',
-            '.hv2-back:hover{border-color:var(--primary);color:var(--primary);}',
+            '.hv2-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(67,56,202,.22);transition:background .15s ease,box-shadow .15s ease,transform .12s ease;}',
+            '.hv2-back:hover{background:#3730a3;border-color:#3730a3;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.28);}',
+            '.hv2-back:active{transform:scale(.97);}',
+            '.hv2-back:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
             '.hv2-back .ar{font-size:.9rem;line-height:1;}',
             '.hv2-btop{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
             '.hv2-btitle{font-weight:700;font-size:1rem;}',
@@ -12260,13 +12257,6 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     : '<button disabled>' + (bedsD === 0 ? '＋ تسكين (مفيش سراير)' : '＋ تسكين (ممتلئة)') + '</button>';
 
                 return '<div class="hv2-wrap">' +
-                    '<div class="hv2-crumbs">' +
-                    '<button onclick="navigate(\'housing\', {})">السكن</button>' +
-                    '<span class="sep">›</span>' +
-                    '<button onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })">' + hv2_esc(current.name || current.number || '') + '</button>' +
-                    '<span class="sep">›</span>' +
-                    '<span class="is-current">شقة ' + hv2_esc(openApt) + '</span>' +
-                    '</div>' +
                     '<div class="hv2-head" style="margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                     '<button class="hv2-back" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })"><span class="ar">→</span> رجوع</button>' +
                     '<h2 style="margin:0;font-size:1.05rem;">شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
@@ -12299,12 +12289,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 '</button>';
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
-        var sub = '<div class="hv2-crumbs">' +
-            '<button onclick="navigate(\'housing\', {})">السكن</button>' +
-            '<span class="sep">›</span>' +
-            '<span class="is-current">' + hv2_esc(current.name || current.number || '') + '</span>' +
-            '</div>' +
-            '<div class="hv2-head" style="margin-bottom:10px;">' +
+        var sub = '<div class="hv2-head" style="margin-bottom:10px;">' +
             '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
             '<button class="hv2-back" onclick="navigate(\'housing\', {})"><span class="ar">→</span> العماير</button>' +
             '<h2 style="margin:0;font-size:1.05rem;">' + hv2_esc(current.name || current.number || '') + (current.address ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(current.address) + '</span>' : '') + '</h2>' +
