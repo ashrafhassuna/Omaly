@@ -6037,11 +6037,25 @@
             `;
         }
 
+        function hvNextFreeNumber(list, getter) {
+            var used = {};
+            (list || []).forEach(function (x) {
+                var v = String(getter(x) == null ? '' : getter(x)).trim();
+                if (/^\d+$/.test(v)) used[Number(v)] = true;
+            });
+            var n = 1; while (used[n]) n++; return String(n);
+        }
+        function nextBuildingNumber() { return hvNextFreeNumber(DB.get('Housing'), function (b) { return b.number; }); }
+        function nextApartmentNumber(buildingId) {
+            var b = (DB.get('Housing') || []).find(function (x) { return Number(x.id) === Number(buildingId); });
+            return hvNextFreeNumber(b && b.apartments, function (a) { return a.number; });
+        }
+
         function openBuildingAddModal() {
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة عمارة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم العمارة *</label><input type="text" id="b-num" placeholder="مثال: 1 أو عمارة 15"></div>
+                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" value="${nextBuildingNumber()}" placeholder="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>اسم / وصف العمارة *</label><input type="text" id="b-name" placeholder="مثال: عمارة الأمل، سكن العمال أ"></div>
                 </div>
                 <div class="form-group"><label>العنوان / موقع العمارة</label><input type="text" id="b-addr" placeholder="مثال: الحي العاشر، المجاورة الثانية"></div>
@@ -6076,13 +6090,14 @@
             const addr = document.getElementById('b-addr').value.trim();
             const notes = document.getElementById('b-notes').value.trim();
 
-            if (!num || !name) { alert('رقم العمارة واسمها مطلوبان'); return; }
+            if (!name) { alert('اسم العمارة مطلوب'); return; }
+            const finalNum = num || nextBuildingNumber();
 
             const housing = DB.get('Housing');
             if (!id) {
                 const newB = {
                     id: DB.nextId('Housing'),
-                    number: num, name: name, address: addr, notes: notes, apartments: []
+                    number: finalNum, name: name, address: addr, notes: notes, apartments: []
                 };
                 housing.push(newB); DB.set('Housing', housing);
                 logAudit('Housing', 'ADD_BUILDING', newB.id, null, newB, `إضافة عمارة سكنية: ${name}`);
@@ -6092,7 +6107,7 @@
                 const idx = housing.findIndex(x => Number(x.id) === Number(id));
                 if (idx === -1) return;
                 const old = { ...housing[idx] };
-                housing[idx].number = num;
+                housing[idx].number = finalNum;
                 housing[idx].name = name;
                 housing[idx].address = addr;
                 housing[idx].notes = notes;
@@ -6124,7 +6139,7 @@
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة شقة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم الشقة *</label><input type="text" id="apt-num" placeholder="مثال: 1 أو 12"></div>
+                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="apt-num" value="${nextApartmentNumber(buildingId)}" placeholder="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
                 </div>
                 <div class="form-group"><label>ملاحظات الشقة</label><textarea id="apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة..."></textarea></div>
@@ -6140,19 +6155,19 @@
             const floor = document.getElementById('apt-floor').value.trim();
             const notes = document.getElementById('apt-notes').value.trim();
 
-            if (!num) { alert('يرجى كتابة رقم الشقة'); return; }
+            const aptNum = num || nextApartmentNumber(buildingId);
 
             const housing = DB.get('Housing');
             const b = housing.find(x => Number(x.id) === Number(buildingId));
             if (!b) return;
 
             if (!b.apartments) b.apartments = [];
-            const exists = b.apartments.find(a => String(a.number) === String(num));
+            const exists = b.apartments.find(a => String(a.number) === String(aptNum));
             if (exists) { alert('رقم الشقة مكرر بالفعل في هذه العمارة'); return; }
 
-            b.apartments.push({ number: num, floor: floor, notes: notes });
+            b.apartments.push({ number: aptNum, floor: floor, notes: notes });
             DB.set('Housing', housing);
-            logAudit('Housing', 'ADD_APARTMENT', buildingId, null, { buildingId, number: num }, `إضافة شقة ${num} لعمارة ${b.name}`);
+            logAudit('Housing', 'ADD_APARTMENT', buildingId, null, { buildingId, number: num }, `إضافة شقة ${aptNum} لعمارة ${b.name}`);
 
             closeModal();
             navigate('housing', { selectedBuildingId: buildingId });
