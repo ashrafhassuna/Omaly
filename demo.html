@@ -9339,7 +9339,7 @@ function nextWorkerCode(reserved) {
                 wrFld('wr-f-building', 'عمارة السكن', wrSel('wr-f-building', bOpts, w.buildingId || '', 'wrSyncApartments()')) +
                 wrFld('wr-f-apartment', 'رقم الشقة', wrSel('wr-f-apartment', [], w.apartment || '')) +
                 (w.prevHousingText ? `<div class="wr-def"><span class="wr-def-k">السكن السابق</span><span class="wr-def-v">${wrEsc(w.prevHousingText)}</span></div>` : '') +
-                ((w.housingLog && w.housingLog.length) ? `<div class="wr-def"><span class="wr-def-k">حركات السكن</span><span class="wr-def-v">${w.housingLog.slice().reverse().map(h => `${wrEsc(h.from)} ← ${wrEsc(h.to)} · ${new Date(h.at).toLocaleDateString('ar-EG')}`).join('<br>')}</span></div>` : '') +
+                ((w.housingLog && w.housingLog.length) ? `<div class="wr-def"><span class="wr-def-k">حركات السكن</span><span class="wr-def-v">${w.housingLog.slice().reverse().map(h => `${wrEsc(h.from)} ← ${wrEsc(h.to)} · ${new Date(h.at).toLocaleDateString('ar-EG')}${h.by ? ' · ' + wrEsc(h.by) : ''}`).join('<br>')}</span></div>` : '') +
                 '</div>';
 
 
@@ -12370,6 +12370,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(w.name) + ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
                         '<span style="display:inline-flex;gap:6px;"><button onclick="hv2OpenResidentModal(' + w.id + ', ' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل</button></span></div>';
                 }).join('') || '<div class="hv2-muted">مفيش ساكنين</div>';
+                var movesD = hv2_aptMoves(current.id, openApt).slice(0, 6).map(hv2_moveLine).join('') || '<div class="hv2-muted">مفيش حركات على الشقة دي.</div>';
                 var contentsD = hv2_contents(aptD).map(function (c) {
                     return '<div class="hv2-row" style="margin-bottom:6px;"><span>' + hv2_esc(hv2_itemName(c.itemId)) + '</span><b>' + (Number(c.qty) || 0) + '</b></div>';
                 }).join('') || '<div class="hv2-muted">مفيش محتويات مسجّلة</div>';
@@ -12406,6 +12407,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
                     '<div class="hv2-cactions"><button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل المحتويات</button></div></div>' +
                     '</div>' +
+                    '<div class="hv2-card" style="margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;">' +
+                    '<h4 style="margin:0;font-size:.95rem;">حركات السكن</h4>' +
+                    '<span class="hv2-cactions" style="border:0;padding:0;margin:0;"><button onclick="hv2OpenApartmentMoves(' + current.id + ', \'' + hv2_esc(openApt) + '\')">كل الحركات</button></span></div>' +
+                    movesD + '</div>' +
                     '</div>';
             }
         }
@@ -12821,6 +12826,34 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         closeModal();
         navigate('housing', { selectedBuildingId: Number(bid), apartment: String(apt) });
     }
+    function hv2_aptMoves(bid, aptNo) {
+        var out = [];
+        (DB.get('Workers') || []).forEach(function (w) {
+            (w.housingLog || []).forEach(function (h) {
+                var inFrom = String(h.fromBuildingId) === String(bid) && String(h.fromApartment) === String(aptNo);
+                var inTo = String(h.toBuildingId) === String(bid) && String(h.toApartment) === String(aptNo);
+                if (!inFrom && !inTo) return;
+                out.push({ w: w, h: h, dir: inTo ? 'in' : 'out' });
+            });
+        });
+        out.sort(function (a, b) { return String(b.h.at).localeCompare(String(a.h.at)); });
+        return out;
+    }
+    function hv2_moveLine(m) {
+        var d = m.h.at ? new Date(m.h.at).toLocaleDateString('ar-EG') : '';
+        var what = m.dir === 'in'
+            ? 'دخل من ' + hv2_esc(m.h.from || 'بدون سكن')
+            : 'خرج إلى ' + hv2_esc(m.h.to || 'بدون سكن');
+        return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(m.w.name) + ' <span class="hv2-muted">' + what +
+            '</span></span><span class="hv2-muted" style="font-size:.72rem;text-align:left;">' + hv2_esc(m.h.by || '—') + ' · ' + d + '</span></div>';
+    }
+    function hv2OpenApartmentMoves(bid, aptNo) {
+        var moves = hv2_aptMoves(bid, aptNo);
+        openModal('' +
+            '<div class="modal-header"><h3>حركات السكن — ' + hv2_esc(hv2_housingLabel(bid, aptNo)) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-sheet">' + (moves.map(hv2_moveLine).join('') || '<div class="hv2-muted">مفيش حركات على الشقة دي.</div>') + '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إغلاق</button></div>');
+    }
     function hv2GotoBuilding(id) { closeModal(); navigate('housing', { selectedBuildingId: Number(id) }); }
     function hv2GotoApt(bid, apt) { closeModal(); navigate('housing', { selectedBuildingId: Number(bid), apartment: String(apt) }); }
     function hv2GotoWorker(id) { closeModal(); if (typeof openWorkerRecord === 'function') openWorkerRecord(Number(id)); else navigate('workers'); }
@@ -12895,10 +12928,18 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var b = hv2_building(bid);
         return 'عمارة ' + (b ? (b.number || '') : '?') + ' شقة ' + (apt || '?');
     }
+    function hv2_actor() {
+        try {
+            var n = (typeof DB.getCurrentUsername === 'function') ? DB.getCurrentUsername() : '';
+            if (n) return String(n);
+        } catch (e) {}
+        return 'مستخدم النظام';
+    }
     function hv2_logHousing(w, fromB, fromA, toB, toA) {
         if (!w.housingLog) w.housingLog = [];
         w.housingLog.push({
             at: new Date().toISOString(),
+            by: hv2_actor(),
             from: hv2_housingLabel(fromB, fromA),
             to: hv2_housingLabel(toB, toA),
             fromBuildingId: fromB || '', fromApartment: fromA || '',
