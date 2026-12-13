@@ -12086,7 +12086,29 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return out;
     }
 
+    function hv2_migrate() {
+        var items = DB.get('CustodyItems') || [], itemsChanged = false;
+        if (!items.some(function (i) { return Number(i.id) === 6; })) { items.push({ id: 6, code: 'ITM-D6', name: 'بوتاجاز', category: 'HOUSING', type: 'Furniture', unit: 'جهاز', minStock: 1, status: 'Active', notes: 'بيانات تجريبية' }); itemsChanged = true; }
+        if (!items.some(function (i) { return Number(i.id) === 7; })) { items.push({ id: 7, code: 'ITM-D7', name: 'مروحة سقف', category: 'HOUSING', type: 'Furniture', unit: 'جهاز', minStock: 1, status: 'Active', notes: 'بيانات تجريبية' }); itemsChanged = true; }
+        if (itemsChanged) DB.set('CustodyItems', items);
+
+        var housing = DB.get('Housing') || [], changed = false;
+        housing.forEach(function (b) {
+            (b.apartments || []).forEach(function (a, idx) {
+                if (a.contents !== undefined) return;
+                var beds = idx === 0 ? 4 : (idx === 1 ? 2 : 3);
+                a.contents = [{ itemId: 5, qty: beds }];
+                if (idx === 0) a.contents.push({ itemId: 6, qty: 1 });
+                if (idx === 1) a.contents.push({ itemId: 7, qty: 1 });
+                a.bedItemId = 5;
+                changed = true;
+            });
+        });
+        if (changed) DB.set('Housing', housing);
+    }
+
     function renderHousingView(selectedBuildingId) {
+        hv2_migrate();
         var housing = DB.get('Housing') || [];
         var totals = hv2_totals();
         var sel = Number(selectedBuildingId || (currentFilterState && currentFilterState.selectedBuildingId) || 0);
@@ -12098,7 +12120,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<div class="hv2-kpi"><b>' + totals.free + '</b><span>سراير فاضية</span></div>' +
             '<div class="hv2-kpi' + (totals.unplaced > 0 ? ' is-warn' : '') + '"><b>' + totals.unplaced + '</b><span>عمال بلا سكن</span></div>';
 
-        var head = '<div class="hv2-head"><h3>🏠 السكن</h3>' +
+        var head = '<div class="hv2-head"><h2>🏠 السكن</h2>' +
             '<div class="hv2-actions">' +
             '<button class="hv2-btn primary" onclick="openBuildingAddModal()">＋ عمارة</button>' +
             '<button class="hv2-btn" onclick="printReport(\'تقرير السكن والعماير\')">🖨️ طباعة</button>' +
