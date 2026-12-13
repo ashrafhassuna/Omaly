@@ -12005,6 +12005,15 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}',
             '.hv2-head h3{margin:0;font-size:1.15rem;}',
             '.hv2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px;}',
+            '.hv2-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin:0 0 12px;}',
+            '.hv2-scell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:8px 6px;border:none;background:transparent;font:inherit;color:inherit;text-align:center;}',
+            '.hv2-scell + .hv2-scell{border-inline-start:1px solid var(--border);}',
+            '.hv2-scell b{font-size:1.45rem;line-height:1.05;font-weight:700;color:var(--text);}',
+            '.hv2-scell span{font-size:.75rem;line-height:1.2;color:var(--text-secondary);}',
+            '.hv2-scell.is-warn b{color:var(--danger);}',
+            'button.hv2-scell{cursor:pointer;}',
+            'button.hv2-scell:hover b{color:var(--primary,#4f46e5);}',
+            '@media(max-width:420px){.hv2-scell b{font-size:1.25rem;}.hv2-scell span{font-size:.7rem;}.hv2-scell{min-height:50px;padding:6px 3px;}}',
             '.hv2-kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 11px;}',
             '.hv2-kpi b{display:block;font-size:1.4rem;line-height:1.05;color:var(--text);}',
             '.hv2-kpi span{font-size:.72rem;color:var(--text-secondary);}',
@@ -12251,6 +12260,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return { apts: apts.length, beds: beds, occ: occ, free: Math.max(0, beds - occ), noBeds: noBeds, empty: empty };
     }
 
+    function hv2_stats(cells) {
+        return '<div class="hv2-stats">' + cells.map(function (c) {
+            var cls = 'hv2-scell' + (c.warn ? ' is-warn' : '');
+            if (c.onclick) {
+                return '<button class="' + cls + '" onclick="' + c.onclick + '"><b>' + c.n + '</b><span>' + c.label + '</span></button>';
+            }
+            return '<div class="' + cls + '"><b>' + c.n + '</b><span>' + c.label + '</span></div>';
+        }).join('') + '</div>';
+    }
+
     function hv2_sec(label, count, extra) {
         return '<div class="hv2-sec"><span class="t">' + label + '</span>' +
             (count === undefined || count === null ? '' : '<span class="n">· ' + count + '</span>') +
@@ -12273,12 +12292,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
 
     function hv2_kpisHtml() {
         var t = hv2_totals();
-        return '<div class="hv2-kpis">' +
-            '<button class="hv2-kpi hv2-stat" onclick="hv2OpenStatSheet(\'beds\')"><b>' + t.beds + '</b><span>إجمالي السراير</span></button>' +
-            '<button class="hv2-kpi hv2-stat" onclick="hv2OpenStatSheet(\'occ\')"><b>' + t.occupied + '</b><span>سراير مشغولة</span></button>' +
-            '<button class="hv2-kpi hv2-stat" onclick="hv2OpenStatSheet(\'free\')"><b>' + t.free + '</b><span>سراير فاضية</span></button>' +
-            '<button class="hv2-kpi hv2-stat' + (t.unplaced > 0 ? ' is-warn' : '') + '" onclick="hv2OpenStatSheet(\'unhoused\')"><b>' + t.unplaced + '</b><span>عمال بلا سكن</span></button>' +
-            '</div>';
+        return hv2_stats([
+            { n: t.beds, label: 'إجمالي السراير', onclick: "hv2OpenStatSheet('beds')" },
+            { n: t.occupied, label: 'سراير مشغولة', onclick: "hv2OpenStatSheet('occ')" },
+            { n: t.free, label: 'سراير فاضية', onclick: "hv2OpenStatSheet('free')" },
+            { n: t.unplaced, label: 'عمال بلا سكن', warn: t.unplaced > 0, onclick: "hv2OpenStatSheet('unhoused')" }
+        ]);
     }
 
     function renderHousingView(selectedBuildingId) {
@@ -12312,11 +12331,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + b.id + ' })">' +
                     '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(b.name || b.number || '') + '</span><span class="hv2-chev">‹</span></div>' +
                     (b.address ? '<div class="hv2-muted">' + hv2_esc(b.address) + '</div>' : '') +
-                    '<div class="hv2-bstats">' +
-                    '<span><b>' + s.apts + '</b>شقة</span>' +
-                    '<span><b>' + s.beds + '</b>سرير</span>' +
-                    '<span><b>' + s.occ + '</b>مشغول</span>' +
-                    '</div>' + warn +
+                    hv2_stats([
+                        { n: s.apts, label: 'شقة' },
+                        { n: s.beds, label: 'سرير' },
+                        { n: s.occ, label: 'مشغول' }
+                    ]) + warn +
                     '</button>';
             }).join('');
             return '<div class="hv2-wrap">' + head +
@@ -12363,11 +12382,12 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     '</div></div>' +
                     '</div>' +
                     '<div class="hv2-band">' + hv2_sec('أرقام الشقة') +
-                    '<div class="hv2-bstats">' +
-                    '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'beds\',' + current.id + ',\'' + hv2_esc(openApt) + '\')"><b>' + bedsD + '</b>سرير</button>' +
-                    '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'occ\',' + current.id + ',\'' + hv2_esc(openApt) + '\')"><b>' + occD + '</b>مشغول</button>' +
-                    '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'free\',' + current.id + ',\'' + hv2_esc(openApt) + '\')"><b>' + freeD + '</b>فاضي</button>' +
-                    '</div></div>' +
+                    hv2_stats([
+                        { n: bedsD, label: 'سرير', onclick: "hv2OpenStatSheet('beds'," + current.id + ",'" + hv2_esc(openApt) + "')" },
+                        { n: occD, label: 'مشغول', onclick: "hv2OpenStatSheet('occ'," + current.id + ",'" + hv2_esc(openApt) + "')" },
+                        { n: freeD, label: 'فاضي', onclick: "hv2OpenStatSheet('free'," + current.id + ",'" + hv2_esc(openApt) + "')" }
+                    ]) +
+                    '</div>' +
                     '<div class="hv2-apcols">' +
                     '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">👥 الساكنين</h4>' + peopleD + '</div>' +
                     '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
@@ -12384,11 +12404,11 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
                 '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(hv2_aptName(apt)) + '</span><span class="hv2-chev">‹</span></div>' +
                 (hv2_aptSub(apt) ? '<div class="hv2-lvlsub" style="margin-top:-4px;">' + hv2_esc(hv2_aptSub(apt)) + '</div>' : '') +
-                '<div class="hv2-bstats">' +
-                '<span><b>' + ab + '</b>سرير</span>' +
-                '<span><b>' + ao + '</b>مشغول</span>' +
-                '<span><b>' + af + '</b>فاضي</span>' +
-                '</div>' +
+                hv2_stats([
+                    { n: ab, label: 'سرير' },
+                    { n: ao, label: 'مشغول' },
+                    { n: af, label: 'فاضي' }
+                ]) +
                 '</button>';
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
@@ -12406,12 +12426,13 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '</div></div>' +
             '</div>' +
             '<div class="hv2-band">' + hv2_sec('أرقام العمارة') +
-            '<div class="hv2-bstats">' +
-            '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'apts\',' + current.id + ')"><b>' + bs.apts + '</b>شقة</button>' +
-            '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'beds\',' + current.id + ')"><b>' + bs.beds + '</b>سرير</button>' +
-            '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'occ\',' + current.id + ')"><b>' + bs.occ + '</b>مشغول</button>' +
-            '<button class="hv2-stat" onclick="hv2OpenStatSheet(\'free\',' + current.id + ')"><b>' + bs.free + '</b>فاضي</button>' +
-            '</div></div>' +
+            hv2_stats([
+                { n: bs.apts, label: 'شقة', onclick: "hv2OpenStatSheet('apts'," + current.id + ')' },
+                { n: bs.beds, label: 'سرير', onclick: "hv2OpenStatSheet('beds'," + current.id + ')' },
+                { n: bs.occ, label: 'مشغول', onclick: "hv2OpenStatSheet('occ'," + current.id + ')' },
+                { n: bs.free, label: 'فاضي', onclick: "hv2OpenStatSheet('free'," + current.id + ')' }
+            ]) +
+            '</div>' +
             hv2_sec('شقق العمارة', apts.length);
 
         return '<div class="hv2-wrap">' + sub + '<div class="hv2-grid">' + aptCards + '</div></div>';
