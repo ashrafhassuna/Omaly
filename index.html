@@ -703,8 +703,8 @@
         /* Modals */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center;
-            z-index: 2100; display: none; backdrop-filter: blur(3px);
+            background: rgba(15, 23, 42, 0.72); display: flex; align-items: center; justify-content: center;
+            z-index: 2100; display: none;
         }
         .modal-overlay.active { display: flex; }
         .modal {
@@ -5747,11 +5747,25 @@
             `;
         }
 
+        function hvNextFreeNumber(list, getter) {
+            var used = {};
+            (list || []).forEach(function (x) {
+                var v = String(getter(x) == null ? '' : getter(x)).trim();
+                if (/^\d+$/.test(v)) used[Number(v)] = true;
+            });
+            var n = 1; while (used[n]) n++; return String(n);
+        }
+        function nextBuildingNumber() { return hvNextFreeNumber(DB.get('Housing'), function (b) { return b.number; }); }
+        function nextApartmentNumber(buildingId) {
+            var b = (DB.get('Housing') || []).find(function (x) { return Number(x.id) === Number(buildingId); });
+            return hvNextFreeNumber(b && b.apartments, function (a) { return a.number; });
+        }
+
         function openBuildingAddModal() {
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة عمارة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم العمارة *</label><input type="text" id="b-num" placeholder="مثال: 1 أو عمارة 15"></div>
+                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${nextBuildingNumber()}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>اسم / وصف العمارة *</label><input type="text" id="b-name" placeholder="مثال: عمارة الأمل، سكن العمال أ"></div>
                 </div>
                 <div class="form-group"><label>العنوان / موقع العمارة</label><input type="text" id="b-addr" placeholder="مثال: الحي العاشر، المجاورة الثانية"></div>
@@ -5768,7 +5782,7 @@
             openModal(`
                 <div class="modal-header"><h3>✏️ تعديل بيانات العمارة السكنية</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم العمارة *</label><input type="text" id="b-num" value="${b.number || ''}"></div>
+                    <div class="form-group"><label>رقم العمارة</label><input type="text" id="b-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${b.number || nextBuildingNumber()}" title="بيتحدد تلقائي"></div>
                     <div class="form-group"><label>اسم / وصف العمارة *</label><input type="text" id="b-name" value="${b.name || ''}"></div>
                 </div>
                 <div class="form-group"><label>العنوان / موقع العمارة</label><input type="text" id="b-addr" value="${b.address || ''}"></div>
@@ -5786,13 +5800,14 @@
             const addr = document.getElementById('b-addr').value.trim();
             const notes = document.getElementById('b-notes').value.trim();
 
-            if (!num || !name) { alert('رقم العمارة واسمها مطلوبان'); return; }
+            if (!name) { alert('اسم العمارة مطلوب'); return; }
+            const finalNum = num || nextBuildingNumber();
 
             const housing = DB.get('Housing');
             if (!id) {
                 const newB = {
                     id: DB.nextId('Housing'),
-                    number: num, name: name, address: addr, notes: notes, apartments: []
+                    number: finalNum, name: name, address: addr, notes: notes, apartments: []
                 };
                 housing.push(newB); DB.set('Housing', housing);
                 logAudit('Housing', 'ADD_BUILDING', newB.id, null, newB, `إضافة عمارة سكنية: ${name}`);
@@ -5802,7 +5817,7 @@
                 const idx = housing.findIndex(x => Number(x.id) === Number(id));
                 if (idx === -1) return;
                 const old = { ...housing[idx] };
-                housing[idx].number = num;
+                housing[idx].number = finalNum;
                 housing[idx].name = name;
                 housing[idx].address = addr;
                 housing[idx].notes = notes;
@@ -5834,9 +5849,10 @@
             openModal(`
                 <div class="modal-header"><h3>➕ إضافة شقة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم الشقة *</label><input type="text" id="apt-num" placeholder="مثال: 1 أو 12"></div>
-                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
+                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${nextApartmentNumber(buildingId)}" title="بيتحدد تلقائي"></div>
+                    <div class="form-group"><label>اسم / وصف الشقة</label><input type="text" id="apt-name" placeholder="مثال: شقة المشرفين، سكن السواقين"></div>
                 </div>
+                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
                 <div class="form-group"><label>ملاحظات الشقة</label><textarea id="apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة..."></textarea></div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
@@ -5847,22 +5863,24 @@
 
         function saveApartmentData(buildingId) {
             const num = document.getElementById('apt-num').value.trim();
+            const aptNameEl = document.getElementById('apt-name');
+            const aptName = aptNameEl ? aptNameEl.value.trim() : '';
             const floor = document.getElementById('apt-floor').value.trim();
             const notes = document.getElementById('apt-notes').value.trim();
 
-            if (!num) { alert('يرجى كتابة رقم الشقة'); return; }
+            const aptNum = num || nextApartmentNumber(buildingId);
 
             const housing = DB.get('Housing');
             const b = housing.find(x => Number(x.id) === Number(buildingId));
             if (!b) return;
 
             if (!b.apartments) b.apartments = [];
-            const exists = b.apartments.find(a => String(a.number) === String(num));
+            const exists = b.apartments.find(a => String(a.number) === String(aptNum));
             if (exists) { alert('رقم الشقة مكرر بالفعل في هذه العمارة'); return; }
 
-            b.apartments.push({ number: num, floor: floor, notes: notes });
+            b.apartments.push({ number: aptNum, name: aptName, floor: floor, notes: notes });
             DB.set('Housing', housing);
-            logAudit('Housing', 'ADD_APARTMENT', buildingId, null, { buildingId, number: num }, `إضافة شقة ${num} لعمارة ${b.name}`);
+            logAudit('Housing', 'ADD_APARTMENT', buildingId, null, { buildingId, number: num }, `إضافة شقة ${aptNum} لعمارة ${b.name}`);
 
             closeModal();
             navigate('housing', { selectedBuildingId: buildingId });
@@ -5897,9 +5915,10 @@
             openModal(`
                 <div class="modal-header"><h3>✏️ تعديل بيانات الشقة رقم: ${apt.number}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
-                    <div class="form-group"><label>رقم الشقة *</label><input type="text" id="edit-apt-num" value="${apt.number}"></div>
-                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="edit-apt-floor" value="${apt.floor || ''}" placeholder="مثال: الأول أو 2"></div>
+                    <div class="form-group"><label>رقم الشقة</label><input type="text" id="edit-apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${apt.number}" title="بيتحدد تلقائي"></div>
+                    <div class="form-group"><label>اسم / وصف الشقة</label><input type="text" id="edit-apt-name" value="${apt.name || ''}" placeholder="مثال: شقة المشرفين"></div>
                 </div>
+                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="edit-apt-floor" value="${apt.floor || ''}" placeholder="مثال: الأول أو 2"></div>
                 <div class="form-group"><label>ملاحظات وسعة الشقة</label><textarea id="edit-apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة...">${apt.notes || ''}</textarea></div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
@@ -5910,6 +5929,8 @@
 
         function saveApartmentEdit(buildingId, oldAptNumber) {
             const newNum = document.getElementById('edit-apt-num').value.trim();
+            const editNameEl = document.getElementById('edit-apt-name');
+            const newName = editNameEl ? editNameEl.value.trim() : '';
             const newFloor = document.getElementById('edit-apt-floor').value.trim();
             const newNotes = document.getElementById('edit-apt-notes').value.trim();
 
@@ -5929,6 +5950,7 @@
 
             const oldApt = { ...b.apartments[aptIdx] };
             b.apartments[aptIdx].number = newNum;
+            b.apartments[aptIdx].name = newName;
             b.apartments[aptIdx].floor = newFloor;
             b.apartments[aptIdx].notes = newNotes;
 
@@ -9015,6 +9037,7 @@ function nextWorkerCode(reserved) {
                 wrFld('wr-f-building', 'عمارة السكن', wrSel('wr-f-building', bOpts, w.buildingId || '', 'wrSyncApartments()')) +
                 wrFld('wr-f-apartment', 'رقم الشقة', wrSel('wr-f-apartment', [], w.apartment || '')) +
                 (w.prevHousingText ? `<div class="wr-def"><span class="wr-def-k">السكن السابق</span><span class="wr-def-v">${wrEsc(w.prevHousingText)}</span></div>` : '') +
+                ((w.housingLog && w.housingLog.length) ? `<div class="wr-def"><span class="wr-def-k">حركات السكن</span><span class="wr-def-v">${w.housingLog.slice().reverse().map(h => `${wrEsc(h.from)} ← ${wrEsc(h.to)} · ${new Date(h.at).toLocaleDateString('ar-EG')}${h.by ? ' · ' + wrEsc(h.by) : ''}`).join('<br>')}</span></div>` : '') +
                 '</div>';
 
 
@@ -9115,6 +9138,7 @@ function nextWorkerCode(reserved) {
                     workers[idx].prevApartment = curA;
                     workers[idx].prevHousingText = (bName + (curA ? ' (شقة ' + curA + ')' : '')).trim();
                 }
+                hv2_logHousing(workers[idx], curB, curA, '', '');
                 workers[idx].buildingId = '';
                 workers[idx].apartment = '';
             } else {
@@ -9292,6 +9316,7 @@ const jobTitle = document.getElementById('w-jobtitle').value.trim();
                         workers[idx].prevApartment = curApartment;
                         workers[idx].prevHousingText = `${bName} ${curApartment ? `(شقة ${curApartment})` : ''}`.trim();
                     }
+                    hv2_logHousing(workers[idx], curBuildingId, curApartment, '', '');
                     workers[idx].buildingId = '';
                     workers[idx].apartment = '';
                 } else {
@@ -10876,6 +10901,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 workers[idx].prevBuildingId = workers[idx].buildingId;
                 workers[idx].prevApartment = workers[idx].apartment || '';
                 workers[idx].prevHousingText = `${bName} ${workers[idx].apartment ? `(شقة ${workers[idx].apartment})` : ''}`.trim();
+                hv2_logHousing(workers[idx], workers[idx].buildingId, workers[idx].apartment, '', '');
                 workers[idx].buildingId = '';
                 workers[idx].apartment = '';
             }
@@ -11722,6 +11748,1131 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         document.addEventListener('DOMContentLoaded', function () { setTimeout(startIconizeObserver, 0); });
     } else {
         setTimeout(startIconizeObserver, 0);
+    }
+
+    /* ================= HOUSING v2 — beds & apartment contents ================= */
+    (function hv2Styles() {
+        var css = document.createElement('style');
+        css.textContent = [
+            '.hv2-wrap{max-width:820px;margin:0 auto;}',
+            '.hv2-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}',
+            '.hv2-head h3{margin:0;font-size:1.15rem;}',
+            '.hv2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px;}',
+            '.hv2-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin:0 0 12px;max-width:440px;}',
+            '.hv2-scell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:8px 6px;border:none;background:transparent;font:inherit;color:inherit;text-align:center;}',
+            '.hv2-scell + .hv2-scell{border-inline-start:1px solid var(--border);}',
+            '.hv2-scell b{font-size:1.45rem;line-height:1.05;font-weight:700;color:var(--text);}',
+            '.hv2-scell span{font-size:.75rem;line-height:1.2;color:var(--text-secondary);}',
+            '.hv2-scell.is-warn b{color:var(--danger);}',
+            'button.hv2-scell{cursor:pointer;}',
+            'button.hv2-scell:hover b{color:var(--primary,#4f46e5);}',
+            '@media(max-width:420px){.hv2-scell b{font-size:1.25rem;}.hv2-scell span{font-size:.7rem;}.hv2-scell{min-height:50px;padding:6px 3px;}}',
+            '.hv2-kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 11px;}',
+            '.hv2-kpi b{display:block;font-size:1.4rem;line-height:1.05;color:var(--text);}',
+            '.hv2-kpi span{font-size:.72rem;color:var(--text-secondary);}',
+            '.hv2-kpi.is-warn b{color:var(--danger);}',
+            '.hv2-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}',
+            '.hv2-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:.85rem;cursor:pointer;font-family:inherit;}',
+            '.hv2-chip.is-on{background:var(--primary);color:#fff;border-color:var(--primary);}',
+            '.hv2-sub{font-size:.82rem;color:var(--text-secondary);margin:0 0 10px;}',
+            '.hv2-band{background:rgba(67,56,202,.08);background:color-mix(in srgb, var(--primary) 9%, var(--surface));border-radius:16px;padding:14px 14px 10px;margin:0 0 10px;}',
+            '.hv2-band .hv2-kpis{margin-bottom:4px;}',
+            '.hv2-band .hv2-kpi{background:transparent;border-color:transparent;padding:4px 6px;}',
+            '.hv2-band .hv2-kpi b{font-size:1.6rem;}',
+            '.hv2-band .hv2-bstats span{background:transparent;border-color:transparent;padding:4px 6px;}',
+            '.hv2-band .hv2-bstats b{font-size:1.35rem;}',
+            '.hv2-band .hv2-sec{margin:0 0 6px;padding-top:0;border-top:0;}',
+            '.hv2-band .hv2-sec .t{color:var(--primary);}',
+            '.hv2-band .hv2-sec .n{color:var(--primary);opacity:.75;}',
+            '.hv2-sec{display:flex;align-items:baseline;gap:7px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--border);}',
+            '.hv2-sec:first-child{margin-top:0;padding-top:0;border-top:0;}',
+            '.hv2-sec .t{font-size:.92rem;font-weight:700;color:var(--text);}',
+            '.hv2-sec .n{font-size:.78rem;font-weight:600;color:var(--text-secondary);}',
+            '.hv2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;}',
+            '.hv2-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}',
+            '.hv2-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
+            '.hv2-card-top h4{margin:0;font-size:.98rem;}',
+            '.hv2-pill{font-size:.72rem;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-secondary);white-space:nowrap;}',
+            '.hv2-pill.is-full{background:rgba(220,38,38,.10);color:var(--danger);border-color:rgba(220,38,38,.25);}',
+            '.hv2-pill.is-ok{background:rgba(22,163,74,.10);color:#15803d;border-color:rgba(22,163,74,.25);}',
+            '.hv2-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.82rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:5px 8px;}',
+            '.hv2-row button{border:0;background:transparent;color:var(--danger);font-size:.78rem;cursor:pointer;font-family:inherit;}',
+            '.hv2-muted{font-size:.78rem;color:var(--text-secondary);line-height:1.5;}',
+            '.hv2-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;}',
+            '.hv2-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer;font-family:inherit;}',
+            '.hv2-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary);}',
+            '.hv2-btn.danger{color:var(--danger);border-color:rgba(220,38,38,.3);}',
+            '.hv2-btn[disabled]{opacity:.55;cursor:not-allowed;}',
+            '.hv2-empty{background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:26px;text-align:center;color:var(--text-secondary);}',
+            '.hv2-qty{width:74px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;text-align:center;}',
+            '.hv2-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}',
+            '.hv2-bcard{text-align:start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px;cursor:pointer;font-family:inherit;color:var(--text);width:100%;transition:border-color .15s ease,box-shadow .15s ease,transform .12s ease;}',
+            '.hv2-bcard:hover{border-color:var(--primary);box-shadow:0 4px 14px rgba(15,23,42,.08);}',
+            '.hv2-bcard:hover .hv2-chev{color:var(--primary);}',
+            '.hv2-bcard:active{transform:scale(.994);}',
+            '.hv2-bcard:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
+            '.hv2-chev{color:var(--text-secondary);font-size:1.15rem;line-height:1;flex:0 0 auto;}',
+            '.hv2-back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(67,56,202,.22);transition:background .15s ease,box-shadow .15s ease,transform .12s ease;}',
+            '.hv2-back:hover{background:#3730a3;border-color:#3730a3;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.28);}',
+            '.hv2-back:active{transform:scale(.97);}',
+            '.hv2-back:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
+            '.hv2-back .ar{font-size:.9rem;line-height:1;}',
+            '.hv2-menuwrap{position:relative;display:inline-block;}',
+            '.hv2-kebab{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;cursor:pointer;font-size:1.1rem;line-height:1;padding:0;}',
+            '.hv2-kebab:hover{border-color:var(--primary);color:var(--primary);}',
+            '.hv2-kebab:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}',
+            '.hv2-lvlbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:0 0 12px;}',
+            '.hv2-lvlbar .hv2-back{flex:0 0 auto;}',
+            '.hv2-lvlbar .hv2-lvltitle{flex:1 1 auto;min-width:0;}',
+            '.hv2-lvlbar .hv2-lvltitle h2{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.hv2-lvlbar .hv2-lvlsub{font-size:.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;}',
+            '.hv2-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:80;min-width:178px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);padding:6px;display:none;}',
+            '.hv2-menu.is-open{display:block;}',
+            '.hv2-menu button{display:block;width:100%;text-align:start;border:0;background:transparent;color:var(--text);font:inherit;font-size:.86rem;padding:10px 11px;border-radius:8px;cursor:pointer;}',
+            '.hv2-menu button:hover{background:var(--bg);}',
+            '.hv2-menu button.is-danger{color:var(--danger);}',
+            '.hv2-menu button[disabled]{opacity:.45;cursor:not-allowed;}',
+            '.hv2-menu .sep{height:1px;background:var(--border);margin:4px 2px;}',
+            '.hv2-btn.sm{padding:5px 11px;font-size:.76rem;}',
+            '.hv2-sec .hv2-add{margin-inline-start:auto;}',
+            '.hv2-numro{background:var(--bg);border:1px solid var(--border);color:var(--text);font-weight:600;cursor:default;pointer-events:none;}',
+            '.hv2-numro:focus,.hv2-numro:active{border-color:var(--border);outline:none;box-shadow:none;}',
+            '.hv2-apcols{display:grid;grid-template-columns:3fr minmax(200px,1fr);gap:10px;align-items:start;}',
+            '@media(max-width:760px){.hv2-apcols{grid-template-columns:1fr;}}',
+            '.hv2-pick{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);cursor:pointer;}',
+            '.hv2-pick input{width:18px;height:18px;flex:0 0 auto;}',
+            '.hv2-picklist{max-height:44vh;overflow:auto;margin:8px 0;}',
+            '.hv2-cgrid{display:block;max-height:54vh;overflow:auto;}',
+            '.hv2-citem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;border-bottom:1px solid var(--border);}',
+            '.hv2-citem:last-child{border-bottom:none;}',
+            '.hv2-cname{flex:1 1 auto;min-width:0;font-size:.85rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.hv2-step{display:flex;align-items:center;gap:4px;flex:0 0 auto;}',
+            '.hv2-cdel{border:none;background:transparent;color:var(--muted,#94a3b8);font-size:15px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer;flex:0 0 auto;}',
+            '.hv2-cdel:hover{color:#dc2626;background:rgba(220,38,38,.09);}',
+            '.hv2-citem.hv2-gone{display:none;}',
+            '.hv2-restoreline{margin:6px 0 0;display:none;}',
+            '.hv2-restoreline button{border:none;background:transparent;color:var(--primary,#4f46e5);font:inherit;font-size:.78rem;cursor:pointer;padding:2px 0;text-decoration:underline;}',
+            '.hv2-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;}',
+            '@media(max-width:560px){.hv2-rgrid{grid-template-columns:1fr;}}',
+            '.hv2-rdef{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;padding:3px 0;border-bottom:1px solid var(--border);}',
+            '.hv2-rdef span{color:var(--muted,#94a3b8);}',
+            '.hv2-rdef b{font-weight:700;}',
+            '.hv2-step button{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem;line-height:1;padding:0;cursor:pointer;}',
+            '.hv2-step input{width:44px;text-align:center;padding:3px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:inherit;font-size:.85rem;}',
+            '.hv2-addline{display:flex;gap:8px;align-items:center;margin-top:10px;}',
+            '.hv2-totalbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}',
+            '.hv2-btop{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
+            '.hv2-btitle{font-weight:700;font-size:1rem;}',
+            '.hv2-bstats{display:flex;gap:6px;flex-wrap:wrap;}',
+            '.hv2-bstats span,.hv2-bstats button{flex:1 1 auto;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 8px;font-size:.72rem;color:var(--text-secondary);text-align:center;}',
+            '.hv2-stat{font:inherit;color:inherit;cursor:pointer;}',
+            '.hv2-stat:hover{border-color:var(--primary,#4f46e5);}',
+            '.hv2-sheet{max-height:58vh;overflow:auto;}',
+            '.hv2-searchwrap{margin:0 0 12px;}',
+            '.hv2-qin{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;}',
+            '.hv2-qin:focus{outline:none;border-color:var(--primary,#4f46e5);}',
+            '.hv2-sresults{display:none;margin-top:8px;}',
+            '.hv2-mini{border:1px solid var(--border);background:transparent;border-radius:7px;padding:3px 9px;font:inherit;font-size:.75rem;cursor:pointer;color:inherit;white-space:nowrap;}',
+            '.hv2-mini.is-primary{border-color:var(--primary,#4f46e5);color:var(--primary,#4f46e5);font-weight:700;}',
+            '.hv2-srow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;font-size:.85rem;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:6px;cursor:pointer;color:inherit;}',
+            '.hv2-srow:hover{border-color:var(--primary,#4f46e5);}',
+            '.hv2-srow small{color:var(--muted,#94a3b8);font-size:.75rem;white-space:nowrap;}',
+            '.hv2-srow small b{color:var(--text);}',
+            '.hv2-srow.hv2-sworker{margin-right:16px;width:calc(100% - 16px);background:transparent;}',
+            '.hv2-bstats b{display:block;font-size:1.05rem;color:var(--text);}',
+            '.hv2-cactions{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:9px;margin-top:2px;}',
+            '.hv2-cactions button{border:0;background:transparent;color:var(--text-secondary);font-size:.78rem;padding:0;cursor:pointer;font-family:inherit;}',
+            '.hv2-cactions button.is-primary{color:var(--primary);font-weight:700;}',
+            '.hv2-cactions button.is-danger{color:var(--danger);}',
+            '.hv2-cactions button[disabled]{opacity:.5;cursor:not-allowed;}',
+            '.hv2-warn{font-size:.76rem;color:#b45309;background:rgba(180,83,9,.08);border:1px solid rgba(180,83,9,.2);border-radius:8px;padding:5px 8px;}',
+            '.hv2-unrec{font-size:.76rem;color:#92400e;background:rgba(146,64,14,.07);border:1px solid rgba(146,64,14,.18);border-radius:8px;padding:5px 8px;margin-top:6px;}',
+            '@media (max-width:520px){.hv2-grid{grid-template-columns:1fr;}.hv2-bgrid{grid-template-columns:1fr;}.hv2-kpi b{font-size:1.2rem;}.hv2-kpi{padding:8px 10px;}}'
+        ].join('\n');
+        document.head.appendChild(css);
+    })();
+
+    function hv2_items() { return DB.get('CustodyItems') || []; }
+    function hv2_item(id) { var a = hv2_items(); for (var i = 0; i < a.length; i++) { if (Number(a[i].id) === Number(id)) return a[i]; } return null; }
+    function hv2_itemName(id) { var it = hv2_item(id); return it ? it.name : ('صنف #' + id); }
+    function hv2_esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function hv2_contents(apt) { return (apt && Array.isArray(apt.contents)) ? apt.contents.filter(function (c) { return Number(c.qty) > 0; }) : []; }
+    function hv2_aptName(apt) {
+        var n = apt && apt.name ? String(apt.name).trim() : '';
+        return n ? n : ('شقة ' + (apt ? apt.number : ''));
+    }
+    function hv2_aptSub(apt) {
+        var bits = [];
+        if (apt && apt.name && String(apt.name).trim()) bits.push('شقة ' + apt.number);
+        if (apt && apt.floor) bits.push(apt.floor);
+        return bits.join(' · ');
+    }
+    function hv2_beds(apt) {
+        if (!apt) return 0;
+        var total = 0;
+        hv2_contents(apt).forEach(function (c) {
+            if (/سرير/.test(hv2_itemName(c.itemId))) total += Number(c.qty) || 0;
+        });
+        return total;
+    }
+    /* محتويات الشقة مش مسجلة = السعة غير معروفة (مش صفر) */
+    function hv2_bedsKnown(apt) { return !!(apt && Array.isArray(apt.contents) && apt.contents.length > 0); }
+    function hv2_cap(bid, aptNo) {
+        var a = hv2_apt(bid, aptNo);
+        var o = hv2_occupants(bid, aptNo).length;
+        if (!a) return { known: false, beds: 0, occ: o, free: 0 };
+        var k = hv2_bedsKnown(a);
+        var bd = k ? hv2_beds(a) : 0;
+        return { known: k, beds: bd, occ: o, free: k ? Math.max(0, bd - o) : 0 };
+    }
+    function hv2_canHouse(bid, aptNo) { var c = hv2_cap(bid, aptNo); return c.known ? (c.free > 0) : true; }
+    function hv2_occupants(bId, aptNo) {
+        return (DB.get('Workers') || []).filter(function (w) { return Number(w.buildingId) === Number(bId) && String(w.apartment) === String(aptNo); });
+    }
+    function hv2_building(bId) {
+        var h = DB.get('Housing') || [];
+        for (var i = 0; i < h.length; i++) { if (Number(h[i].id) === Number(bId)) return h[i]; }
+        return null;
+    }
+    function hv2_apt(bId, aptNo) {
+        var b = hv2_building(bId);
+        if (!b || !b.apartments) return null;
+        for (var i = 0; i < b.apartments.length; i++) { if (String(b.apartments[i].number) === String(aptNo)) return b.apartments[i]; }
+        return null;
+    }
+    function hv2_totals() {
+        var housing = DB.get('Housing') || [], apts = 0, beds = 0, occ = 0, free = 0, unknown = 0;
+        housing.forEach(function (b) {
+            (b.apartments || []).forEach(function (a) {
+                apts++;
+                var c = hv2_cap(b.id, a.number);
+                occ += c.occ;
+                if (c.known) { beds += c.beds; free += c.free; } else { unknown++; }
+            });
+        });
+        var unplaced = (DB.get('Workers') || []).filter(function (w) { return w.status === 'Active' && !w.buildingId; }).length;
+        return { buildings: housing.length, apts: apts, beds: beds, occupied: occ, free: free, unknown: unknown, unplaced: unplaced };
+    }
+    function hv2_contentsText(apt) {
+        var list = hv2_contents(apt);
+        if (!list.length) return 'مفيش محتويات مسجّلة';
+        return list.map(function (c) { return hv2_itemName(c.itemId) + ' × ' + (Number(c.qty) || 0); }).join(' · ');
+    }
+    function hv2_txCustody(buildingId, apartment) {
+        var txs = DB.get('Transactions') || [], out = {};
+        txs.forEach(function (tx) {
+            if (tx.targetType !== 'HOUSING' || Number(tx.buildingId) !== Number(buildingId)) return;
+            if (apartment && String(tx.apartment) !== String(apartment)) return;
+            if (!out[tx.itemId]) out[tx.itemId] = { total: 0, items: [] };
+            var q = Number(tx.quantity) || 0;
+            if (tx.type === 'ISSUE') { out[tx.itemId].total += q; out[tx.itemId].items.push({ type: 'صرف', qty: q, date: tx.date }); }
+            else if (tx.type === 'RETURN_USED' || tx.type === 'DAMAGED' || tx.type === 'LOST') { out[tx.itemId].total -= q; out[tx.itemId].items.push({ type: 'رد', qty: q, date: tx.date }); }
+        });
+        return out;
+    }
+    /* housing custody now comes from the apartment contents, so the housing custody report shows them */
+    function getHousingCustody(buildingId, apartment) {
+        var b = hv2_building(buildingId);
+        var apts = (b && b.apartments) || [];
+        var anyContents = apts.some(function (a) { return Array.isArray(a.contents) && a.contents.length; });
+        if (!anyContents) return hv2_txCustody(buildingId, apartment);
+        var out = {};
+        apts.forEach(function (a) {
+            if (apartment && String(a.number) !== String(apartment)) return;
+            hv2_contents(a).forEach(function (c) {
+                var k = String(c.itemId);
+                if (!out[k]) out[k] = { total: 0, items: [] };
+                out[k].total += Number(c.qty) || 0;
+                out[k].items.push({ type: 'محتويات شقة ' + a.number, qty: Number(c.qty) || 0, date: '', condition: '' });
+            });
+        });
+        return out;
+    }
+
+
+    function hv2_migrate() {
+        /* production build: no demo seed and no backfilled contents; apartments carry what the user enters */
+    }
+
+    function hv2_bstats(b) {
+        var apts = b.apartments || [], beds = 0, occ = 0, free = 0, noBeds = 0, empty = 0, unknown = 0;
+        apts.forEach(function (a) {
+            var c = hv2_cap(b.id, a.number);
+            occ += c.occ;
+            if (c.known) { beds += c.beds; free += c.free; if (c.beds === 0) noBeds++; } else { unknown++; }
+            if (c.occ === 0) empty++;
+        });
+        return { apts: apts.length, beds: beds, occ: occ, free: free, noBeds: noBeds, empty: empty, unknown: unknown };
+    }
+
+    function hv2_stats(cells) {
+        return '<div class="hv2-stats">' + cells.map(function (c) {
+            var cls = 'hv2-scell' + (c.warn ? ' is-warn' : '');
+            if (c.onclick) {
+                return '<button class="' + cls + '" onclick="' + c.onclick + '"><b>' + c.n + '</b><span>' + c.label + '</span></button>';
+            }
+            return '<div class="' + cls + '"><b>' + c.n + '</b><span>' + c.label + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    function hv2_sec(label, count, extra) {
+        return '<div class="hv2-sec"><span class="t">' + label + '</span>' +
+            (count === undefined || count === null ? '' : '<span class="n">· ' + count + '</span>') +
+            (extra || '') + '</div>';
+    }
+
+    function hv2_closeMenus() {
+        Array.prototype.forEach.call(document.querySelectorAll('.hv2-menu.is-open'), function (m) { m.classList.remove('is-open'); });
+    }
+    function hv2_toggleMenu(id, ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        var el = document.getElementById(id);
+        if (!el) return;
+        var wasOpen = el.classList.contains('is-open');
+        hv2_closeMenus();
+        if (!wasOpen) el.classList.add('is-open');
+    }
+    document.addEventListener('click', function () { hv2_closeMenus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hv2_closeMenus(); });
+
+    function hv2_kpisHtml() {
+        var t = hv2_totals();
+        var note = t.unknown ? '<div class="hv2-unrec">' + t.unknown + ' شقة محتوياتها لسه مش مسجلة — السراير والسراير الفاضية فوق من الشقق المسجلة بس.</div>' : '';
+        return hv2_stats([
+            { n: (t.unknown && !t.beds) ? '—' : t.beds, label: t.unknown ? 'سراير مسجلة' : 'إجمالي السراير', onclick: "hv2OpenStatSheet('beds')" },
+            { n: t.occupied, label: 'سراير مشغولة', onclick: "hv2OpenStatSheet('occ')" },
+            { n: (t.unknown && !t.beds) ? '—' : t.free, label: t.unknown ? 'فاضية (مسجلة)' : 'سراير فاضية', onclick: "hv2OpenStatSheet('free')" },
+            { n: t.unplaced, label: 'عمال بلا سكن', warn: t.unplaced > 0, onclick: "hv2OpenStatSheet('unhoused')" }
+        ]) + note;
+    }
+
+    function renderHousingView(selectedBuildingId) {
+        hv2_migrate();
+        var housing = DB.get('Housing') || [];
+        var sel = Number(selectedBuildingId || (currentFilterState && currentFilterState.selectedBuildingId) || 0);
+        var current = sel ? hv2_building(sel) : null;
+
+        var head = '<div class="hv2-lvlbar">' +
+            '<div class="hv2-lvltitle"><h2>🏠 السكن</h2></div>' +
+            '<div class="hv2-menuwrap">' +
+            '<button class="hv2-kebab" aria-label="خيارات السكن" onclick="hv2_toggleMenu(\'hv2-menu-h\', event)">⋮</button>' +
+            '<div class="hv2-menu" id="hv2-menu-h">' +
+            '<button onclick="openBuildingAddModal()">إضافة عمارة</button>' +
+            '<button onclick="hv2PrintRoster(0)">كشف سراير</button>' +
+            '<button onclick="printReport(\'تقرير السكن والعماير\')">طباعة التقرير العام</button>' +
+            '</div></div>' +
+            '</div>';
+
+        var searchBox = '<div class="hv2-searchwrap">' +
+            '<input id="hv2-q" class="hv2-qin" type="search" placeholder="ابحث باسم العامل أو كوده" autocomplete="off" oninput="hv2Search(this.value)">' +
+            '<div class="hv2-sresults" id="hv2-sresults"></div></div>';
+
+        if (!housing.length) {
+            return '<div class="hv2-wrap">' + head + searchBox +
+                '<div class="hv2-band">' + hv2_sec('ملخص السكن') + hv2_kpisHtml() + '</div>' +
+                '<div class="hv2-empty">مفيش عماير مسجّلة. ابدأ بإضافة عمارة، وبعدها ضيف شققها ومحتوياتها.<br><br>' +
+                '<button class="hv2-btn primary" onclick="openBuildingAddModal()">＋ إضافة أول عمارة</button></div></div>';
+        }
+
+        /* ---------- level 1: buildings ---------- */
+        if (!current) {
+            var cards = housing.map(function (b) {
+                var s = hv2_bstats(b);
+                var warn = (s.noBeds ? '<div class="hv2-warn">⚠️ ' + s.noBeds + ' شقة بدون سراير — اضغط العمارة وحدد محتوياتها</div>' : '') + (s.unknown ? '<div class="hv2-unrec">' + s.unknown + ' شقة محتوياتها لسه مش مسجلة</div>' : '');
+                return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + b.id + ' })">' +
+                    '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(b.name || b.number || '') + '</span><span class="hv2-chev">‹</span></div>' +
+                    (b.address ? '<div class="hv2-muted">' + hv2_esc(b.address) + '</div>' : '') +
+                    hv2_stats([
+                        { n: s.apts, label: 'شقة' },
+                        { n: (s.unknown && !s.beds) ? '—' : s.beds, label: 'سرير' },
+                        { n: s.occ, label: 'مشغول' }
+                    ]) + warn +
+                    '</button>';
+            }).join('');
+            return '<div class="hv2-wrap">' + head + searchBox +
+                '<div class="hv2-band">' + hv2_sec('ملخص السكن') + hv2_kpisHtml() + '</div>' +
+                hv2_sec('العماير', housing.length) +
+                '<div class="hv2-bgrid">' + cards + '</div></div>';
+        }
+
+        /* ---------- level 2: one building's apartments ---------- */
+        var bs = hv2_bstats(current);
+        var apts = current.apartments || [];
+        /* ---------- level 3: one apartment ---------- */
+        var openApt = (currentFilterState && currentFilterState.apartment) ? String(currentFilterState.apartment) : '';
+        if (openApt) {
+            var aptD = hv2_apt(current.id, openApt);
+            if (aptD) {
+                var capD = hv2_cap(current.id, openApt);
+                var occD = capD.occ;
+                var bedsD = capD.known ? capD.beds : '—';
+                var freeD = capD.known ? capD.free : '—';
+                var canHouseD = capD.known ? (capD.free > 0) : true;
+                var peopleD = hv2_occupants(current.id, openApt).map(function (w) {
+                    return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(w.name) + ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
+                        '<span style="display:inline-flex;gap:6px;"><button onclick="hv2OpenResidentModal(' + w.id + ', ' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل</button></span></div>';
+                }).join('') || '<div class="hv2-muted">مفيش ساكنين</div>';
+                var movesD = hv2_aptMoves(current.id, openApt).slice(0, 6).map(hv2_moveLine).join('') || '<div class="hv2-muted">مفيش حركات على الشقة دي.</div>';
+                var contentsD = hv2_contents(aptD).map(function (c) {
+                    return '<div class="hv2-row" style="margin-bottom:6px;"><span>' + hv2_esc(hv2_itemName(c.itemId)) + '</span><b>' + (Number(c.qty) || 0) + '</b></div>';
+                }).join('') || '<div class="hv2-muted">مفيش محتويات مسجّلة</div>';
+                var assignD = canHouseD
+                    ? '<button class="is-primary" onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">＋ تسكين</button>'
+                    : '<button disabled>' + ((capD.known && capD.beds === 0) ? '＋ تسكين (مفيش سراير)' : '＋ تسكين (ممتلئة)') + '</button>';
+
+                return '<div class="hv2-wrap">' + searchBox +
+                    '<div class="hv2-lvlbar">' +
+                    '<button class="hv2-back" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })"><span class="ar">→</span> رجوع</button>' +
+                    '<div class="hv2-lvltitle"><h2>' + hv2_esc(hv2_aptName(aptD)) + '</h2>' + (hv2_aptSub(aptD) ? '<div class="hv2-lvlsub">' + hv2_esc(hv2_aptSub(aptD)) + '</div>' : '') + '</div>' +
+                                        '<div class="hv2-menuwrap">' +
+                    '<button class="hv2-kebab" aria-label="خيارات الشقة" onclick="hv2_toggleMenu(\'hv2-menu-a\', event)">⋮</button>' +
+                    '<div class="hv2-menu" id="hv2-menu-a">' +
+                    '<button onclick="openApartmentEditModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل الشقة</button>' +
+                    (canHouseD
+                        ? '<button onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تسكين</button>'
+                        : '<button disabled>' + ((capD.known && capD.beds === 0) ? 'تسكين (مفيش سراير)' : 'تسكين (ممتلئة)') + '</button>') +
+                    '<div class="sep"></div>' +
+                    '<button class="is-danger" onclick="deleteApartment(' + current.id + ', \'' + hv2_esc(openApt) + '\')">حذف الشقة</button>' +
+                    '</div></div>' +
+                    '</div>' +
+                    (capD.known ? '' : '<div class="hv2-unrec" style="margin:8px 0 0;">المحتويات لسه مش مسجلة — السعة مش معروفة، والمشغول محسوب من الساكنين</div>') +
+                    '<div class="hv2-band">' + hv2_sec('أرقام الشقة') +
+                    hv2_stats([
+                        { n: bedsD, label: 'سرير', onclick: "hv2OpenStatSheet('beds'," + current.id + ",'" + hv2_esc(openApt) + "')" },
+                        { n: occD, label: 'مشغول', onclick: "hv2OpenStatSheet('occ'," + current.id + ",'" + hv2_esc(openApt) + "')" },
+                        { n: freeD, label: 'فاضي', onclick: "hv2OpenStatSheet('free'," + current.id + ",'" + hv2_esc(openApt) + "')" }
+                    ]) +
+                    '</div>' +
+                    '<div class="hv2-apcols">' +
+                    '<div class="hv2-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;">' +
+                    '<h4 style="margin:0;font-size:.95rem;">👥 الساكنين</h4>' +
+                    '<span class="hv2-cactions" style="border:0;padding:0;margin:0;">' + assignD + '</span></div>' + peopleD + '</div>' +
+                    '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
+                    '<div class="hv2-cactions"><button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل المحتويات</button></div></div>' +
+                    '</div>' +
+                    '<div class="hv2-card" style="margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;">' +
+                    '<h4 style="margin:0;font-size:.95rem;">حركات السكن</h4>' +
+                    '<span class="hv2-cactions" style="border:0;padding:0;margin:0;"><button onclick="hv2OpenApartmentMoves(' + current.id + ', \'' + hv2_esc(openApt) + '\')">كل الحركات</button></span></div>' +
+                    movesD + '</div>' +
+                    '</div>';
+            }
+        }
+
+        var aptCards = apts.map(function (apt) {
+            var ac = hv2_cap(current.id, apt.number);
+            var ab = ac.known ? ac.beds : '—';
+            var ao = ac.occ;
+            var af = ac.known ? ac.free : '—';
+            return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
+                '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(hv2_aptName(apt)) + '</span><span class="hv2-chev">‹</span></div>' +
+                (hv2_aptSub(apt) ? '<div class="hv2-lvlsub" style="margin-top:-4px;">' + hv2_esc(hv2_aptSub(apt)) + '</div>' : '') +
+                hv2_stats([
+                    { n: ab, label: 'سرير' },
+                    { n: ao, label: 'مشغول' },
+                    { n: af, label: 'فاضي' }
+                ]) +
+                (ac.known ? '' : '<div class="hv2-unrec">المحتويات لسه مش مسجلة</div>') +
+                '</button>';
+        }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
+
+        var sub = '<div class="hv2-lvlbar">' +
+            '<button class="hv2-back" onclick="navigate(\'housing\', {})"><span class="ar">→</span> رجوع</button>' +
+            '<div class="hv2-lvltitle"><h2>' + hv2_esc(current.name || current.number || '') + '</h2>' +
+            (current.address ? '<div class="hv2-lvlsub">' + hv2_esc(current.address) + '</div>' : '') + '</div>' +
+            '<div class="hv2-menuwrap">' +
+            '<button class="hv2-kebab" aria-label="خيارات العمارة" onclick="hv2_toggleMenu(\'hv2-menu-b\', event)">⋮</button>' +
+            '<div class="hv2-menu" id="hv2-menu-b">' +
+            '<button onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
+            '<button onclick="openApartmentAddModal(' + current.id + ')">إضافة شقة</button>' +
+            '<button onclick="hv2PrintRoster(' + current.id + ')">كشف سراير</button>' +
+            '<div class="sep"></div>' +
+            '<button class="is-danger" onclick="deleteBuilding(' + current.id + ')">حذف العمارة</button>' +
+            '</div></div>' +
+            '</div>' +
+            '<div class="hv2-band">' + hv2_sec('أرقام العمارة') +
+            hv2_stats([
+                { n: bs.apts, label: 'شقة', onclick: "hv2OpenStatSheet('apts'," + current.id + ')' },
+                { n: bs.beds, label: 'سرير', onclick: "hv2OpenStatSheet('beds'," + current.id + ')' },
+                { n: bs.occ, label: 'مشغول', onclick: "hv2OpenStatSheet('occ'," + current.id + ')' },
+                { n: bs.free, label: 'فاضي', onclick: "hv2OpenStatSheet('free'," + current.id + ')' }
+            ]) +
+            '</div>' +
+            hv2_sec('شقق العمارة', apts.length);
+
+        return '<div class="hv2-wrap">' + sub + searchBox + '<div class="hv2-grid">' + aptCards + '</div></div>';
+    }
+
+    function hv2_openVacateModal(buildingId, aptNumber) {
+        var people = hv2_occupants(buildingId, aptNumber);
+        if (!people.length) return;
+        if (people.length === 1) { unassignWorkerFromHousing(people[0].id, buildingId); return; }
+        var rows = people.map(function (w) {
+            return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(w.name) + ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
+                '<button onclick="closeModal(); unassignWorkerFromHousing(' + w.id + ', ' + buildingId + ')">إخلاء</button></div>';
+        }).join('');
+        openModal('<div class="modal-header"><h3>إخلاء من شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<p class="hv2-muted">اختار مين هيخرج. السرير هيرجع فاضي.</p>' + rows +
+            '<div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="hv2-btn" onclick="closeModal()">إلغاء</button></div>');
+    }
+
+    function hv2ContentRow(i, q) {
+        return '<div class="hv2-citem" id="hv2-crow-' + i.id + '">' +
+            '<div class="hv2-cname">' + hv2_esc(i.name) + '</div>' +
+            '<div class="hv2-step">' +
+            '<button type="button" onclick="hv2Step(' + i.id + ',-1)">−</button>' +
+            '<input class="hv2-qty" type="number" min="0" step="1" value="' + q + '" id="hv2-q-' + i.id + '" oninput="hv2BedTotal()">' +
+            '<button type="button" onclick="hv2Step(' + i.id + ',1)">+</button>' +
+            '</div>' +
+            '<button type="button" class="hv2-cdel" title="حذف الصنف" aria-label="حذف الصنف" onclick="hv2RemoveContentRow(' + i.id + ')">×</button>' +
+            '</div>';
+    }
+    function hv2RemoveContentRow(itemId) {
+        var row = document.getElementById('hv2-crow-' + itemId);
+        if (!row) return;
+        var inp = document.getElementById('hv2-q-' + itemId);
+        var had = inp ? Math.max(0, Math.floor(Number(inp.value) || 0)) : 0;
+        if (had > 0 && !confirm('تشيل «' + hv2_itemName(itemId) + '» من محتويات الشقة؟ (تقدر ترجّعه من سطر الرجوع تحت)')) return;
+        if (inp) inp.value = 0;
+        row.classList.add('hv2-gone');
+        hv2BedTotal();
+        hv2RefreshRestore();
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
+    }
+    function hv2PickContentItem(sel) {
+        if (!sel || !sel.value) return;
+        var id = sel.value;
+        var it = hv2_item(id);
+        if (!it) return;
+        var grid = document.getElementById('hv2-cgrid');
+        var row = document.getElementById('hv2-crow-' + id);
+        if (row && grid) {
+            row.classList.remove('hv2-gone');
+        } else if (grid) {
+            grid.insertAdjacentHTML('beforeend', hv2ContentRow(it, 1));
+        }
+        var inp = document.getElementById('hv2-q-' + id);
+        if (inp) { inp.value = 1; inp.focus(); inp.select(); }
+        sel.value = '';
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
+        hv2RefreshRestore();
+        hv2BedTotal();
+    }
+    function hv2RefreshAddOptions() {
+        var sel = document.getElementById('hv2-add-item');
+        if (!sel) return;
+        var opts = '<option value="">اختار صنف…</option>';
+        hv2_items().filter(function (i) { return i.status !== 'Inactive'; }).forEach(function (i) {
+            var row = document.getElementById('hv2-crow-' + i.id);
+            if (row && !row.classList.contains('hv2-gone')) return;
+            opts += '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+        });
+        sel.innerHTML = opts;
+    }
+    function hv2RefreshEmpty() {
+        var empty = document.getElementById('hv2-cempty');
+        if (!empty) return;
+        var n = document.querySelectorAll('#hv2-cgrid .hv2-citem:not(.hv2-gone)').length;
+        empty.style.display = n ? 'none' : '';
+    }
+    function hv2RestoreContentRows() {
+        Array.prototype.forEach.call(document.querySelectorAll('.hv2-citem.hv2-gone'), function (r) { r.classList.remove('hv2-gone'); });
+        hv2RefreshRestore();
+        hv2RefreshAddOptions();
+        hv2RefreshEmpty();
+    }
+    function hv2RefreshRestore() {
+        var line = document.getElementById('hv2-restoreline');
+        if (!line) return;
+        var n = document.querySelectorAll('.hv2-citem.hv2-gone').length;
+        line.style.display = n ? 'block' : 'none';
+        var b = line.querySelector('button');
+        if (b) b.textContent = '↺ رجّع اللي شلته (' + n + ')';
+    }
+    function hv2Step(itemId, delta) {
+        var el = document.getElementById('hv2-q-' + itemId);
+        if (!el) return;
+        el.value = Math.max(0, Math.floor(Number(el.value) || 0) + delta);
+        hv2BedTotal();
+    }
+    function hv2BedTotal() {
+        var out = document.getElementById('hv2-bedcount');
+        if (!out) return;
+        var total = 0;
+        Array.prototype.forEach.call(document.querySelectorAll('.hv2-citem'), function (row) {
+            var inp = row.querySelector('.hv2-qty');
+            if (!inp || !inp.id) return;
+            var id = inp.id.replace('hv2-q-', '');
+            if (!/سرير/.test(hv2_itemName(id))) return;
+            total += Math.max(0, Math.floor(Number(inp.value) || 0));
+        });
+        out.textContent = total;
+    }
+    function openApartmentContentsModal(buildingId, aptNumber) {
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return;
+        var cur = {};
+        hv2_contents(apt).forEach(function (c) { cur[Number(c.itemId)] = Number(c.qty) || 0; });
+        var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
+        var shown = items.filter(function (i) { return (cur[Number(i.id)] || 0) > 0; });
+        var rows = shown.map(function (i) { return hv2ContentRow(i, cur[Number(i.id)] || 0); }).join('');
+        var addOpts = '<option value="">اختار صنف…</option>' + items.filter(function (i) { return (cur[Number(i.id)] || 0) <= 0; }).map(function (i) {
+            return '<option value="' + i.id + '">' + hv2_esc(i.name) + '</option>';
+        }).join('');
+        openModal('' +
+            '<div class="modal-header"><h3>📦 محتويات ' + hv2_esc(hv2_aptName(apt)) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-addline" style="margin:0 0 10px;">' +
+            '<select id="hv2-add-item" onchange="hv2PickContentItem(this)" style="flex:1 1 auto;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + addOpts + '</select>' +
+            '</div>' +
+            '<div class="hv2-cgrid" id="hv2-cgrid">' + rows + '</div>' +
+            '<div class="hv2-muted" id="hv2-cempty" style="' + (shown.length ? 'display:none;' : '') + 'margin:4px 0 0;">مفيش محتويات مسجلة. ضيف صنف من فوق.</div>' +
+            '<div class="hv2-restoreline" id="hv2-restoreline"><button type="button" onclick="hv2RestoreContentRows()">↺ رجّع اللي شلته</button></div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;">' +
+            '<span style="display:inline-flex;gap:10px;">' +
+            '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
+            '<button class="hv2-btn primary" onclick="saveApartmentContents(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 حفظ</button>' +
+            '</span></div>');
+    }
+
+    function saveApartmentContents(buildingId, aptNumber) {
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return;
+        var contents = [];
+        hv2_items().forEach(function (i) {
+            var el = document.getElementById('hv2-q-' + i.id);
+            if (!el) return;
+            var q = Math.max(0, Math.floor(Number(el.value) || 0));
+            if (q > 0) contents.push({ itemId: Number(i.id), qty: q });
+        });
+        var bedItemId = '';
+        var bedQty = 0;
+        contents.forEach(function (c) {
+            if (/سرير/.test(hv2_itemName(c.itemId))) { bedQty += c.qty; if (!bedItemId) bedItemId = Number(c.itemId); }
+        });
+        var occ = hv2_occupants(buildingId, aptNumber).length;
+        if (bedQty < occ) { alert('الشقة فيها ' + occ + ' ساكن، مينفعش السراير تقل عن كده. اخرج حد الأول.'); return; }
+
+        var housing = DB.get('Housing');
+        var b = null;
+        housing.forEach(function (h) { if (Number(h.id) === Number(buildingId)) b = h; });
+        if (!b) return;
+        var target = null;
+        (b.apartments || []).forEach(function (a) { if (String(a.number) === String(aptNumber)) target = a; });
+        if (!target) return;
+
+        var old = { contents: target.contents || null, bedItemId: target.bedItemId || null };
+        target.contents = contents;
+        target.bedItemId = bedItemId;
+        DB.set('Housing', housing);
+        logAudit('Housing', 'EDIT_APARTMENT_CONTENTS', buildingId, old, { contents: contents, bedItemId: bedItemId }, 'تعديل محتويات شقة ' + aptNumber);
+        closeModal();
+        navigate('housing', { selectedBuildingId: buildingId });
+    }
+
+    function openAssignWorkerToHousingModal(buildingId, aptNumber) {
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return;
+        var beds = hv2_beds(apt);
+        var occ = hv2_occupants(buildingId, aptNumber).length;
+        var free = beds - occ;
+        if (beds === 0) { alert('شقة ' + aptNumber + ' مفيهاش سراير. اضغط «محتويات» وحدد عدد السراير الأول.'); return; }
+        if (free <= 0) { alert('شقة ' + aptNumber + ' فيها ' + beds + ' سرير وكلهم مشغولين (' + occ + '/' + beds + ').\nاخرج ساكن أو زوّد السراير الأول.'); return; }
+
+        var workers = (DB.get('Workers') || []).filter(function (w) { return w.status === 'Active'; });
+        var unplaced = workers.filter(function (w) { return !w.buildingId; });
+        var placed = workers.filter(function (w) { return !!w.buildingId; });
+        function opt(w) {
+            var extra = '';
+            if (w.buildingId) {
+                var ob = hv2_building(w.buildingId);
+                extra = ' — مسكن حالياً: عمارة ' + (ob ? (ob.number || '') : '?') + ' شقة ' + (w.apartment || '?');
+            }
+            return '<option value="' + w.id + '">' + hv2_esc((w.code ? w.code + ' - ' : '') + w.name) + hv2_esc(extra) + '</option>';
+        }
+        var opts = '';
+        if (unplaced.length) opts += '<optgroup label="بدون سكن (' + unplaced.length + ')">' + unplaced.map(opt).join('') + '</optgroup>';
+        if (placed.length) opts += '<optgroup label="مسكنين بالفعل (' + placed.length + ')">' + placed.map(opt).join('') + '</optgroup>';
+        if (!opts) opts = '<option value="">مفيش عمال متاحين</option>';
+
+        openModal('' +
+            '<div class="modal-header"><h3>＋ تسكين عامل في شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<p class="hv2-muted">الشقة فيها ' + beds + ' سرير · مشغول ' + occ + ' · فاضي <b>' + free + '</b></p>' +
+            '<div class="form-group"><label>العامل *</label>' +
+            '<select id="hv2-worker" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">' +
+            '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
+            '<button class="hv2-btn primary" onclick="saveWorkerHousingAssignment(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 تسكين</button>' +
+            '</div>');
+    }
+
+    function saveWorkerHousingAssignment(buildingId, aptNumber) {
+        var wId = Number((document.getElementById('hv2-worker') || {}).value);
+        if (!wId) return;
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return;
+        var beds = hv2_beds(apt);
+        var occ = hv2_occupants(buildingId, aptNumber).length;
+        if (occ >= beds) {
+            alert('مش هينفع التسكين: شقة ' + aptNumber + ' فيها ' + beds + ' سرير وكلهم مشغولين (' + occ + '/' + beds + ').');
+            return;
+        }
+        var workers = DB.get('Workers');
+        var idx = -1;
+        workers.forEach(function (w, i) { if (Number(w.id) === wId) idx = i; });
+        if (idx === -1) return;
+        var w = workers[idx];
+        if (w.buildingId && (Number(w.buildingId) !== Number(buildingId) || String(w.apartment) !== String(aptNumber))) {
+            var ob = hv2_building(w.buildingId);
+            var where = 'عمارة ' + (ob ? (ob.number || '') : '?') + ' شقة ' + (w.apartment || '?');
+            if (!confirm('العامل ' + w.name + ' مسكن حالياً في ' + where + '.\nتنقله لشقة ' + aptNumber + '؟')) return;
+        }
+        var old = { buildingId: w.buildingId, apartment: w.apartment };
+        w.buildingId = buildingId;
+        w.apartment = String(aptNumber);
+        DB.set('Workers', workers);
+        logAudit('Workers', 'ASSIGN_HOUSING', wId, old, { buildingId: buildingId, apartment: aptNumber }, 'تسكين ' + w.name + ' في شقة ' + aptNumber);
+        closeModal();
+        navigate('housing', { selectedBuildingId: buildingId });
+    }
+
+    function unassignWorkerFromHousing(workerId, buildingId) {
+        var workers = DB.get('Workers');
+        var idx = -1;
+        workers.forEach(function (w, i) { if (Number(w.id) === Number(workerId)) idx = i; });
+        if (idx === -1) return;
+        var w = workers[idx];
+        if (!confirm('إخلاء ' + w.name + ' من الشقة؟ السرير هيرجع فاضي.')) return;
+        var old = { buildingId: w.buildingId, apartment: w.apartment };
+        w.buildingId = '';
+        w.apartment = '';
+        DB.set('Workers', workers);
+        logAudit('Workers', 'UNASSIGN_HOUSING', workerId, old, { buildingId: '', apartment: '' }, 'إخلاء ' + w.name + ' من السكن');
+        navigate('housing', { selectedBuildingId: buildingId });
+    }
+
+    var HV2_ROSTER_CSS = [
+        '#hv2-roster{font-size:12px;color:#111;direction:rtl;}',
+        '#hv2-roster section.sheet{margin:0 0 18px;}',
+        '#hv2-roster section.sheet + section.sheet{page-break-before:always;break-before:page;}',
+        '#hv2-roster .bhead{border-bottom:2px solid #111;padding-bottom:6px;margin:0 0 10px;}',
+        '#hv2-roster h1{font-size:16px;margin:0 0 4px;font-weight:700;}',
+        '#hv2-roster .bmeta{font-size:11px;color:#444;}',
+        '#hv2-roster .apt{margin:0 0 12px;break-inside:avoid;page-break-inside:avoid;}',
+        '#hv2-roster .apt-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom:none;padding:5px 8px;font-size:12px;}',
+        '#hv2-roster .apt-h b{font-weight:700;}',
+        '#hv2-roster .apt-h span{color:#475569;font-size:11px;}',
+        '#hv2-roster table{width:100%;border-collapse:collapse;}',
+        '#hv2-roster th,#hv2-roster td{border:1px solid #cbd5e1 !important;padding:4px 7px !important;font-size:11.5px;text-align:right !important;}',
+        '#hv2-roster th{background:#f8fafc;font-weight:700;}',
+        '#hv2-roster td.c{text-align:center !important;}',
+        '#hv2-roster td.free{color:#64748b;}',
+        '#hv2-roster td.occ{font-weight:700;}'
+    ].join('');
+
+    function hv2RosterHtml(buildingId) {
+        var housing = DB.get('Housing') || [];
+        var list = buildingId ? housing.filter(function (b) { return Number(b.id) === Number(buildingId); }) : housing;
+        if (!list.length) return '<p>مفيش عمارة مسجّلة.</p>';
+        return list.map(function (b) {
+            var st = hv2_bstats(b);
+            var blocks = (b.apartments || []).map(function (a) {
+                var _capR = hv2_cap(b.id, a.number);
+                var beds = _capR.known ? _capR.beds : hv2_occupants(b.id, a.number).length;
+                var occ = hv2_occupants(b.id, a.number);
+                var rows = '';
+                for (var i = 0; i < beds; i++) {
+                    var w = occ[i] || null;
+                    rows += '<tr><td class="c">' + (i + 1) + '</td><td>' + (w ? hv2_esc(w.name) : '—') +
+                        '</td><td>' + (w ? hv2_esc(w.code || '') : '—') + '</td><td class="c ' + (w ? 'occ' : 'free') + '">' +
+                        (w ? 'مشغول' : 'فاضي') + '</td></tr>';
+                }
+                if (!beds) rows = '<tr><td colspan="4" class="c free">مفيش سراير مسجّلة في الشقة دي</td></tr>';
+                var busy = occ.length;
+                return '<div class="apt">' +
+                    '<div class="apt-h"><b>' + hv2_esc(hv2_aptName(a)) + '</b>' +
+                    '<span>شقة ' + hv2_esc(a.number) + (a.floor ? ' · ' + hv2_esc(a.floor) : '') + ' · ' +
+                    (_capR.known ? (beds + ' سرير · ' + busy + ' مشغول · ' + Math.max(0, beds - busy) + ' فاضي') : (busy + ' ساكن · السعة غير مسجلة')) + '</span></div>' +
+                    '<table><thead><tr><th style="width:56px;">السرير</th><th>الساكن</th><th style="width:110px;">الكود</th><th style="width:78px;">الحالة</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                    '</div>';
+            }).join('');
+            return '<section class="sheet">' +
+                '<div class="bhead"><h1>كشف سراير — ' + hv2_esc(b.name || ('عمارة ' + b.number)) + '</h1>' +
+                '<div class="bmeta">' + (b.address ? hv2_esc(b.address) + ' · ' : '') +
+                st.apts + ' شقة · ' + st.occ + ' مشغول · ' + ((st.unknown && !st.beds) ? 'السراير غير مسجلة' : (st.beds + ' سرير · ' + st.free + ' فاضي')) + '</div></div>' +
+                (blocks || '<p>مفيش شقق مسجّلة.</p>') +
+                '</section>';
+        }).join('');
+    }
+    function hv2PrintRoster(buildingId) {
+        var vc = document.getElementById('view-container');
+        if (!vc) return;
+        var prev = vc.innerHTML;
+        vc.innerHTML = '<div id="hv2-roster">' + hv2RosterHtml(buildingId) + '</div>';
+        var st = document.createElement('style');
+        st.id = 'hv2-roster-css';
+        st.textContent = HV2_ROSTER_CSS;
+        document.head.appendChild(st);
+        var b = buildingId ? hv2_building(buildingId) : null;
+        var title = b ? ('كشف سراير — ' + (b.name || b.number)) : 'كشف سراير السكن';
+        try { printReport(title); } catch (e) { try { window.print(); } catch (e2) {} }
+        setTimeout(function () {
+            var s2 = document.getElementById('hv2-roster-css');
+            if (s2 && s2.parentNode) s2.parentNode.removeChild(s2);
+            vc.innerHTML = prev;
+        }, 1500);
+    }
+
+    function hv2Search(q) {
+        var box = document.getElementById('hv2-sresults');
+        if (!box) return;
+        var term = String(q || '').trim().toLowerCase();
+        if (!term) { box.innerHTML = ''; box.style.display = 'none'; return; }
+        var ws = (DB.get('Workers') || []).filter(function (w) {
+            var hay = ((w.name || '') + ' ' + (w.code || '') + ' ' + (w.mobile || '')).toLowerCase();
+            return hay.indexOf(term) >= 0;
+        }).slice(0, 12);
+        if (!ws.length) {
+            box.innerHTML = '<div class="hv2-muted" style="padding:4px 2px;">مفيش نتايج بالاسم أو الكود ده.</div>';
+            box.style.display = 'block';
+            return;
+        }
+        box.innerHTML = ws.map(function (w) {
+            var where = w.buildingId ? hv2_housingLabel(w.buildingId, w.apartment) : 'بدون سكن';
+            var act = w.buildingId
+                ? "hv2GotoApt(" + w.buildingId + ",'" + hv2_esc(w.apartment) + "')"
+                : "hv2GotoWorker(" + w.id + ")";
+            return '<button class="hv2-srow" onclick="' + act + '"><span>👤 ' + hv2_esc(w.name) +
+                ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span><small>' + hv2_esc(where) + '</small></button>';
+        }).join('');
+        box.style.display = 'block';
+    }
+    function hv2HouseWorker(workerId) {
+        var w = null;
+        (DB.get('Workers') || []).forEach(function (x) { if (Number(x.id) === Number(workerId)) w = x; });
+        if (!w) return;
+        var rows = [];
+        (DB.get('Housing') || []).forEach(function (b) {
+            (b.apartments || []).forEach(function (a) {
+                var _capH = hv2_cap(b.id, a.number);
+                if (!(_capH.known ? _capH.free > 0 : true)) return;
+                rows.push('<button class="hv2-srow" onclick="hv2HouseWorkerAt(' + workerId + ',' + b.id + ',\'' + hv2_esc(a.number) + '\')">' +
+                    '<span>' + hv2_esc(hv2_housingLabel(b.id, a.number)) + (a.name ? ' — ' + hv2_esc(a.name) : '') + '</span>' +
+                    '<small>' + (_capH.known ? (_capH.free + ' سرير فاضي') : 'السعة غير مسجلة') + '</small></button>');
+            });
+        });
+        openModal('' +
+            '<div class="modal-header"><h3>تسكين ' + hv2_esc(w.name) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-sheet">' + (rows.join('') || '<div class="hv2-muted">مفيش شقة فيها سرير فاضي. زوّد سراير من محتويات شقة الأول.</div>') + '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إلغاء</button></div>');
+    }
+    function hv2HouseWorkerAt(workerId, bid, apt) {
+        if (!hv2_canHouse(bid, apt)) { alert('الشقة دي مليانة.'); return; }
+        hv2_assignOne(workerId, bid, apt);
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(bid), apartment: String(apt) });
+    }
+    function hv2_aptMoves(bid, aptNo) {
+        var out = [];
+        (DB.get('Workers') || []).forEach(function (w) {
+            (w.housingLog || []).forEach(function (h) {
+                var inFrom = String(h.fromBuildingId) === String(bid) && String(h.fromApartment) === String(aptNo);
+                var inTo = String(h.toBuildingId) === String(bid) && String(h.toApartment) === String(aptNo);
+                if (!inFrom && !inTo) return;
+                out.push({ w: w, h: h, dir: inTo ? 'in' : 'out' });
+            });
+        });
+        out.sort(function (a, b) { return String(b.h.at).localeCompare(String(a.h.at)); });
+        return out;
+    }
+    function hv2_moveLine(m) {
+        var d = m.h.at ? new Date(m.h.at).toLocaleDateString('ar-EG') : '';
+        var what = m.dir === 'in'
+            ? 'دخل من ' + hv2_esc(m.h.from || 'بدون سكن')
+            : 'خرج إلى ' + hv2_esc(m.h.to || 'بدون سكن');
+        return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(m.w.name) + ' <span class="hv2-muted">' + what +
+            '</span></span><span class="hv2-muted" style="font-size:.72rem;text-align:left;">' + hv2_esc(m.h.by || '—') + ' · ' + d + '</span></div>';
+    }
+    function hv2OpenApartmentMoves(bid, aptNo) {
+        var moves = hv2_aptMoves(bid, aptNo);
+        openModal('' +
+            '<div class="modal-header"><h3>حركات السكن — ' + hv2_esc(hv2_housingLabel(bid, aptNo)) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-sheet">' + (moves.map(hv2_moveLine).join('') || '<div class="hv2-muted">مفيش حركات على الشقة دي.</div>') + '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إغلاق</button></div>');
+    }
+    function hv2GotoBuilding(id) { closeModal(); navigate('housing', { selectedBuildingId: Number(id) }); }
+    function hv2GotoApt(bid, apt) { closeModal(); navigate('housing', { selectedBuildingId: Number(bid), apartment: String(apt) }); }
+    function hv2GotoWorker(id) { closeModal(); if (typeof openWorkerRecord === 'function') openWorkerRecord(Number(id)); else navigate('workers'); }
+    function hv2_aptRows(scopeBid, mode, scopeApt) {
+        var out = [];
+        (DB.get('Housing') || []).forEach(function (b) {
+            if (scopeBid && Number(b.id) !== Number(scopeBid)) return;
+            (b.apartments || []).forEach(function (a) {
+                if (scopeApt && String(a.number) !== String(scopeApt)) return;
+                var _capS = hv2_cap(b.id, a.number);
+                var beds = _capS.known ? _capS.beds : 0;
+                var occ = _capS.occ;
+                var free = _capS.known ? _capS.free : 0;
+                if (mode === 'beds' && beds <= 0) return;
+                if (mode === 'free' && (!_capS.known || free <= 0)) return;
+                if (mode === 'occ' && occ <= 0) return;
+                if (mode === 'vacantapts' && occ > 0) return;
+                out.push({ b: b, a: a, beds: beds, occ: occ, free: free });
+            });
+        });
+        return out;
+    }
+    function hv2OpenStatSheet(kind, bid, aptNo) {
+        var title = '', unit = '', total = 0, rows = [];
+        if (kind === 'buildings') {
+            var hs = DB.get('Housing') || [];
+            title = 'العماير'; unit = 'عمارة'; total = hs.length;
+            rows = hs.map(function (b) {
+                var s = hv2_bstats(b);
+                return '<button class="hv2-srow" onclick="hv2GotoBuilding(' + b.id + ')"><span>' + hv2_esc(b.name || ('عمارة ' + b.number)) +
+                    '</span><small>' + s.apts + ' شقة · ' + s.beds + ' سرير · ' + s.occ + ' مشغول</small></button>';
+            });
+        } else if (kind === 'unhoused') {
+            var ws = (DB.get('Workers') || []).filter(function (w) { return w.status === 'Active' && !w.buildingId; });
+            title = 'عمال بلا سكن'; unit = 'عامل'; total = ws.length;
+            rows = ws.map(function (w) {
+                return '<div class="hv2-srow" style="cursor:default;"><span>👤 ' + hv2_esc(w.name) +
+                    ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
+                    '<span style="display:inline-flex;gap:6px;">' +
+                    '<button class="hv2-mini" onclick="hv2GotoWorker(' + w.id + ')">فتح</button>' +
+                    '<button class="hv2-mini is-primary" onclick="hv2HouseWorker(' + w.id + ')">تسكين</button>' +
+                    '</span></div>';
+            });
+        } else {
+            var list = hv2_aptRows(bid, kind, aptNo);
+            title = kind === 'beds' ? 'السراير' : kind === 'free' ? 'سراير فاضية' : kind === 'occ' ? 'سراير مشغولة' : kind === 'vacantapts' ? 'شقق فاضية' : 'شقق';
+            unit = (kind === 'beds' || kind === 'free' || kind === 'occ') ? 'سرير' : 'شقة';
+            list.forEach(function (r) {
+                var v = kind === 'beds' ? r.beds : kind === 'free' ? r.free : kind === 'occ' ? r.occ : 1;
+                total += v;
+                rows.push('<button class="hv2-srow" onclick="hv2GotoApt(' + r.b.id + ', \'' + hv2_esc(r.a.number) + '\')">' +
+                    '<span>' + hv2_esc(hv2_housingLabel(r.b.id, r.a.number)) + (r.a.name ? ' — ' + hv2_esc(r.a.name) : '') + '</span>' +
+                    '<small>' + (kind === 'apts' || kind === 'vacantapts'
+                        ? (r.beds + ' سرير · ' + r.occ + ' مشغول')
+                        : ('<b>' + v + '</b> ' + (kind === 'occ' ? 'مشغول' : 'سرير'))) + '</small></button>');
+                if (kind === 'occ') {
+                    hv2_occupants(r.b.id, r.a.number).forEach(function (w) {
+                        rows.push('<button class="hv2-srow hv2-sworker" onclick="hv2GotoWorker(' + w.id + ')"><span>👤 ' + hv2_esc(w.name) +
+                            '</span><small>' + hv2_esc(w.code || '') + '</small></button>');
+                    });
+                }
+            });
+        }
+        var head = hv2_esc(title) + ' — ' + total + ' ' + unit;
+        if (kind === 'beds' || kind === 'free') {
+            var unrec = 0;
+            (DB.get('Housing') || []).forEach(function (b) {
+                if (bid && Number(b.id) !== Number(bid)) return;
+                (b.apartments || []).forEach(function (a) {
+                    if (aptNo && String(a.number) !== String(aptNo)) return;
+                    if (!hv2_bedsKnown(a)) unrec++;
+                });
+            });
+            if (unrec) rows.push('<div class="hv2-unrec">' + unrec + ' شقة محتوياتها مش مسجلة — مش محسوبة في الرقم ده.</div>');
+        }
+        var body = rows.join('') || '<div class="hv2-muted">مفيش حاجة هنا.</div>';
+        openModal('' +
+            '<div class="modal-header"><h3>' + head + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-sheet">' + body + '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إغلاق</button></div>');
+    }
+    function hv2_housingLabel(bid, apt) {
+        if (!bid) return 'بدون سكن';
+        var b = hv2_building(bid);
+        return 'عمارة ' + (b ? (b.number || '') : '?') + ' شقة ' + (apt || '?');
+    }
+    function hv2_actor() {
+        try {
+            var n = (typeof DB.getCurrentUsername === 'function') ? DB.getCurrentUsername() : '';
+            if (n) return String(n);
+        } catch (e) {}
+        return 'مستخدم النظام';
+    }
+    function hv2_logHousing(w, fromB, fromA, toB, toA) {
+        if (!w.housingLog) w.housingLog = [];
+        w.housingLog.push({
+            at: new Date().toISOString(),
+            by: hv2_actor(),
+            from: hv2_housingLabel(fromB, fromA),
+            to: hv2_housingLabel(toB, toA),
+            fromBuildingId: fromB || '', fromApartment: fromA || '',
+            toBuildingId: toB || '', toApartment: toA || ''
+        });
+    }
+    function hv2_freeBeds(buildingId, aptNumber) {
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return 0;
+        return Math.max(0, hv2_beds(apt) - hv2_occupants(buildingId, aptNumber).length);
+    }
+    function hv2_assignOne(workerId, buildingId, aptNumber) {
+        buildingId = Number(buildingId) || buildingId;
+        var workers = DB.get('Workers') || [];
+        var idx = -1;
+        workers.forEach(function (w, i) { if (Number(w.id) === Number(workerId)) idx = i; });
+        if (idx === -1) return false;
+        var w = workers[idx];
+        var oldB = w.buildingId || '', oldA = w.apartment || '';
+        if (String(oldB) === String(buildingId) && String(oldA) === String(aptNumber)) return true;
+        hv2_logHousing(w, oldB, oldA, buildingId, aptNumber);
+        w.buildingId = buildingId;
+        w.apartment = aptNumber;
+        DB.set('Workers', workers);
+        logAudit('Workers', oldB ? 'MOVE_HOUSING' : 'ASSIGN_HOUSING', w.id,
+            { buildingId: oldB, apartment: oldA }, { buildingId: buildingId, apartment: aptNumber },
+            (oldB ? 'نقل سكن ' : 'تسكين ') + w.name + ' — ' + hv2_housingLabel(oldB, oldA) + ' ← ' + hv2_housingLabel(buildingId, aptNumber));
+        return true;
+    }
+    function openAssignWorkerToHousingModal(buildingId, aptNumber) {
+        var apt = hv2_apt(buildingId, aptNumber);
+        if (!apt) return;
+        var cap = hv2_cap(buildingId, aptNumber);
+        var beds = cap.beds;
+        var occ = cap.occ;
+        var free = cap.known ? cap.free : 0;
+        if (cap.known && beds === 0) { alert('شقة ' + aptNumber + ' مفيهاش سراير. اضغط «تعديل المحتويات» وحدد عدد السراير الأول.'); return; }
+        if (cap.known && free <= 0) { alert('شقة ' + aptNumber + ' فيها ' + beds + ' سرير وكلهم مشغولين (' + occ + '/' + beds + ').'); return; }
+        var workers = (DB.get('Workers') || []).filter(function (w) { return w.status === 'Active' && !w.buildingId; });
+        if (!workers.length) { alert('مفيش عمال بدون سكن. لو عايز تحرك ساكن من شقة لشقة استخدم «نقل» جنب اسمه.'); return; }
+        var rows = workers.map(function (w) {
+            return '<label class="hv2-pick"><input type="checkbox" class="hv2-pickbox" value="' + w.id + '">' +
+                '<span>' + hv2_esc((w.code ? w.code + ' - ' : '') + w.name) + '</span></label>';
+        }).join('');
+        openModal('' +
+            '<div class="modal-header"><h3>＋ تسكين في شقة ' + hv2_esc(aptNumber) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<p class="hv2-muted">' + (cap.known ? ('السراير ' + beds + ' · مشغول ' + occ + ' · فاضي <b>' + free + '</b>.') : ('السعة غير مسجلة · مشغول ' + occ + ' — السعة بتتحدد من محتويات الشقة، والمنع بالسعة بيشتغل أول ما تسجلها.')) + ' اختار عامل أو أكتر واضغط تسكين مرة واحدة.</p>' +
+            '<div class="hv2-picklist">' + rows + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">' +
+            '<button class="hv2-btn" onclick="hv2ToggleAllPicks(this)">تحديد الكل</button>' +
+            '<span style="display:inline-flex;gap:10px;">' +
+            '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
+            '<button class="hv2-btn primary" onclick="saveWorkerHousingBulk(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 تسكين المحدد</button>' +
+            '</span></div>');
+    }
+    function hv2ToggleAllPicks(btn) {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('.hv2-pickbox'));
+        var all = boxes.length > 0;
+        boxes.forEach(function (b) { if (!b.checked) all = false; });
+        boxes.forEach(function (b) { b.checked = !all; });
+        if (btn) btn.textContent = all ? 'تحديد الكل' : 'إلغاء التحديد';
+    }
+    function saveWorkerHousingBulk(buildingId, aptNumber) {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('.hv2-pickbox')).filter(function (b) { return b.checked; });
+        if (!boxes.length) { alert('اختار عامل واحد على الأقل.'); return; }
+        var _capB = hv2_cap(buildingId, aptNumber);
+        var free = _capB.known ? _capB.free : boxes.length;
+        if (_capB.known && boxes.length > free) {
+            alert('السراير الفاضية في الشقة ' + free + ' بس، وانت اختارت ' + boxes.length + '.\nقلل العدد أو زوّد السراير من «تعديل المحتويات».');
+            return;
+        }
+        boxes.forEach(function (b) { hv2_assignOne(b.value, buildingId, aptNumber); });
+        closeModal();
+        navigate('housing', { selectedBuildingId: buildingId, apartment: String(aptNumber) });
+    }
+    function hv2OpenResidentModal(workerId, buildingId, aptNumber) {
+        var workers = DB.get('Workers') || [];
+        var w = null;
+        workers.forEach(function (x) { if (Number(x.id) === Number(workerId)) w = x; });
+        if (!w) return;
+        var fac = null;
+        (DB.get('Factories') || []).forEach(function (f) { if (Number(f.id) === Number(w.factoryId)) fac = f; });
+        function def(k, v) { return '<div class="hv2-rdef"><span>' + k + '</span><b>' + hv2_esc(v || '—') + '</b></div>'; }
+        var data =
+            def('الكود', w.code) + def('الاسم', w.name) +
+            def('الوظيفة', w.jobTitle) + def('المصنع', fac ? (fac.name || fac.number) : '') +
+            def('الموبايل', w.mobile) + def('السكن الحالي', hv2_housingLabel(w.buildingId, w.apartment)) +
+            def('الحالة', w.status === 'Active' ? 'على قوته' : (w.status === 'Left' ? 'مستقيل' : 'منتهي الخدمة')) +
+            def('تاريخ التعيين', w.startDate);
+        var housing = DB.get('Housing') || [];
+        var opts = '';
+        housing.forEach(function (b) {
+            (b.apartments || []).forEach(function (a) {
+                if (String(b.id) === String(w.buildingId) && String(a.number) === String(w.apartment)) return;
+                var _capH = hv2_cap(b.id, a.number);
+                if (!(_capH.known ? _capH.free > 0 : true)) return;
+                opts += '<option value="' + b.id + '|' + hv2_esc(a.number) + '">' + hv2_esc(hv2_housingLabel(b.id, a.number)) +
+                    (a.name ? ' — ' + hv2_esc(a.name) : '') + (_capH.known ? (' · فاضي ' + _capH.free) : ' · السعة غير مسجلة') + '</option>';
+            });
+        });
+        var moveBlock = opts
+            ? '<div class="form-group" style="margin-top:14px;"><label>انقله لسكن تاني</label>' +
+              '<select id="hv2-res-move" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
+              '<button class="hv2-btn" onclick="hv2ResidentMove(' + workerId + ')">↔️ نقل للسكن المختار</button>'
+            : '<p class="hv2-muted" style="margin-top:14px;">مفيش شقة تانية فيها سرير فاضي.</p>';
+        openModal('' +
+            '<div class="modal-header"><h3>👤 ' + hv2_esc(w.name) + '</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<div class="hv2-rgrid">' + data + '</div>' +
+            moveBlock +
+            '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">' +
+            '<button class="hv2-btn" style="color:#dc2626;border-color:#fca5a5;" onclick="hv2ResidentRemove(' + workerId + ', ' + buildingId + ')">إخراج من السكن (بدون سكن)</button>' +
+            '</div>' +
+            '<div class="hv2-totalbar" style="justify-content:flex-end;"><button class="hv2-btn" onclick="closeModal()">إغلاق</button></div>');
+    }
+    function hv2ResidentMove(workerId) {
+        var sel = document.getElementById('hv2-res-move');
+        if (!sel || !sel.value) return;
+        var parts = String(sel.value).split('|');
+        if (!hv2_canHouse(parts[0], parts[1])) { alert('الشقة دي مليانة.'); return; }
+        hv2_assignOne(workerId, parts[0], parts[1]);
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(parts[0]), apartment: String(parts[1]) });
+    }
+    function hv2ResidentRemove(workerId, buildingId) {
+        var workers = DB.get('Workers') || [];
+        var idx = -1;
+        workers.forEach(function (w, i) { if (Number(w.id) === Number(workerId)) idx = i; });
+        if (idx === -1) return;
+        var w = workers[idx];
+        if (!confirm('إخراج ' + w.name + ' من السكن؟ السرير هيرجع فاضي.')) return;
+        var oldB = w.buildingId || '', oldA = w.apartment || '';
+        hv2_logHousing(w, oldB, oldA, '', '');
+        w.buildingId = '';
+        w.apartment = '';
+        DB.set('Workers', workers);
+        logAudit('Workers', 'UNASSIGN_HOUSING', workerId, { buildingId: oldB, apartment: oldA }, { buildingId: '', apartment: '' }, 'إخراج ' + w.name + ' من السكن');
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(buildingId) });
+    }
+    function openMoveWorkerHousingModal(workerId, buildingId, aptNumber) {
+        var workers = DB.get('Workers') || [];
+        var w = null;
+        workers.forEach(function (x) { if (Number(x.id) === Number(workerId)) w = x; });
+        if (!w) return;
+        var housing = DB.get('Housing') || [];
+        var opts = '';
+        housing.forEach(function (b) {
+            (b.apartments || []).forEach(function (a) {
+                if (String(b.id) === String(buildingId) && String(a.number) === String(aptNumber)) return;
+                var _capH = hv2_cap(b.id, a.number);
+                if (!(_capH.known ? _capH.free > 0 : true)) return;
+                opts += '<option value="' + b.id + '|' + hv2_esc(a.number) + '">عمارة ' + hv2_esc(b.number) + ' — شقة ' + hv2_esc(a.number) +
+                    (a.name ? ' (' + hv2_esc(a.name) + ')' : '') + (_capH.known ? (' · فاضي ' + _capH.free) : ' · السعة غير مسجلة') + '</option>';
+            });
+        });
+        if (!opts) { alert('مفيش شقة تانية فيها سرير فاضي.'); return; }
+        openModal('' +
+            '<div class="modal-header"><h3>↔️ نقل ' + hv2_esc(w.name) + ' لسكن تاني</h3><button class="modal-close" onclick="closeModal()">×</button></div>' +
+            '<p class="hv2-muted">حالياً: ' + hv2_esc(hv2_housingLabel(buildingId, aptNumber)) + '. اختار المكان الجديد.</p>' +
+            '<div class="form-group"><label>الشقة الجديدة</label>' +
+            '<select id="hv2-move-to" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">' +
+            '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
+            '<button class="hv2-btn primary" onclick="hv2MoveWorker(' + workerId + ')">↔️ نقل</button>' +
+            '</div>');
+    }
+    function hv2MoveWorker(workerId) {
+        var sel = document.getElementById('hv2-move-to');
+        if (!sel || !sel.value) return;
+        var parts = String(sel.value).split('|');
+        var toB = parts[0], toA = parts[1];
+        if (!hv2_canHouse(toB, toA)) { alert('الشقة دي مليانة.'); return; }
+        hv2_assignOne(workerId, toB, toA);
+        closeModal();
+        navigate('housing', { selectedBuildingId: Number(toB), apartment: String(toA) });
     }
     </script>
 </body>
