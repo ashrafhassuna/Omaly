@@ -6140,8 +6140,9 @@
                 <div class="modal-header"><h3>➕ إضافة شقة سكنية جديدة</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
                     <div class="form-group"><label>رقم الشقة</label><input type="text" id="apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${nextApartmentNumber(buildingId)}" title="بيتحدد تلقائي"></div>
-                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
+                    <div class="form-group"><label>اسم / وصف الشقة</label><input type="text" id="apt-name" placeholder="مثال: شقة المشرفين، سكن السواقين"></div>
                 </div>
+                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="apt-floor" placeholder="مثال: الأول أو 2"></div>
                 <div class="form-group"><label>ملاحظات الشقة</label><textarea id="apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة..."></textarea></div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
@@ -6152,6 +6153,8 @@
 
         function saveApartmentData(buildingId) {
             const num = document.getElementById('apt-num').value.trim();
+            const aptNameEl = document.getElementById('apt-name');
+            const aptName = aptNameEl ? aptNameEl.value.trim() : '';
             const floor = document.getElementById('apt-floor').value.trim();
             const notes = document.getElementById('apt-notes').value.trim();
 
@@ -6165,7 +6168,7 @@
             const exists = b.apartments.find(a => String(a.number) === String(aptNum));
             if (exists) { alert('رقم الشقة مكرر بالفعل في هذه العمارة'); return; }
 
-            b.apartments.push({ number: aptNum, floor: floor, notes: notes });
+            b.apartments.push({ number: aptNum, name: aptName, floor: floor, notes: notes });
             DB.set('Housing', housing);
             logAudit('Housing', 'ADD_APARTMENT', buildingId, null, { buildingId, number: num }, `إضافة شقة ${aptNum} لعمارة ${b.name}`);
 
@@ -6203,8 +6206,9 @@
                 <div class="modal-header"><h3>✏️ تعديل بيانات الشقة رقم: ${apt.number}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="form-row">
                     <div class="form-group"><label>رقم الشقة</label><input type="text" id="edit-apt-num" class="hv2-numro" readonly tabindex="-1" aria-readonly="true" value="${apt.number}" title="بيتحدد تلقائي"></div>
-                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="edit-apt-floor" value="${apt.floor || ''}" placeholder="مثال: الأول أو 2"></div>
+                    <div class="form-group"><label>اسم / وصف الشقة</label><input type="text" id="edit-apt-name" value="${apt.name || ''}" placeholder="مثال: شقة المشرفين"></div>
                 </div>
+                    <div class="form-group"><label>الدور / الطابق</label><input type="text" id="edit-apt-floor" value="${apt.floor || ''}" placeholder="مثال: الأول أو 2"></div>
                 <div class="form-group"><label>ملاحظات وسعة الشقة</label><textarea id="edit-apt-notes" rows="2" placeholder="عدد الغرف، سعة الشقة...">${apt.notes || ''}</textarea></div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
                     <button class="btn" onclick="closeModal()">${t('cancel')}</button>
@@ -6215,6 +6219,8 @@
 
         function saveApartmentEdit(buildingId, oldAptNumber) {
             const newNum = document.getElementById('edit-apt-num').value.trim();
+            const editNameEl = document.getElementById('edit-apt-name');
+            const newName = editNameEl ? editNameEl.value.trim() : '';
             const newFloor = document.getElementById('edit-apt-floor').value.trim();
             const newNotes = document.getElementById('edit-apt-notes').value.trim();
 
@@ -6234,6 +6240,7 @@
 
             const oldApt = { ...b.apartments[aptIdx] };
             b.apartments[aptIdx].number = newNum;
+            b.apartments[aptIdx].name = newName;
             b.apartments[aptIdx].floor = newFloor;
             b.apartments[aptIdx].notes = newNotes;
 
@@ -12085,6 +12092,16 @@ function openAddStockModal(preWhId = null, preItemId = null) {
     function hv2_itemName(id) { var it = hv2_item(id); return it ? it.name : ('صنف #' + id); }
     function hv2_esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function hv2_contents(apt) { return (apt && Array.isArray(apt.contents)) ? apt.contents.filter(function (c) { return Number(c.qty) > 0; }) : []; }
+    function hv2_aptName(apt) {
+        var n = apt && apt.name ? String(apt.name).trim() : '';
+        return n ? n : ('شقة ' + (apt ? apt.number : ''));
+    }
+    function hv2_aptSub(apt) {
+        var bits = [];
+        if (apt && apt.name && String(apt.name).trim()) bits.push('شقة ' + apt.number);
+        if (apt && apt.floor) bits.push(apt.floor);
+        return bits.join(' · ');
+    }
     function hv2_beds(apt) {
         if (!apt) return 0;
         var list = hv2_contents(apt), i;
@@ -12294,7 +12311,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                 return '<div class="hv2-wrap">' +
                     '<div class="hv2-lvlbar">' +
                     '<button class="hv2-back" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })"><span class="ar">→</span> رجوع</button>' +
-                    '<div class="hv2-lvltitle"><h2>شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted" style="font-weight:400;">' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2></div>' +
+                    '<div class="hv2-lvltitle"><h2>' + hv2_esc(hv2_aptName(aptD)) + '</h2>' + (hv2_aptSub(aptD) ? '<div class="hv2-lvlsub">' + hv2_esc(hv2_aptSub(aptD)) + '</div>' : '') + '</div>' +
                     '<div class="hv2-menuwrap">' +
                     '<button class="hv2-kebab" aria-label="خيارات الشقة" onclick="hv2_toggleMenu(\'hv2-menu-a\', event)">⋮</button>' +
                     '<div class="hv2-menu" id="hv2-menu-a">' +
@@ -12321,7 +12338,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             var ao = Math.min(hv2_occupants(current.id, apt.number).length, ab);
             var af = Math.max(0, ab - ao);
             return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
-                '<div class="hv2-btop"><span class="hv2-btitle">شقة ' + hv2_esc(apt.number) + '</span><span class="hv2-chev">‹</span></div>' +
+                '<div class="hv2-btop"><span class="hv2-btitle">' + hv2_esc(hv2_aptName(apt)) + '</span><span class="hv2-chev">‹</span></div>' +
+                (hv2_aptSub(apt) ? '<div class="hv2-lvlsub" style="margin-top:-4px;">' + hv2_esc(hv2_aptSub(apt)) + '</div>' : '') +
                 '<div class="hv2-bstats">' +
                 '<span><b>' + ab + '</b>سرير</span>' +
                 '<span><b>' + ao + '</b>مشغول</span>' +
