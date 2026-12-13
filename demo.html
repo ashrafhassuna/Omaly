@@ -11987,6 +11987,10 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:.85rem;cursor:pointer;font-family:inherit;}',
             '.hv2-chip.is-on{background:var(--primary);color:#fff;border-color:var(--primary);}',
             '.hv2-sub{font-size:.82rem;color:var(--text-secondary);margin:0 0 10px;}',
+            '.hv2-sec{display:flex;align-items:center;gap:10px;margin:18px 0 10px;}',
+            '.hv2-sec:first-child{margin-top:0;}',
+            '.hv2-sec span{font-size:.76rem;font-weight:700;letter-spacing:.2px;color:var(--text-secondary);white-space:nowrap;}',
+            '.hv2-sec::after{content:"";flex:1;height:1px;background:var(--border);}',
             '.hv2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;}',
             '.hv2-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}',
             '.hv2-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
@@ -12143,6 +12147,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         return { apts: apts.length, beds: beds, occ: occ, free: Math.max(0, beds - occ), noBeds: noBeds, empty: empty };
     }
 
+    function hv2_sec(label) { return '<div class="hv2-sec"><span>' + label + '</span></div>'; }
+
     function hv2_kpisHtml() {
         var t = hv2_totals();
         return '<div class="hv2-kpis">' +
@@ -12166,7 +12172,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '</div></div>';
 
         if (!housing.length) {
-            return '<div class="hv2-wrap">' + head + hv2_kpisHtml() +
+            return '<div class="hv2-wrap">' + head + hv2_sec('ملخص السكن') + hv2_kpisHtml() +
                 '<div class="hv2-empty">مفيش عماير مسجّلة. ابدأ بإضافة عمارة، وبعدها ضيف شققها ومحتوياتها.<br><br>' +
                 '<button class="hv2-btn primary" onclick="openBuildingAddModal()">＋ إضافة أول عمارة</button></div></div>';
         }
@@ -12189,8 +12195,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     '</div>' + warn +
                     '</button>';
             }).join('');
-            return '<div class="hv2-wrap">' + head + hv2_kpisHtml() +
-                '<div class="hv2-bgrid">' + cards + '</div></div>';
+            return '<div class="hv2-wrap">' + head + hv2_sec('ملخص السكن') + hv2_kpisHtml() +
+                hv2_sec('العماير') + '<div class="hv2-bgrid">' + cards + '</div></div>';
         }
 
         /* ---------- level 2: one building's apartments ---------- */
@@ -12220,7 +12226,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
                     '<button class="hv2-btn" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })">← شقق عمارة ' + hv2_esc(current.number || '') + '</button>' +
                     '<h2 style="margin:0;font-size:1.05rem;">🚪 شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted">· ' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
                     '</div></div>' +
-                    '<div class="hv2-bstats" style="margin-bottom:12px;">' +
+                    hv2_sec('أرقام الشقة') +
+                    '<div class="hv2-bstats" style="margin-bottom:2px;">' +
                     '<span><b>' + bedsD + '</b>سرير</span><span><b>' + occD + '</b>مشغول</span><span><b>' + freeD + '</b>فاضي</span></div>' +
                     '<div class="hv2-card" style="margin-bottom:10px;"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
                     '<div class="hv2-cactions"><button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل المحتويات</button></div></div>' +
@@ -12258,12 +12265,14 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<div class="hv2-actions"><button class="hv2-btn" onclick="openBuildingEditModal(' + current.id + ')">تعديل العمارة</button>' +
             '<button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ شقة</button></div>' +
             '</div>' +
-            '<div class="hv2-bstats" style="margin-bottom:12px;">' +
+            hv2_sec('أرقام العمارة') +
+            '<div class="hv2-bstats" style="margin-bottom:2px;">' +
             '<span><b>' + bs.apts + '</b>شقة</span>' +
             '<span><b>' + bs.beds + '</b>سرير</span>' +
             '<span><b>' + bs.occ + '</b>مشغول</span>' +
             '<span><b>' + bs.free + '</b>فاضي</span>' +
-            '</div>';
+            '</div>' +
+            hv2_sec('شقق العمارة');
 
         return '<div class="hv2-wrap">' + sub + '<div class="hv2-grid">' + aptCards + '</div></div>';
     }
