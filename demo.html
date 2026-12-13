@@ -698,8 +698,8 @@
         /* Modals */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center;
-            z-index: 2100; display: none; backdrop-filter: blur(3px);
+            background: rgba(15, 23, 42, 0.72); display: flex; align-items: center; justify-content: center;
+            z-index: 2100; display: none;
         }
         .modal-overlay.active { display: flex; }
         .modal {
@@ -12077,6 +12077,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '.hv2-pick{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:var(--surface);cursor:pointer;}',
             '.hv2-pick input{width:18px;height:18px;flex:0 0 auto;}',
             '.hv2-picklist{max-height:44vh;overflow:auto;margin:8px 0;}',
+            '.hv2-qtyrow{content-visibility:auto;contain-intrinsic-size:auto 38px;}',
+            '.hv2-qtybox{max-height:52vh;overflow:auto;}',
             '.hv2-btop{display:flex;justify-content:space-between;align-items:center;gap:8px;}',
             '.hv2-btitle{font-weight:700;font-size:1rem;}',
             '.hv2-bstats{display:flex;gap:6px;flex-wrap:wrap;}',
@@ -12403,7 +12405,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         var items = hv2_items().filter(function (i) { return i.status !== 'Inactive'; });
         var rows = items.map(function (i) {
             var q = cur[Number(i.id)] || 0;
-            return '<div class="hv2-row" style="margin-bottom:6px;"><span>' + hv2_esc(i.name) + '</span>' +
+            return '<div class="hv2-row hv2-qtyrow" style="margin-bottom:6px;"><span>' + hv2_esc(i.name) + '</span>' +
                 '<input class="hv2-qty" type="number" min="0" step="1" value="' + q + '" id="hv2-q-' + i.id + '"></div>';
         }).join('');
         var opts = '<option value="">— بدون —</option>' + items.map(function (i) {
@@ -12416,7 +12418,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             '<p class="hv2-muted">اكتب الكمية الموجودة في الشقة. عدد السراير هو السعة: كل سرير = ساكن واحد.</p>' +
             '<div class="form-group"><label>صنف السرير (منه بتتحسب السعة) *</label>' +
             '<select id="hv2-bed-item" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;">' + opts + '</select></div>' +
-            '<div class="form-group"><label>محتويات الشقة</label>' + rows + '</div>' +
+            '<div class="form-group"><label>محتويات الشقة</label><div class="hv2-qtybox">' + rows + '</div></div>' +
             '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">' +
             '<button class="hv2-btn" onclick="closeModal()">إلغاء</button>' +
             '<button class="hv2-btn primary" onclick="saveApartmentContents(' + buildingId + ', \'' + hv2_esc(aptNumber) + '\')">💾 حفظ</button>' +
