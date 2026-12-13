@@ -12196,45 +12196,47 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         /* ---------- level 2: one building's apartments ---------- */
         var bs = hv2_bstats(current);
         var apts = current.apartments || [];
+        /* ---------- level 3: one apartment ---------- */
+        var openApt = (currentFilterState && currentFilterState.apartment) ? String(currentFilterState.apartment) : '';
+        if (openApt) {
+            var aptD = hv2_apt(current.id, openApt);
+            if (aptD) {
+                var occD = hv2_occupants(current.id, openApt).length;
+                var bedsD = hv2_beds(aptD);
+                var freeD = Math.max(0, bedsD - occD);
+                var peopleD = hv2_occupants(current.id, openApt).map(function (w) {
+                    return '<div class="hv2-row" style="margin-bottom:6px;"><span>👤 ' + hv2_esc(w.name) + ' <span class="hv2-muted">' + hv2_esc(w.code || '') + '</span></span>' +
+                        '<button onclick="unassignWorkerFromHousing(' + w.id + ', ' + current.id + ')">إخلاء</button></div>';
+                }).join('') || '<div class="hv2-muted">مفيش ساكنين</div>';
+                var contentsD = hv2_contents(aptD).map(function (c) {
+                    return '<div class="hv2-row" style="margin-bottom:6px;"><span>' + hv2_esc(hv2_itemName(c.itemId)) + '</span><b>' + (Number(c.qty) || 0) + '</b></div>';
+                }).join('') || '<div class="hv2-muted">مفيش محتويات مسجّلة</div>';
+                var assignD = (bedsD > 0 && freeD > 0)
+                    ? '<button class="is-primary" onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">＋ تسكين</button>'
+                    : '<button disabled>' + (bedsD === 0 ? '＋ تسكين (مفيش سراير)' : '＋ تسكين (ممتلئة)') + '</button>';
+
+                return '<div class="hv2-wrap">' + head + hv2_kpisHtml() +
+                    '<div class="hv2-head" style="margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                    '<button class="hv2-btn" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ' })">← شقق عمارة ' + hv2_esc(current.number || '') + '</button>' +
+                    '<h2 style="margin:0;font-size:1.05rem;">🚪 شقة ' + hv2_esc(openApt) + (aptD.floor ? ' <span class="hv2-muted">· ' + hv2_esc(aptD.floor) + '</span>' : '') + '</h2>' +
+                    '</div></div>' +
+                    '<div class="hv2-bstats" style="margin-bottom:12px;">' +
+                    '<span><b>' + bedsD + '</b>سرير</span><span><b>' + occD + '</b>مشغول</span><span><b>' + freeD + '</b>فاضي</span></div>' +
+                    '<div class="hv2-card" style="margin-bottom:10px;"><h4 style="margin:0 0 8px;font-size:.95rem;">📦 المحتويات</h4>' + contentsD +
+                    '<div class="hv2-cactions"><button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل المحتويات</button></div></div>' +
+                    '<div class="hv2-card"><h4 style="margin:0 0 8px;font-size:.95rem;">👥 الساكنين</h4>' + peopleD +
+                    '<div class="hv2-cactions">' + assignD + '</div></div>' +
+                    '<div class="hv2-cactions" style="border:0;margin-top:10px;">' +
+                    '<button onclick="openApartmentEditModal(' + current.id + ', \'' + hv2_esc(openApt) + '\')">تعديل الشقة</button>' +
+                    '<button class="is-danger" onclick="deleteApartment(' + current.id + ', \'' + hv2_esc(openApt) + '\')">حذف الشقة</button></div>' +
+                    '</div>';
+            }
+        }
+
         var aptCards = apts.map(function (apt) {
-            var occ = hv2_occupants(current.id, apt.number).length;
-            var beds = hv2_beds(apt);
-            var free = Math.max(0, beds - occ);
-            var pill = beds === 0
-                ? '<span class="hv2-pill is-full">مفيش سراير</span>'
-                : '<span class="hv2-pill ' + (free > 0 ? 'is-ok' : 'is-full') + '">' + free + ' سرير فاضي</span>';
-
-            var who = hv2_occupants(current.id, apt.number).map(function (w) { return w.name; });
-            var whoLine = who.length
-                ? '<div class="hv2-muted">👤 ' + hv2_esc(who.slice(0, 3).join('، ')) + (who.length > 3 ? ' و ' + (who.length - 3) + ' كمان' : '') + '</div>'
-                : '<div class="hv2-muted">👤 مفيش ساكنين</div>';
-
-            var sub = [];
-            if (apt.floor) sub.push(hv2_esc(apt.floor));
-            sub.push('📦 ' + hv2_esc(hv2_contentsText(apt)));
-
-            var assign = (beds > 0 && free > 0)
-                ? '<button class="is-primary" onclick="openAssignWorkerToHousingModal(' + current.id + ', \'' + hv2_esc(apt.number) + '\')">＋ تسكين</button>'
-                : '<button disabled title="' + (beds === 0 ? 'الشقة مفيهاش سراير — اضغط محتويات وحدد عدد السراير' : 'كل السراير مشغولة') + '">＋ ' + (beds === 0 ? 'تسكين (مفيش سراير)' : 'تسكين (ممتلئة)') + '</button>';
-            var vacate = occ > 0
-                ? '<button onclick="hv2_openVacateModal(' + current.id + ', \'' + hv2_esc(apt.number) + '\')">إخلاء</button>'
-                : '';
-
-            return '<div class="hv2-bcard" style="cursor:default;">' +
-                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span>' + pill + '</div>' +
-                '<div class="hv2-muted">' + sub.join(' · ') + '</div>' +
-                whoLine +
-                '<div class="hv2-bstats">' +
-                '<span><b>' + beds + '</b>سرير</span>' +
-                '<span><b>' + occ + '</b>مشغول</span>' +
-                '<span><b>' + free + '</b>فاضي</span>' +
-                '</div>' +
-                '<div class="hv2-cactions">' + assign +
-                '<button onclick="openApartmentContentsModal(' + current.id + ', \'' + hv2_esc(apt.number) + '\')">📦 محتويات</button>' +
-                vacate +
-                '<button onclick="openApartmentEditModal(' + current.id + ', \'' + hv2_esc(apt.number) + '\')">تعديل</button>' +
-                '<button class="is-danger" onclick="deleteApartment(' + current.id + ', \'' + hv2_esc(apt.number) + '\')">حذف</button>' +
-                '</div></div>';
+            return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
+                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span><span class="hv2-muted">›</span></div>' +
+                '</button>';
         }).join('') || '<div class="hv2-empty">مفيش شقق في العمارة دي.<br><br><button class="hv2-btn primary" onclick="openApartmentAddModal(' + current.id + ')">＋ إضافة شقة</button></div>';
 
         var sub = '<div class="hv2-head" style="margin-bottom:8px;">' +
