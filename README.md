@@ -5,7 +5,7 @@
 
 ## 🌐 رابط البرنامج المباشر:
 
-### [(https://ashrafhassuna.github.io/Omaly/)
+### [افتح نظام Omaly](https://ashrafhassuna.github.io/Omaly/)
 
 ---
 
