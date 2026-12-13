@@ -12181,12 +12181,9 @@ function openAddStockModal(preWhId = null, preItemId = null) {
         if (!current) {
             var cards = housing.map(function (b) {
                 var s = hv2_bstats(b);
-                var pill = s.beds === 0
-                    ? '<span class="hv2-pill is-full">مفيش سراير</span>'
-                    : '<span class="hv2-pill ' + (s.free > 0 ? 'is-ok' : 'is-full') + '">' + s.free + ' سرير فاضي</span>';
                 var warn = s.noBeds ? '<div class="hv2-warn">⚠️ ' + s.noBeds + ' شقة بدون سراير — اضغط العمارة وحدد محتوياتها</div>' : '';
                 return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + b.id + ' })">' +
-                    '<div class="hv2-btop"><span class="hv2-btitle">🏢 عمارة ' + hv2_esc(b.number || '') + '</span>' + pill + '</div>' +
+                    '<div class="hv2-btop"><span class="hv2-btitle">🏢 عمارة ' + hv2_esc(b.number || '') + '</span></div>' +
                     (b.name ? '<div class="hv2-muted">' + hv2_esc(b.name) + (b.address ? ' · ' + hv2_esc(b.address) : '') + '</div>' : '') +
                     '<div class="hv2-bstats">' +
                     '<span><b>' + s.apts + '</b>شقة</span>' +
@@ -12244,11 +12241,8 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             var ab = hv2_beds(apt);
             var ao = Math.min(hv2_occupants(current.id, apt.number).length, ab);
             var af = Math.max(0, ab - ao);
-            var apill = ab === 0
-                ? '<span class="hv2-pill is-full">مفيش سراير</span>'
-                : '<span class="hv2-pill ' + (af > 0 ? 'is-ok' : 'is-full') + '">' + (af > 0 ? af + ' سرير فاضي' : 'ممتلئة') + '</span>';
             return '<button class="hv2-bcard" onclick="navigate(\'housing\', { selectedBuildingId: ' + current.id + ', apartment: \'' + hv2_esc(apt.number) + '\' })">' +
-                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span>' + apill + '</div>' +
+                '<div class="hv2-btop"><span class="hv2-btitle">🚪 شقة ' + hv2_esc(apt.number) + '</span></div>' +
                 '<div class="hv2-bstats">' +
                 '<span><b>' + ab + '</b>سرير</span>' +
                 '<span><b>' + ao + '</b>مشغول</span>' +
