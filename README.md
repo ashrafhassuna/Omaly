@@ -1,9 +1,44 @@
-![Omaly](docs/showcase/panel-1-desktop-dashboard.png)
+<p align="center"><img src="docs/screenshots/banner.png" alt="Omaly — نظام إدارة العهود والعاملين"></p>
 
-![Omaly](docs/showcase/panel-2-desktop-reports.png)
+# Omaly
 
-![Omaly](docs/showcase/panel-3-phone-dashboard.png)
+**نظام إدارة العهود والعاملين** — ويب، عربي/إنجليزي، يشتغل على الموبايل والديسكتوب.
 
-![Omaly](docs/showcase/panel-4-phone-workers.png)
+يدير عمال الشركة وعهدهم: تسجيل العامل وتوزيعه على مصنع وسكن، صرف العهد واسترجاعها، تقارير جاهزة للطباعة والتصدير، وسجل تدقيق لكل حركة.
 
-[Live demo](https://ashrafhassuna.github.io/Omaly/)
+## الشاشات
+
+| تسجيل الدخول | عرض سريع على الموبايل |
+|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="250"> | <img src="docs/screenshots/quick-view.png" width="250"> |
+
+<img src="docs/screenshots/dashboard.png" width="860">
+
+**لوحة التحكم** — أرقام العمال وحالاتهم، المصانع والإداريين والسكن في شاشة واحدة.
+
+<img src="docs/screenshots/issuance.png" width="860">
+
+**صرف العهد** — كل حركة صرف أو استرجاع أو فقد، مع إمكانية إلغاء الحركة وإعادة الرصيد.
+
+<img src="docs/screenshots/workers-desktop.png" width="860">
+
+**العمال** — بحث وفلاتر بالمصنع والمسمى والحالة، وبيانات كل عامل.
+
+<img src="docs/screenshots/reports.png" width="860">
+
+**التقارير** — تقارير جاهزة، طباعة PDF وتصدير Excel/CSV.
+
+## الأجزاء
+
+- **العمال** — تسجيل العامل، مصنعه وسكنه، وحالته (على قوته / مستقيل).
+- **العهد** — صرف واسترجاع ومفقود وإلغاء حركة، ورصيد لكل عامل ومخزن.
+- **المخازن** — أرصدة الأصناف وحد الطلب.
+- **السكن** — عمارة وشقة وعامل، ومتابعة من خرج ومعه عهدة.
+- **المصانع والإداريين** — توزيع العمال ومتابعة عهد الإداريين.
+- **التقارير وسجل التدقيق** — تقارير وطباعة، وسجل بكل حركة ومن نفّذها.
+
+## الأدوات
+
+HTML · JavaScript · Firebase Auth + Realtime Database · GitHub Pages
+
+> كل الصور من نسخة تجريبية ببيانات وهمية، مش بيانات عميل.
