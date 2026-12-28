@@ -4528,6 +4528,21 @@
             }
         }
 
+        // أرقام الحالات في القايمة بتتحدّث مع كل فلتر، والحالة المختارة رقمها = عدد الصفوف الظاهرة
+        function updateWorkerStatusOptionCounts(c) {
+            const sel = document.getElementById('worker-status-filter');
+            if (!sel || !c) return;
+            const setLabel = (val, label) => {
+                const opt = sel.querySelector(`option[value="${val}"]`);
+                if (opt) opt.textContent = label;
+            };
+            setLabel('all', `كل الحالات (${c.all})`);
+            setLabel('Active', `على قوته (${c.Active})`);
+            setLabel('Left', `مستقيل (${c.Left})`);
+            setLabel('unsettled', `عمال بعهد معلقة (${c.unsettled})`);
+            setLabel('left_unsettled', `مستقيل بعهد معلقة (${c.left_unsettled})`);
+        }
+
         function filterWorkersTableLive() {
             const facFilter = document.getElementById('worker-factory-filter')?.value || 'all';
             const statusFilter = document.getElementById('worker-status-filter')?.value || 'all';
@@ -4538,6 +4553,8 @@
 
             const rows = document.querySelectorAll('#workers-table tbody tr[data-worker-id]');
             let visibleCount = 0;
+            // عدّادات الحالة بتتحسب بالفلاتر المطبقة (المصنع / المسمى / الفترة / البحث) من غير فلتر الحالة نفسه
+            const statusCounts = { all: 0, Active: 0, Left: 0, unsettled: 0, left_unsettled: 0 };
 
             rows.forEach(r => {
                 const facId = r.getAttribute('data-factory-id');
@@ -4580,13 +4597,24 @@
                 // 6. Search Text Filter
                 let matchesSearch = !searchTerm || textContent.includes(searchTerm);
 
-                const show = matchesFactory && matchesStatus && matchesJobTitle && matchesDateFrom && matchesDateTo && matchesSearch;
+                const matchesBase = matchesFactory && matchesJobTitle && matchesDateFrom && matchesDateTo && matchesSearch;
+                if (matchesBase) {
+                    const isLeft = (status === 'Left' || status === 'Terminated');
+                    statusCounts.all++;
+                    if (status === 'Active') statusCounts.Active++;
+                    if (isLeft) statusCounts.Left++;
+                    if (hasUnsettled) statusCounts.unsettled++;
+                    if (isLeft && hasUnsettled) statusCounts.left_unsettled++;
+                }
+
+                const show = matchesBase && matchesStatus;
                 r.style.display = show ? '' : 'none';
                 const pr = document.querySelector(`#workers-print-table tr[data-worker-id="${r.getAttribute('data-worker-id')}"]`);
                 if (pr) pr.style.display = show ? '' : 'none';
                 if (show) visibleCount++;
             });
 
+            updateWorkerStatusOptionCounts(statusCounts);
             const countEl = document.getElementById('worker-count-display');
             if (countEl) countEl.textContent = visibleCount;
             updateWorkerFilterState();
@@ -8405,6 +8433,7 @@
             { n: 28, date: '9 ديسمبر', title: 'المشتريات: توريد صنف جديد، وحماية رصيد المخزن', details: 'قايمة الصنف في إضافة مشتريات بقت بتوري أصناف المخزن الأول وتحتها باقي الأصناف، فالمنتج الجديد ينفع يتورّد، والصنف اللي اخترته ما بيتلغيش لما تغيّر المخزن، ورسالة الحفظ بتقول الرصيد بعد التوريد. والصنف أو المخزن اللي عليه رصيد أو حركات ما بقاش ينفع يتحذف وبيظهر سبب واضح مع اقتراح تحويل الحالة لـ Inactive بدل الحذف. وحالة الحركة بقت ثابتة في شاشة تعديل الحركة عشان الرصيد ما يختلش، وإلغاء توريد اتصرفت كميته بقى بيتوقف برسالة واضحة، والحركات القديمة اللي كانت بحالة USED بقت تتحسب في المستعمل صالح.' }
             ,{ n: 29, date: '10 ديسمبر', title: 'الرصيد بالسالب بقى ظاهر، وما ينفعش صرف حالة من رصيد حالة تانية', details: 'الرصيد اللي عليه عجز (صرف مسجل أكتر من التوريد) بقى يظهر بالسالب بالأحمر في خانة الصنف مع شارة «عجز» وسطر تنبيه فوق جدول المخزن، بدل ما كان بيتقص عند صفر ويختفي. ورسالة حفظ المشتريات بقت تقول لو الكمية غطّت عجز قديم وكم فضل منه. وشاشات الصرف كلها بقت تتحقق من رصيد كل حالة على حدة قبل الحفظ، فما ينفعش تصرف «جديد» من رصيد «مستعمل صالح»، وما ينفعش تصرف صنف مش موجود في المخزن أو رصيده بالسالب أو أكتر من المتاح، والرسالة بتقول اسم الصنف وحالته والمتاح منه في المخزن. وقوايم العمال في شاشات الصرف ما بقتش تكتب «undefined» لو العامل أو المشرف من غير كود، بتكتب الاسم بس. وإلغاء توريد بقى بيترفض لو الإلغاء هينزل رصيد الصنف بالسالب، والرسالة بتقول الصنف وحالته والرصيد الحالي واللي هيبقى بعد الإلغاء، وبتقترح ترجّع الكمية أو تسجّل تسوية بدل الإلغاء.' }
             ,{ n: 30, date: '10 ديسمبر', title: 'إلغاء أو حذف حركة التوريد موقوف تمامًا', details: 'ما بقاش ينفع تلغي أو تحذف حركة توريد مهما كان الرصيد. اللي محتاج يظبط الرصيد يسجّل حركة إعدام من شاشة المخزن أو تسوية بدل الإلغاء، والرسالة بتقول اسم الصنف وحالته والكمية والمخزن والتاريخ. إلغاء إذن الصرف زي ما هو شغال وبيرجّع الكمية للمخزن.' }
+            ,{ n: 31, date: '28 ديسمبر', title: 'أرقام حالات العمال بقت بحسب الفلتر المطبّق', details: 'أرقام الحالات في شاشة العمال (كل الحالات / على قوته / مستقيل / عمال بعهد معلقة / مستقيل بعهد معلقة) بقت تتحسب بالمصنع والمسمى الوظيفي والفترة والبحث المطبّقين، والحالة اللي عليها الدور رقمها = عدد الصفوف الظاهرة بالظبط، بدل ما كانت أرقام السيستم الكلية ثابتة.' }
         ];
         function renderUpdatesTabHtml() {
             const rows = APP_CHANGES.slice().sort((a, b) => b.n - a.n).map(c => `
@@ -13173,6 +13202,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             return span;
         }
         function iconizeTextNode(node) {
+            if (!node || !node.parentNode) return;
             var txt = node.nodeValue;
             if (!txt || !ICO_RE.test(txt)) return;
             ICO_RE.lastIndex = 0;

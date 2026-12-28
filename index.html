@@ -4238,6 +4238,21 @@
             }
         }
 
+        // أرقام الحالات في القايمة بتتحدّث مع كل فلتر، والحالة المختارة رقمها = عدد الصفوف الظاهرة
+        function updateWorkerStatusOptionCounts(c) {
+            const sel = document.getElementById('worker-status-filter');
+            if (!sel || !c) return;
+            const setLabel = (val, label) => {
+                const opt = sel.querySelector(`option[value="${val}"]`);
+                if (opt) opt.textContent = label;
+            };
+            setLabel('all', `كل الحالات (${c.all})`);
+            setLabel('Active', `على قوته (${c.Active})`);
+            setLabel('Left', `مستقيل (${c.Left})`);
+            setLabel('unsettled', `عمال بعهد معلقة (${c.unsettled})`);
+            setLabel('left_unsettled', `مستقيل بعهد معلقة (${c.left_unsettled})`);
+        }
+
         function filterWorkersTableLive() {
             const facFilter = document.getElementById('worker-factory-filter')?.value || 'all';
             const statusFilter = document.getElementById('worker-status-filter')?.value || 'all';
@@ -4248,6 +4263,8 @@
 
             const rows = document.querySelectorAll('#workers-table tbody tr[data-worker-id]');
             let visibleCount = 0;
+            // عدّادات الحالة بتتحسب بالفلاتر المطبقة (المصنع / المسمى / الفترة / البحث) من غير فلتر الحالة نفسه
+            const statusCounts = { all: 0, Active: 0, Left: 0, unsettled: 0, left_unsettled: 0 };
 
             rows.forEach(r => {
                 const facId = r.getAttribute('data-factory-id');
@@ -4290,13 +4307,24 @@
                 // 6. Search Text Filter
                 let matchesSearch = !searchTerm || textContent.includes(searchTerm);
 
-                const show = matchesFactory && matchesStatus && matchesJobTitle && matchesDateFrom && matchesDateTo && matchesSearch;
+                const matchesBase = matchesFactory && matchesJobTitle && matchesDateFrom && matchesDateTo && matchesSearch;
+                if (matchesBase) {
+                    const isLeft = (status === 'Left' || status === 'Terminated');
+                    statusCounts.all++;
+                    if (status === 'Active') statusCounts.Active++;
+                    if (isLeft) statusCounts.Left++;
+                    if (hasUnsettled) statusCounts.unsettled++;
+                    if (isLeft && hasUnsettled) statusCounts.left_unsettled++;
+                }
+
+                const show = matchesBase && matchesStatus;
                 r.style.display = show ? '' : 'none';
                 const pr = document.querySelector(`#workers-print-table tr[data-worker-id="${r.getAttribute('data-worker-id')}"]`);
                 if (pr) pr.style.display = show ? '' : 'none';
                 if (show) visibleCount++;
             });
 
+            updateWorkerStatusOptionCounts(statusCounts);
             const countEl = document.getElementById('worker-count-display');
             if (countEl) countEl.textContent = visibleCount;
             updateWorkerFilterState();
@@ -11710,6 +11738,7 @@ function openAddStockModal(preWhId = null, preItemId = null) {
             return span;
         }
         function iconizeTextNode(node) {
+            if (!node || !node.parentNode) return;
             var txt = node.nodeValue;
             if (!txt || !ICO_RE.test(txt)) return;
             ICO_RE.lastIndex = 0;
